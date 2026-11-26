@@ -1,22 +1,4 @@
 Blocks:
-- Id[string]: TdkVX1WVfP0J9HtCivxWmbMaXtORwdCG
-  Name[string]: Ngspice
-  BlockType[string]: Ngspice
-  BlockClass[string]: NgspiceBlocks/Ngspice
-  InputPortNumber[int]: 1
-  InputPortTypes[vector<string>]:
-  - FullySupportedSignalValue.double
-  OutputPortNumber[int]: 2
-  OutputPortTypes[vector<string>]:
-  - FullySupportedSignalValue.double
-  - FullySupportedSignalValue.double
-  NetlistPath[string]: rc_step.cir
-  InputSources[vector<string>]:
-  - Vdrive
-  OutputVectors[vector<string>]:
-  - v(out)
-  - i(Vdrive)
-  SampleTime[double]: 0.0001
 - Id[string]: oElDNmH0gogHAMPOq2WRW3Yq3Qpy1r7K
   Name[string]: Constant
   BlockType[string]: BasicCpp
@@ -28,9 +10,18 @@ Blocks:
   - FullySupportedSignalValue.double
   DataTypeCategory[string]: FullySupportedSignalValue
   DataType[string]: double
-  Value[double]: 6.0
+  Value[double]: -1000.0
 - Id[string]: RZIyuOvSiJO6TuQGCHklZyd19MIYAlsB
   Name[string]: Scope scope Display 1
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Display
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 0
+  OutputPortTypes[vector<string>]: []
+- Id[string]: RZIyuOvSiJO6TuQGCHklZyd19MIYAlsB_1
+  Name[string]: Scope scope Display 2
   BlockType[string]: BasicCpp
   BlockClass[string]: BasicBlocks/Display
   InputPortNumber[int]: 1
@@ -47,22 +38,186 @@ Blocks:
   - FullySupportedSignalValue.double
   OutputPortNumber[int]: 0
   OutputPortTypes[vector<string>]: []
+- Id[string]: wJLRYrS5we57l7Rrhm7eB2SsqrSzhEf6
+  Name[string]: Integrator
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Integrator
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  InitialValue[double]: 5.0
+  ContinuousSampleTimeGroup[int]: 1
+- Id[string]: 74hbn81MyyZTxi3b2T1J3sufEi9BwO9K
+  Name[string]: ContinuousToDiscrete
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/ContinuousToDiscrete
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: double
+  ContinuousSampleTimeGroup[int]: 1
+  DiscreteSampleTime[double]: -1.0
+- Id[string]: xLP6Jlj3JvyadkPojNdDj6ZloubyBRKD
+  Name[string]: Scope scope Display 1
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Display
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 0
+  OutputPortTypes[vector<string>]: []
+- Id[string]: wUxP6Rbw6JNjtg5V8813wmbDuDUmU2ix
+  Name[string]: Scope scope Display 1
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Display
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 0
+  OutputPortTypes[vector<string>]: []
+- Id[string]: UeVj4pema1PLT8Gfq9x8nWcx6iG2f264
+  Name[string]: Constant
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Constant
+  InputPortNumber[int]: 0
+  InputPortTypes[vector<string>]: []
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: double
+  Value[double]: 6.0
+- Id[string]: 13cmLTAOb4WZ1UCeuHzNZdsnPdms6dyQ
+  Name[string]: Integrator
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Integrator
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  InitialValue[double]: 5.0
+  ContinuousSampleTimeGroup[int]: 1
+- Id[string]: 8oGrfnslus4xscucSQrGn1VBgumuw54H
+  Name[string]: ContinuousToDiscrete
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/ContinuousToDiscrete
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: double
+  ContinuousSampleTimeGroup[int]: 1
+  DiscreteSampleTime[double]: -1.0
+- Id[string]: 46qhzYVc6Gzd3rpE5ePuSJLnlaQJFvzK
+  Name[string]: Ngspice Ngspice Low Level
+  BlockType[string]: Ngspice
+  BlockClass[string]: NgspiceBlocks/Ngspice
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  NetlistPath[string]: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/rc_step.cir
+  NgspiceLibraryPath[string]: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/build/ngspice/ngspice/libngspice_1.so
+  InputSources[vector<string>]:
+  - Vdrive
+  OutputVectors[vector<string>]:
+  - v(out)
+  SampleTime[double]: 0.001
+- Id[string]: hEUYwAG40d7Ha0vFVyuPZhmQmwQV19AB
+  Name[string]: Ngspice Ngspice Low Level
+  BlockType[string]: Ngspice
+  BlockClass[string]: NgspiceBlocks/Ngspice
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  NetlistPath[string]: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/rc_step.cir
+  NgspiceLibraryPath[string]: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/build/ngspice/ngspice/libngspice_2.so
+  InputSources[vector<string>]:
+  - Vdrive
+  OutputVectors[vector<string>]:
+  - v(out)
+  SampleTime[double]: 0.001
 Links:
-- Id[string]: EiT6RpkzLBeynFnfPs3avVBjCq09sTfc_Jk9d8kGtTP3wz2ykVSeQYnbLoIrKO4a1
-  Name[string]: EiT6RpkzLBeynFnfPs3avVBjCq09sTfc_Jk9d8kGtTP3wz2ykVSeQYnbLoIrKO4a1
-  SourceBlockId[string]: oElDNmH0gogHAMPOq2WRW3Yq3Qpy1r7K
-  SourcePortIdx[int]: 0
-  DestinationBlockId[string]: TdkVX1WVfP0J9HtCivxWmbMaXtORwdCG
-  DestinationPortIdx[int]: 0
 - Id[string]: yPUhi3u1AnusCaraRLYKnW8OtVUJjO77_VNUNf8rStDVObQhgxWlOg9fTGHPTKpAc
   Name[string]: yPUhi3u1AnusCaraRLYKnW8OtVUJjO77_VNUNf8rStDVObQhgxWlOg9fTGHPTKpAc
-  SourceBlockId[string]: TdkVX1WVfP0J9HtCivxWmbMaXtORwdCG
+  SourceBlockId[string]: hEUYwAG40d7Ha0vFVyuPZhmQmwQV19AB
   SourcePortIdx[int]: 0
-  DestinationBlockId[string]: RZIyuOvSiJO6TuQGCHklZyd19MIYAlsB
+  DestinationBlockId[string]: RZIyuOvSiJO6TuQGCHklZyd19MIYAlsB_1
   DestinationPortIdx[int]: 0
 - Id[string]: OSeRt5MkxbxJV3YfMTjMBLPRYVcJm9ei_14mvyUf4bhV0eZxOBkFg89Ow07DBmfEr
   Name[string]: OSeRt5MkxbxJV3YfMTjMBLPRYVcJm9ei_14mvyUf4bhV0eZxOBkFg89Ow07DBmfEr
-  SourceBlockId[string]: TdkVX1WVfP0J9HtCivxWmbMaXtORwdCG
-  SourcePortIdx[int]: 1
+  SourceBlockId[string]: hEUYwAG40d7Ha0vFVyuPZhmQmwQV19AB
+  SourcePortIdx[int]: 0
   DestinationBlockId[string]: V4Yh4ngUPW7SWHyHIYpDe8ZrOdn3oZlI
+  DestinationPortIdx[int]: 0
+- Id[string]: eE515Dsi4dSV3YUsmgDZNFPg4a1e9lbN_2XHuJh04yHew7uv7rdha6KMc20rqsNjg
+  Name[string]: eE515Dsi4dSV3YUsmgDZNFPg4a1e9lbN_2XHuJh04yHew7uv7rdha6KMc20rqsNjg
+  SourceBlockId[string]: oElDNmH0gogHAMPOq2WRW3Yq3Qpy1r7K
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: wJLRYrS5we57l7Rrhm7eB2SsqrSzhEf6
+  DestinationPortIdx[int]: 0
+- Id[string]: qwTa2OTe4JUKnpgxFhpSR0A3Pe29K06i_5ZzrBNMkhs4q7vMkcBh2LwaElOwbqrin
+  Name[string]: qwTa2OTe4JUKnpgxFhpSR0A3Pe29K06i_5ZzrBNMkhs4q7vMkcBh2LwaElOwbqrin
+  SourceBlockId[string]: 74hbn81MyyZTxi3b2T1J3sufEi9BwO9K
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: hEUYwAG40d7Ha0vFVyuPZhmQmwQV19AB
+  DestinationPortIdx[int]: 0
+- Id[string]: eipnoEFOc6sHey68fov8x7729ZNeqNH1_976fl89gmkQwElWmnBUlISv5A9kp04Zk
+  Name[string]: eipnoEFOc6sHey68fov8x7729ZNeqNH1_976fl89gmkQwElWmnBUlISv5A9kp04Zk
+  SourceBlockId[string]: wJLRYrS5we57l7Rrhm7eB2SsqrSzhEf6
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: RZIyuOvSiJO6TuQGCHklZyd19MIYAlsB
+  DestinationPortIdx[int]: 0
+- Id[string]: eipnoEFOc6sHey68fov8x7729ZNeqNH1_zzEmqtbWrmNjhlNnihbZGU5fKPZMa5kG
+  Name[string]: eipnoEFOc6sHey68fov8x7729ZNeqNH1_zzEmqtbWrmNjhlNnihbZGU5fKPZMa5kG
+  SourceBlockId[string]: wJLRYrS5we57l7Rrhm7eB2SsqrSzhEf6
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: 74hbn81MyyZTxi3b2T1J3sufEi9BwO9K
+  DestinationPortIdx[int]: 0
+- Id[string]: qiyLpzTyiwCVfj2H44HGD15DniayS3e1_aAdVrxSlTq8VULm92iT3xKgRBDUkbODy
+  Name[string]: qiyLpzTyiwCVfj2H44HGD15DniayS3e1_aAdVrxSlTq8VULm92iT3xKgRBDUkbODy
+  SourceBlockId[string]: 46qhzYVc6Gzd3rpE5ePuSJLnlaQJFvzK
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: xLP6Jlj3JvyadkPojNdDj6ZloubyBRKD
+  DestinationPortIdx[int]: 0
+- Id[string]: XbtV13VZd0LgTLG2ctQwxt6NptmDGVTh_rtZWY5LqNW5HndALSM0VxNHP9dVVbKWh
+  Name[string]: XbtV13VZd0LgTLG2ctQwxt6NptmDGVTh_rtZWY5LqNW5HndALSM0VxNHP9dVVbKWh
+  SourceBlockId[string]: 46qhzYVc6Gzd3rpE5ePuSJLnlaQJFvzK
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: wUxP6Rbw6JNjtg5V8813wmbDuDUmU2ix
+  DestinationPortIdx[int]: 0
+- Id[string]: udU3npCvbKGleLGAvjQDq4C7SohRYYhz_SbfHljE9n5QbPiV8ZoqNXIzz1wzfBkaM
+  Name[string]: udU3npCvbKGleLGAvjQDq4C7SohRYYhz_SbfHljE9n5QbPiV8ZoqNXIzz1wzfBkaM
+  SourceBlockId[string]: UeVj4pema1PLT8Gfq9x8nWcx6iG2f264
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: 13cmLTAOb4WZ1UCeuHzNZdsnPdms6dyQ
+  DestinationPortIdx[int]: 0
+- Id[string]: WdUFj4Sq2wasZuUz4ssLm8Hw41QbxoTr_QyvQyoF7PtwnVi5PoQ4ygsxV9WJNintl
+  Name[string]: WdUFj4Sq2wasZuUz4ssLm8Hw41QbxoTr_QyvQyoF7PtwnVi5PoQ4ygsxV9WJNintl
+  SourceBlockId[string]: 13cmLTAOb4WZ1UCeuHzNZdsnPdms6dyQ
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: 8oGrfnslus4xscucSQrGn1VBgumuw54H
+  DestinationPortIdx[int]: 0
+- Id[string]: IufBRdjWQKM6ngm29MMR1HCW8MuaoDHL_ZrRoUp8hZjT6o5EFSKQMBMpkb1erRZd6
+  Name[string]: IufBRdjWQKM6ngm29MMR1HCW8MuaoDHL_ZrRoUp8hZjT6o5EFSKQMBMpkb1erRZd6
+  SourceBlockId[string]: 8oGrfnslus4xscucSQrGn1VBgumuw54H
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: 46qhzYVc6Gzd3rpE5ePuSJLnlaQJFvzK
   DestinationPortIdx[int]: 0

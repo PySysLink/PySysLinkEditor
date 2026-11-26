@@ -1,0 +1,202 @@
+Blocks:
+- SharedLibraryPath[string]: ./libshared_library_typed_test_plugin.so
+  ComputeFunctionName[string]: computeTypedTestBlock
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.int
+  - FullySupportedSignalValue.bool
+  - FullySupportedSignalValue.double
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  - FullySupportedSignalValue.int
+  SampleTime[double]: 0.1
+  Id[string]: G95APFrThy3MPqQHMhntTn97R1GA7w9B
+  Name[string]: SharedLibrary
+  BlockType[string]: SharedLibrary
+  BlockClass[string]: SharedLibraryBlocks/SharedLibrary
+  InputPortNumber[int]: 3
+  OutputPortNumber[int]: 2
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: int
+  Value[int]: 4
+  Id[string]: ZJP88uXdY8vDIH4IeOaxuj8C8ZDxEWMW
+  Name[string]: Constant
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Constant
+  InputPortNumber[int]: 0
+  InputPortTypes[vector<string>]: []
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.int
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: bool
+  Value[bool]: true
+  Id[string]: f617LukjdhLs8DCD6qxcB70wKQV0oYyk
+  Name[string]: Constant
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Constant
+  InputPortNumber[int]: 0
+  InputPortTypes[vector<string>]: []
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.bool
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: double
+  Value[double]: 3.333
+  Id[string]: fzY2GpFNw22agIPdK5rjgSKO9aRujWBD
+  Name[string]: Constant
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Constant
+  InputPortNumber[int]: 0
+  InputPortTypes[vector<string>]: []
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+- Id[string]: H52WcxCkCnQL3NhBEHkajK0xbBi0NKVJ
+  Name[string]: Scope scope Display 1
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Display
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 0
+  OutputPortTypes[vector<string>]: []
+- Id[string]: MkpgwNLRbqgVzNmm3G02zo2jKn4H6Gop
+  Name[string]: Scope scope Display 1
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Display
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.int
+  OutputPortNumber[int]: 0
+  OutputPortTypes[vector<string>]: []
+- SharedLibraryPath[string]: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/build/shared_library/shared_library_block-0f4cb670a131/be52ec91ec73/build/artifact/libpysyslink_embedded_block.so
+  ComputeFunctionName[string]: computeBlock
+  SampleTime[double]: 0.1
+  Id[string]: 8b2xi7KnPwmYyzusxgEFyBNe1JdMHjrG
+  Name[string]: CppBlockEmbedded Low Level
+  BlockType[string]: SharedLibrary
+  BlockClass[string]: SharedLibraryBlocks/SharedLibrary
+  InputPortNumber[int]: 3
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.int
+  - FullySupportedSignalValue.bool
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 2
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  - FullySupportedSignalValue.int
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: int
+  Value[int]: 4
+  Id[string]: E2OY81JMxPArstS6MCOrTUbx14xBZp7a
+  Name[string]: Constant
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Constant
+  InputPortNumber[int]: 0
+  InputPortTypes[vector<string>]: []
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.int
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: bool
+  Value[bool]: true
+  Id[string]: RJxNivTEpjbhaV1y61Waw3XILmr4WUD9
+  Name[string]: Constant
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Constant
+  InputPortNumber[int]: 0
+  InputPortTypes[vector<string>]: []
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.bool
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: double
+  Value[double]: 3.333
+  Id[string]: 0bptW09JkrLWsgzd0EGckOjnz71ELj6G
+  Name[string]: Constant
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Constant
+  InputPortNumber[int]: 0
+  InputPortTypes[vector<string>]: []
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+- Id[string]: H15GRDnFIW1CFEdhpDeTULzGBLgBCfYf
+  Name[string]: Scope scope Display 1
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Display
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 0
+  OutputPortTypes[vector<string>]: []
+- Id[string]: 3OcYbDb4k3Y9wffixx9axGpkMpxe6bBA
+  Name[string]: Scope scope Display 1
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Display
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.int
+  OutputPortNumber[int]: 0
+  OutputPortTypes[vector<string>]: []
+Links:
+- Id[string]: iN625wTyG9aE82hzTrmbh5QXgSSlfxGd_glCMrGEunBjAgTozMEV0nb8q9t2Gv4kj
+  Name[string]: iN625wTyG9aE82hzTrmbh5QXgSSlfxGd_glCMrGEunBjAgTozMEV0nb8q9t2Gv4kj
+  SourceBlockId[string]: ZJP88uXdY8vDIH4IeOaxuj8C8ZDxEWMW
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: G95APFrThy3MPqQHMhntTn97R1GA7w9B
+  DestinationPortIdx[int]: 0
+- Id[string]: nCkMUxOZM1O5FaNc7Fj4y8LQUwDgQPhV_ZKx1VhN1qwnpQ3oZUcJOWAwRlLmu8xkW
+  Name[string]: nCkMUxOZM1O5FaNc7Fj4y8LQUwDgQPhV_ZKx1VhN1qwnpQ3oZUcJOWAwRlLmu8xkW
+  SourceBlockId[string]: f617LukjdhLs8DCD6qxcB70wKQV0oYyk
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: G95APFrThy3MPqQHMhntTn97R1GA7w9B
+  DestinationPortIdx[int]: 1
+- Id[string]: U13WozL1LO1tRXhqGzKHwfqxK4YlTS3j_uNxpIWatgw3y3JVHed0Klitx7vIE58Yn
+  Name[string]: U13WozL1LO1tRXhqGzKHwfqxK4YlTS3j_uNxpIWatgw3y3JVHed0Klitx7vIE58Yn
+  SourceBlockId[string]: fzY2GpFNw22agIPdK5rjgSKO9aRujWBD
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: G95APFrThy3MPqQHMhntTn97R1GA7w9B
+  DestinationPortIdx[int]: 2
+- Id[string]: bZl0XRNB5ZssAKzfplm6O9CMb2JRsy6R_t3eldpdTQcWPozQVhGK2eC46hODVfxcj
+  Name[string]: bZl0XRNB5ZssAKzfplm6O9CMb2JRsy6R_t3eldpdTQcWPozQVhGK2eC46hODVfxcj
+  SourceBlockId[string]: G95APFrThy3MPqQHMhntTn97R1GA7w9B
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: H52WcxCkCnQL3NhBEHkajK0xbBi0NKVJ
+  DestinationPortIdx[int]: 0
+- Id[string]: evdm8Yqd0jwTluqWAc6jgl1yurcmCdz4_gfOR5RHkxqPeAT61HAhCIX8O6k3ZuDBq
+  Name[string]: evdm8Yqd0jwTluqWAc6jgl1yurcmCdz4_gfOR5RHkxqPeAT61HAhCIX8O6k3ZuDBq
+  SourceBlockId[string]: G95APFrThy3MPqQHMhntTn97R1GA7w9B
+  SourcePortIdx[int]: 1
+  DestinationBlockId[string]: MkpgwNLRbqgVzNmm3G02zo2jKn4H6Gop
+  DestinationPortIdx[int]: 0
+- Id[string]: 3RpFTYsxenm4IxUnjXWgzFxlCfT4goPW_CXm6E5XUw4OWe3TnMI4ZNi8JWMVMaUzt
+  Name[string]: 3RpFTYsxenm4IxUnjXWgzFxlCfT4goPW_CXm6E5XUw4OWe3TnMI4ZNi8JWMVMaUzt
+  SourceBlockId[string]: E2OY81JMxPArstS6MCOrTUbx14xBZp7a
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: 8b2xi7KnPwmYyzusxgEFyBNe1JdMHjrG
+  DestinationPortIdx[int]: 0
+- Id[string]: rKTlOvewoj7pS15ar5aTm1W9UQFadbRV_QEvqevLWeIwyQCa79AD0VlSEvFN65log
+  Name[string]: rKTlOvewoj7pS15ar5aTm1W9UQFadbRV_QEvqevLWeIwyQCa79AD0VlSEvFN65log
+  SourceBlockId[string]: RJxNivTEpjbhaV1y61Waw3XILmr4WUD9
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: 8b2xi7KnPwmYyzusxgEFyBNe1JdMHjrG
+  DestinationPortIdx[int]: 1
+- Id[string]: 46H8BEW78jMmzbaDrtRy1thdcw8Q3IYN_SvA2mneG2UakmzW684564HX6y05Mq7dT
+  Name[string]: 46H8BEW78jMmzbaDrtRy1thdcw8Q3IYN_SvA2mneG2UakmzW684564HX6y05Mq7dT
+  SourceBlockId[string]: 0bptW09JkrLWsgzd0EGckOjnz71ELj6G
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: 8b2xi7KnPwmYyzusxgEFyBNe1JdMHjrG
+  DestinationPortIdx[int]: 2
+- Id[string]: XAysPCHGlrTAMpuAhvItVYZ7qRywZTur_GQqViCCiFW1pmy2EOgThE56w7pZT7KGH
+  Name[string]: XAysPCHGlrTAMpuAhvItVYZ7qRywZTur_GQqViCCiFW1pmy2EOgThE56w7pZT7KGH
+  SourceBlockId[string]: 8b2xi7KnPwmYyzusxgEFyBNe1JdMHjrG
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: H15GRDnFIW1CFEdhpDeTULzGBLgBCfYf
+  DestinationPortIdx[int]: 0
+- Id[string]: 2IcFJtzHYLz1vgpDZdnkVvPgVYHvQJKN_gDWx1gD2AmyAZQp6CMDTnTrXTzeRfzeS
+  Name[string]: 2IcFJtzHYLz1vgpDZdnkVvPgVYHvQJKN_gDWx1gD2AmyAZQp6CMDTnTrXTzeRfzeS
+  SourceBlockId[string]: 8b2xi7KnPwmYyzusxgEFyBNe1JdMHjrG
+  SourcePortIdx[int]: 1
+  DestinationBlockId[string]: 3OcYbDb4k3Y9wffixx9axGpkMpxe6bBA
+  DestinationPortIdx[int]: 0
