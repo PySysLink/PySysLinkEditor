@@ -1,5 +1,5 @@
 {
-  "version": 99,
+  "version": 6,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -465,8 +465,9 @@
       ],
       "properties": {
         "Code": {
-          "type": "string",
-          "value": "namespace {     std::tuple<double, int> computeOutputs(         std::shared_ptr<PySysLinkBase::SampleTime>,         double currentTime,         bool isMinorStep,         int inputA,         bool enabled,         double inputB)     {         return {             enabled ? inputA * inputB - currentTime : 0.0,             isMinorStep ? inputA + 1 : inputA};     } }"
+          "type": "code",
+          "value": "namespace {\n     std::tuple<double, int> computeOutputs(\n        std::shared_ptr<PySysLinkBase::SampleTime>,\n        double currentTime,\n        bool isMinorStep,\n        int inputA,         bool enabled,         double inputB)     {         return {             enabled ? inputA * inputB - currentTime : 0.0,             isMinorStep ? inputA + 1 : inputA};     } }",
+          "language": "cpp"
         },
         "ComputeFunctionName": {
           "type": "string",
@@ -489,7 +490,7 @@
         },
         "SampleTime": {
           "type": "double",
-          "value": "0.1"
+          "value": 0.1
         }
       },
       "blockRenderInformation": {

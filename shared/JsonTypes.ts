@@ -41,6 +41,31 @@ export interface PortType {
     inheritance_group: number;
 }
 
+export interface PropertyEnumOption {
+    label: string;
+    value: string;
+}
+
+export interface BlockPropertyMetadata {
+    label?: string;
+    description?: string;
+    options?: Array<string | PropertyEnumOption>;
+    min?: number;
+    max?: number;
+    step?: number;
+    unit?: string;
+    readonly?: boolean;
+    language?: string;
+    filters?: Record<string, string[]>;
+}
+
+export interface BlockProperty extends BlockPropertyMetadata {
+    type: string;
+    value: any;
+    metadata?: BlockPropertyMetadata;
+    itemType?: string;
+}
+
 export interface BlockData {
     id: IdType;
     blockLibrary: string;
@@ -50,7 +75,7 @@ export interface BlockData {
     rotation: Rotation;
     inputPorts: number; outputPorts: number;
     inputPortTypes: PortType[]; outputPortTypes: PortType[];
-    properties: Record<string, {type: string, value: any}>;
+    properties: Record<string, BlockProperty>;
     blockRenderInformation?: BlockRenderInformation;
 }
 

@@ -591,11 +591,17 @@ export class CommunicationManager {
             return;
         }
 
-        let properties: Record<string, {type: string, value: any}> = {};
+        let properties: BlockData['properties'] = {};
         if (blockDef.configurationValues) {
             for (const key in blockDef.configurationValues) {
                 const conf = blockDef.configurationValues[key];
-                properties[conf.name] = {type: conf.type, value: conf.defaultValue};
+                properties[conf.name] = {
+                    type: conf.type,
+                    value: conf.defaultValue,
+                    ...(conf.metadata && Object.keys(conf.metadata).length > 0
+                        ? { metadata: conf.metadata }
+                        : {}),
+                };
             }
         }
 

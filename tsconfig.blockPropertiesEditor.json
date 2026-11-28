@@ -1,6 +1,7 @@
 {
     "compilerOptions": {
         "module": "ESNext", // Browser-compatible module system
+        "moduleResolution": "Bundler",
         "target": "ES2022",
         "outDir": "out/blockPropertiesEditor", // Output directory for compiled files
         "lib": [

@@ -1,0 +1,190 @@
+# Block property editor syntax
+
+Block properties keep the existing shape:
+
+```json
+{
+  "type": "double",
+  "value": 0.25
+}
+```
+
+The editor accepts the property options below either directly beside `type` and
+`value`, or inside a `metadata` object. Direct options take precedence when
+both forms are present. Existing properties that only use `type` and `value`
+remain valid.
+
+## Common metadata
+
+| Option | Type | Purpose |
+| --- | --- | --- |
+| `label` | string | Human-readable field label; defaults to the property key. |
+| `description` | string | Tooltip/help text for the field. |
+| `readonly` | boolean | Prevents editing the value. |
+| `min`, `max`, `step` | number | Numeric bounds and step for numeric inputs and numeric collections. |
+| `unit` | string | Unit displayed beside the editor. |
+
+Example using nested metadata:
+
+```json
+{
+  "type": "double",
+  "value": 0.25,
+  "metadata": {
+    "label": "Time step",
+    "description": "Integration step size",
+    "min": 0.001,
+    "max": 10,
+    "step": 0.001,
+    "unit": "s"
+  }
+}
+```
+
+The same options can be written at the top level:
+
+```json
+{
+  "type": "double",
+  "value": 0.25,
+  "label": "Time step",
+  "min": 0.001,
+  "max": 10,
+  "step": 0.001,
+  "unit": "s"
+}
+```
+
+## Supported property types
+
+| `type` | Editor | Saved value |
+| --- | --- | --- |
+| `bool` | Checkbox | Boolean |
+| `int` | Integer number input | Number |
+| `float`, `double` | Decimal number input | Number |
+| `string` or an unknown scalar type | Single-line text input | String |
+| `multiline` | Multiline text area | String |
+| `expression` | Multiline text area | String |
+| `enum` | Dropdown | Selected option string |
+| `file`, `directory` | Text input with native VS Code picker | Path string |
+| `color` | Color input | Color string such as `#336699` |
+| `code` | Monaco editor and language dropdown | Source string and `language` |
+| `int[]`, `float[]`, `double[]`, `string[]`, `bool[]` | Typed editable list | Typed array |
+| `enum[]` | Editable list of dropdowns | String array |
+| `file[]`, `directory[]` | Editable list of paths with pickers | String array |
+| `matrix<int>`, `matrix<double>` | Editable matrix | Array of row arrays |
+| `vector<int>`, `vector<double>` | Editable numeric list | Number array |
+
+### Enumerations
+
+`options` is required for a dropdown. Options may be strings or objects with
+separate display labels and stored values:
+
+```json
+{
+  "type": "enum",
+  "value": "rk4",
+  "options": [
+    { "label": "Euler", "value": "euler" },
+    { "label": "Runge–Kutta 4", "value": "rk4" }
+  ]
+}
+```
+
+An existing value not listed in `options` is kept as a selectable legacy
+option, so opening and applying an older document does not silently replace
+it.
+
+### Arrays and vectors
+
+The legacy `elementType[]` syntax remains supported. Entries are validated and
+serialized according to their element type:
+
+```json
+{
+  "type": "double[]",
+  "value": [0.1, 0.2],
+  "min": 0,
+  "max": 1,
+  "step": 0.1
+}
+```
+
+`enum[]` uses the same `options` metadata as `enum`. `file[]` and
+`directory[]` may use `filters`, with VS Code open-dialog extension filters:
+
+```json
+{
+  "type": "file[]",
+  "value": ["models/plant.fmu"],
+  "filters": {
+    "FMU files": ["fmu"],
+    "All files": ["*"]
+  }
+}
+```
+
+Vectors are represented as JSON arrays. `itemType` can be used if the type is
+written simply as `vector`:
+
+```json
+{
+  "type": "vector",
+  "itemType": "double",
+  "value": [1.0, 2.0, 3.0]
+}
+```
+
+Matrices are arrays of rows. The editor allows rows and columns to be added
+and rows to be removed:
+
+```json
+{
+  "type": "matrix<double>",
+  "value": [
+    [1, 0],
+    [0, 1]
+  ]
+}
+```
+
+### File and directory paths
+
+Path pickers are handled by the VS Code extension host, not by the webview.
+Selected paths are stored relative to the `.pslk` document's directory, which
+keeps documents portable within a workspace. `filters` is optional and applies
+to file pickers.
+
+### Code
+
+Use `type: "code"` and provide an initial language. The language dropdown
+selection is saved back as the property's `language` field:
+
+```json
+{
+  "type": "code",
+  "value": "def initialize():\n    return 0",
+  "language": "python"
+}
+```
+
+Available bundled language modes are Python, JavaScript, TypeScript, JSON,
+HTML, CSS, YAML, SQL, shell, C++, and plain text (`plaintext`). Monaco provides
+editor features locally in the webview. Built-in diagnostics are available for
+languages whose Monaco language service supports them. Python has syntax
+highlighting, but this editor does not currently run a Python syntax checker or
+connect to Pylance.
+
+## Keyboard behavior
+
+Pressing Enter while a single-line input, dropdown, or checkbox is focused
+applies the changes and closes the properties window. Enter remains a newline
+inside `multiline` and `expression` fields and works normally inside the code
+editor. The visible **Apply** and **Apply & Close** buttons remain available.
+
+## Deferred and unsupported values
+
+There is not yet a structured JSON/object editor. Object-valued properties
+without a supported structured type are displayed read-only so an Apply does
+not convert the object to a string. Unknown scalar types continue to use a
+single-line text input for compatibility.

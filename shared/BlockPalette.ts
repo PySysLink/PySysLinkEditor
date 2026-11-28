@@ -1,9 +1,10 @@
-import { PortType } from "./JsonTypes";
+import { BlockPropertyMetadata, PortType } from "./JsonTypes";
 
 export interface BlockConfigurationValue {
   name: string;
   defaultValue: any;
   type: string;
+  metadata?: BlockPropertyMetadata;
 }
 
 export interface BlockType {

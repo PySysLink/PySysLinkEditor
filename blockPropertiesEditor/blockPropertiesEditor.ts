@@ -1,281 +1,241 @@
-/* Frontend script for VSCode Webview: dynamically builds the block properties form,
-   handles messages from the extension backend, and sends updates back. */
-
-/// <reference lib="dom" />
-
-import { BlockData } from "../shared/JsonTypes";
+import { BlockData } from '../shared/JsonTypes';
 import '@vscode-elements/elements/dist/bundled.js';
+import {
+    disposeCodeEditors,
+    mountCodeEditors,
+    readPropertyValue,
+    renderPropertyEditor,
+} from './PropertyEditor';
+import { PathKind, PropertyDefinition, PropertyMetadata } from './propertyTypes';
 
-declare const acquireVsCodeApi: any;
+interface VsCodeApi {
+    postMessage(message: unknown): void;
+}
 
+declare function acquireVsCodeApi(): VsCodeApi;
 
-// Initialize VS Code API
 const vscode = acquireVsCodeApi();
-
-// Keep current block state
 let currentBlock: BlockData | null = null;
+let pickerRequestId = 0;
+const pendingPathInputs = new Map<string, HTMLInputElement>();
 
-/**
- * Build the properties form dynamically based on the given block.
- */
-function buildForm(block: BlockData) {
-	const container = document.createElement('vscode-form-container');
-	container.innerHTML = '';
-
-	const infoFields = [
-        { label: 'Block Library', value: block.blockLibrary },
-        { label: 'Block Type', value: block.blockType },
-        { label: 'Block ID', value: block.id }
-    ];
-    infoFields.forEach(({ label, value }) => {
-        const group = document.createElement('vscode-form-group');
-        const labelEl = document.createElement('vscode-label');
-        labelEl.textContent = label;
-        const info = document.createElement('span');
-        const infoText = document.createElement('vscode-label');
-        infoText.textContent = value;
-        info.style.marginLeft = '8px';
-        info.classList.add('normal');
-        info.appendChild(infoText);
-        group.appendChild(labelEl);
-        group.appendChild(info);
-        container.appendChild(group);
-    });
-
-	// Standard fields
-	appendField(container, 'label', block.label);
-	appendField(container, 'x', block.x, 'number');
-	appendField(container, 'y', block.y, 'number');
-
-	// Custom properties
-	if (block.properties) {
-		for (const [key, val] of Object.entries(block.properties)) {
-			appendPropertyField(container, key, val);
-		}
-	}
-
-	// Buttons: Cancel, Apply, Apply & Close
-	const btnContainer = document.createElement('div');
-	btnContainer.style.display = 'flex';
-	btnContainer.style.gap = '8px';
-
-	const cancelBtn = document.createElement('vscode-button');
-	cancelBtn.id = 'cancelBtn';
-	cancelBtn.textContent = 'Cancel';
-	cancelBtn.addEventListener('click', () => onCancel());
-
-	const applyBtn = document.createElement('vscode-button');
-	applyBtn.id = 'applyBtn';
-	applyBtn.textContent = 'Apply';
-	applyBtn.addEventListener('click', () => onSave('apply'));
-
-	const applyCloseBtn = document.createElement('vscode-button');
-	applyCloseBtn.id = 'applyCloseBtn';
-	applyCloseBtn.setAttribute('appearance', 'cta');
-	applyCloseBtn.textContent = 'Apply & Close';
-	applyCloseBtn.addEventListener('click', () => onSave('applyAndClose'));
-
-	btnContainer.appendChild(cancelBtn);
-	btnContainer.appendChild(applyBtn);
-	btnContainer.appendChild(applyCloseBtn);
-	container.appendChild(btnContainer);
-
-	// Render
-	const root = document.getElementById('app');
-	if (root) {
-		root.innerHTML = '';
-		root.appendChild(container);
-	}
-}
-
-function truncateText(text: string, maxChars: number): string {
-    if (text.length <= maxChars) {
-        return text;
-    }
-    // leave room for the ellipsis character
-    return text.slice(0, maxChars - 1) + '…';
-}
-
-function appendField(container: HTMLElement, key: string, value: string | number, type: string = 'text') {
-        const group = document.createElement('vscode-form-group');
-        const labelEl = document.createElement('vscode-label');
-        labelEl.setAttribute('for', key);
-        const fullLabel = key.charAt(0).toUpperCase() + key.slice(1);
-        labelEl.title = fullLabel;
-
-        labelEl.textContent = truncateText(fullLabel, 15);
-
-        const input = document.createElement('vscode-textfield');
-        input.id = key;
-        input.setAttribute('value', value.toString());
-        if (type === 'number') {input.setAttribute('type', 'number');}
-        group.appendChild(labelEl);
-        group.appendChild(input);
-        container.appendChild(group);
-    }
-
-function appendPropertyField(container: HTMLElement, key: string, property: {type: string, value: any }) {
+function createFieldGroup(label: string, value: string | number, type = 'text'): HTMLElement {
     const group = document.createElement('vscode-form-group');
-    const labelEl = document.createElement('vscode-label');
-    labelEl.setAttribute('for', key);
-    const fullLabel = key.charAt(0).toUpperCase() + key.slice(1);
-    labelEl.title = fullLabel;
+    const labelElement = document.createElement('vscode-label');
+    labelElement.textContent = label;
+    labelElement.title = label;
+    const input = document.createElement('input');
+    input.id = `standard-${label.toLowerCase()}`;
+    input.className = 'property-input';
+    input.type = type;
+    input.value = String(value ?? '');
+    group.append(labelElement, input);
+    return group;
+}
 
-    labelEl.textContent = truncateText(fullLabel, 15);
-
-    let input: HTMLElement;
-
-    if (property.type === 'bool') {
-        input = document.createElement('input');
-        input.id = key;
-        input.setAttribute('type', 'text');
-        input.setAttribute('value', property.value?.toString() ?? '');
-    } else if (property.type === 'double' || property.type === 'float' || property.type === 'int') {
-        input = document.createElement('vscode-textfield');
-        input.id = key;
-        input.setAttribute('type', 'text');
-        input.setAttribute('value', property.value?.toString() ?? '');
-    } else if (property.type === 'int') {
-        input = document.createElement('vscode-textfield');
-        input.id = key;
-        input.setAttribute('type', 'number');
-        input.setAttribute('value', property.value?.toString() ?? '');
-    } else if (property.type === 'string') {
-        input = document.createElement('vscode-textfield');
-        input.id = key;
-        input.setAttribute('type', 'text');
-        input.setAttribute('value', property.value?.toString() ?? '');
-    } else if (property.type.endsWith('[]') && Array.isArray(property.value)) {
-        input = document.createElement('div');
-        input.id = key;
-        property.value.forEach((item: any, idx: number) => {
-            const itemInput = document.createElement('vscode-textfield');
-            itemInput.id = `${key}__${idx}`;
-            itemInput.setAttribute('value', item.toString());
-            itemInput.setAttribute('style', 'margin-right:4px;');
-            input.appendChild(itemInput);
-
-            const removeBtn = document.createElement('vscode-button');
-            removeBtn.textContent = '✕';
-            removeBtn.setAttribute('type', 'button');
-            removeBtn.onclick = () => {
-                input.removeChild(itemInput);
-                input.removeChild(removeBtn);
-            };
-            input.appendChild(removeBtn);
-        });
-        const addBtn = document.createElement('vscode-button');
-        addBtn.textContent = '+';
-        addBtn.setAttribute('type', 'button');
-        addBtn.onclick = () => {
-            const idx = input.querySelectorAll('vscode-textfield').length;
-            const itemInput = document.createElement('vscode-textfield');
-            itemInput.id = `${key}__${idx}`;
-            itemInput.setAttribute('value', '');
-            itemInput.setAttribute('style', 'margin-right:4px;');
-            input.insertBefore(itemInput, addBtn);
-            const removeBtn = document.createElement('vscode-button');
-            removeBtn.textContent = '✕';
-            removeBtn.setAttribute('type', 'button');
-            removeBtn.onclick = () => {
-                input.removeChild(itemInput);
-                input.removeChild(removeBtn);
-            };
-            input.insertBefore(removeBtn, addBtn);
-        };
-        input.appendChild(addBtn);
-    } else {
-        // fallback: string
-        input = document.createElement('vscode-textfield');
-        input.id = key;
-        input.setAttribute('type', 'text');
-        input.setAttribute('value', property.value?.toString() ?? '');
-    }
-
-    group.appendChild(labelEl);
-    group.appendChild(input);
+function appendInformation(container: HTMLElement, label: string, value: string): void {
+    const group = document.createElement('vscode-form-group');
+    const labelElement = document.createElement('vscode-label');
+    labelElement.textContent = label;
+    const text = document.createElement('span');
+    text.className = 'block-information';
+    text.textContent = value;
+    group.append(labelElement, text);
     container.appendChild(group);
 }
 
-
-/**
- * Handle save click: gather form values and post update message.
- */
-function onSave(action: 'apply' | 'applyAndClose' | 'save' = 'save') {
-    if (!currentBlock) {return;}
-
-    const updatedBlock: BlockData = { ...currentBlock };
-
-    // Standard fields
-    const labelInput = document.getElementById('label') as HTMLInputElement;
-    const xInput = document.getElementById('x') as HTMLInputElement;
-    const yInput = document.getElementById('y') as HTMLInputElement;
-    updatedBlock.label = labelInput.value;
-    updatedBlock.x = Number(xInput.value);
-    updatedBlock.y = Number(yInput.value);
-
-    // Properties
-    const newProps: Record<string, {type: string, value: any}> = {};
-    if (currentBlock.properties) {
-        for (const [key, prop] of Object.entries(currentBlock.properties)) {
-            const el = document.getElementById(key);
-            if (el) {
-                if (prop.type.endsWith('[]') && Array.isArray(prop.value)) {
-                    const arr: any[] = [];
-                    const arrInputs = (el as HTMLElement).querySelectorAll('vscode-textfield');
-                    arrInputs.forEach((itemInput: any) => {
-                        const v = itemInput.value;
-                        if (v !== '') { arr.push(isNaN(Number(v)) ? v : Number(v)); }
-                    });
-                    newProps[key] = { type: prop.type, value: arr };
-                } else {
-                    newProps[key] = { type: prop.type, value: (el as HTMLInputElement).value };
-                }
-            }
-        }
-    }
-    updatedBlock.properties = newProps;
-
+function requestPath(
+    input: HTMLInputElement,
+    kind: PathKind,
+    filters?: Record<string, string[]>
+): void {
+    const requestId = String(++pickerRequestId);
+    pendingPathInputs.set(requestId, input);
     vscode.postMessage({
-        type: 'update',
-        action,
-        block: updatedBlock
+        type: 'pickPropertyPath',
+        requestId,
+        kind,
+        filters,
+        currentValue: input.value,
     });
 }
 
-function onCancel() {
+function propertyLabel(key: string, property: PropertyDefinition): string {
+    const metadata = property.metadata as PropertyMetadata | undefined;
+    return property.label ?? metadata?.label ?? key;
+}
+
+function buildForm(block: BlockData): void {
+    disposeCodeEditors();
+    const container = document.createElement('vscode-form-container');
+
+    appendInformation(container, 'Block Library', block.blockLibrary);
+    appendInformation(container, 'Block Type', block.blockType);
+    appendInformation(container, 'Block ID', block.id);
+
+    container.append(
+        createFieldGroup('Label', block.label),
+        createFieldGroup('X', block.x, 'number'),
+        createFieldGroup('Y', block.y, 'number')
+    );
+
+    for (const [key, property] of Object.entries(block.properties ?? {})) {
+        const definition = property as PropertyDefinition;
+        const group = document.createElement('vscode-form-group');
+        const label = document.createElement('vscode-label');
+        label.textContent = propertyLabel(key, definition);
+        label.title = propertyLabel(key, definition);
+        const description = definition.description ?? definition.metadata?.description;
+        if (description) {
+            label.title = `${label.title}: ${description}`;
+        }
+        group.append(
+            label,
+            renderPropertyEditor(key, definition, requestPath)
+        );
+        container.appendChild(group);
+    }
+
+    const validationMessage = document.createElement('div');
+    validationMessage.id = 'validation-message';
+    validationMessage.setAttribute('role', 'alert');
+    validationMessage.setAttribute('aria-live', 'polite');
+    container.appendChild(validationMessage);
+
+    const buttons = document.createElement('div');
+    buttons.className = 'form-actions';
+    const cancelButton = document.createElement('vscode-button');
+    cancelButton.textContent = 'Cancel';
+    cancelButton.addEventListener('click', onCancel);
+    const applyButton = document.createElement('vscode-button');
+    applyButton.textContent = 'Apply';
+    applyButton.addEventListener('click', () => onSave('apply'));
+    const applyCloseButton = document.createElement('vscode-button');
+    applyCloseButton.textContent = 'Apply & Close';
+    applyCloseButton.setAttribute('appearance', 'cta');
+    applyCloseButton.addEventListener('click', () => onSave('applyAndClose'));
+    buttons.append(cancelButton, applyButton, applyCloseButton);
+    container.appendChild(buttons);
+
+    const root = document.getElementById('app');
+    if (root) {
+        root.replaceChildren(container);
+        mountCodeEditors(root);
+    }
+}
+
+function onSave(action: 'apply' | 'applyAndClose'): void {
+    if (!currentBlock) {
+        return;
+    }
+
+    try {
+        const label = document.querySelector<HTMLInputElement>('#standard-label');
+        const x = document.querySelector<HTMLInputElement>('#standard-x');
+        const y = document.querySelector<HTMLInputElement>('#standard-y');
+        if (!label || !x || !y) {
+            throw new Error('The block form is incomplete.');
+        }
+
+        const xValue = x.valueAsNumber;
+        const yValue = y.valueAsNumber;
+        if (!Number.isFinite(xValue) || !Number.isFinite(yValue)) {
+            throw new Error('Block coordinates must be valid numbers.');
+        }
+
+        const updatedBlock: BlockData = {
+            ...currentBlock,
+            label: label.value,
+            x: xValue,
+            y: yValue,
+            properties: {},
+        };
+        for (const [key, property] of Object.entries(currentBlock.properties ?? {})) {
+            const wrapper = document.querySelector<HTMLElement>(
+                `.property-editor[data-property-key="${CSS.escape(key)}"]`
+            );
+            if (!wrapper) {
+                throw new Error(`Editor for property "${key}" is missing.`);
+            }
+            const result = readPropertyValue(wrapper, property as PropertyDefinition);
+            updatedBlock.properties[key] = {
+                ...property,
+                value: result.value,
+                ...(result.language ? { language: result.language } : {}),
+            };
+        }
+
+        vscode.postMessage({
+            type: 'update',
+            action,
+            block: updatedBlock,
+        });
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        const validationMessage = document.getElementById('validation-message');
+        if (validationMessage) {
+            validationMessage.textContent = message;
+        }
+    }
+}
+
+function onCancel(): void {
     vscode.postMessage({ type: 'cancel' });
 }
 
-/**
- * Listen for messages from the extension backend and react accordingly.
- */
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.defaultPrevented) {
+        return;
+    }
+    const target = event.target;
+    if (!(target instanceof Element)) {
+        return;
+    }
+    if (!target.closest('input, select')) {
+        return;
+    }
+    if (target.closest('textarea, [contenteditable="true"], .monaco-editor, button, vscode-button')) {
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    onSave('applyAndClose');
+}, true);
+
 window.addEventListener('message', event => {
-	const msg = event.data;
-	switch (msg.type) {
-		case 'updateBlock':
-			// New block selected
-			currentBlock = msg.block;
-			console.log('Msg:', msg);
-			console.log('Msg block:', msg.block);
-			console.log('Current block:', currentBlock);
-			if (currentBlock) {
-				buildForm(currentBlock);
-			}
-			break;
-        case 'clearSelection':
-            // Clear current selection
-            currentBlock = null;
-            document.getElementById('app')!.innerHTML = '<p>No block selected</p>';
+    const message = event.data;
+    switch (message.type) {
+        case 'updateBlock':
+            currentBlock = message.block;
+            if (currentBlock) {
+                buildForm(currentBlock);
+            }
             break;
-		case 'setHtml':
-			// Deprecated: direct HTML replace
-			document.getElementById('app')!.innerHTML = msg.html;
-			break;
-		default:
-			console.warn('Unknown message type:', msg.type);
-	}
+        case 'clearSelection':
+            disposeCodeEditors();
+            currentBlock = null;
+            document.getElementById('app')?.replaceChildren(
+                Object.assign(document.createElement('p'), { textContent: 'No block selected' })
+            );
+            break;
+        case 'pathSelected': {
+            const input = pendingPathInputs.get(String(message.requestId));
+            pendingPathInputs.delete(String(message.requestId));
+            if (input && typeof message.path === 'string') {
+                input.value = message.path;
+            }
+            break;
+        }
+        case 'pathPickerError':
+            pendingPathInputs.delete(String(message.requestId));
+            console.error('Could not select property path:', message.error);
+            break;
+        case 'setHtml':
+            document.getElementById('app')!.innerHTML = message.html;
+            break;
+        default:
+            console.warn('Unknown message type:', message.type);
+    }
 });
 
-// On first load, notify extension ready
 vscode.postMessage({ type: 'ready' });

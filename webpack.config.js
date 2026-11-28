@@ -1,5 +1,6 @@
 const path = require('path');
 const CopyPlugin = require('copy-webpack-plugin');
+const MonacoWebpackPlugin = require('monaco-editor-webpack-plugin');
 
 module.exports = [
     {
@@ -36,6 +37,8 @@ module.exports = [
         output: {
             filename: 'blockPropertiesEditor.js', // Output file
             path: path.resolve(__dirname, 'out/blockPropertiesEditor'), // Match the output directory
+            publicPath: 'auto',
+            globalObject: 'self',
         },
         resolve: {
             extensions: ['.ts', '.js'], // Resolve TypeScript and JavaScript files
@@ -55,10 +58,23 @@ module.exports = [
                     },
                     exclude: /node_modules/,
                 },
+                {
+                    test: /\.css$/,
+                    use: ['style-loader', 'css-loader'],
+                },
+                {
+                    test: /\.ttf$/,
+                    type: 'asset/resource',
+                },
             ],
         },
         mode: 'development', // Use 'production' for optimized builds
         devtool: 'source-map', // Generate source maps for debugging
+        plugins: [
+            new MonacoWebpackPlugin({
+                languages: ['python', 'typescript', 'javascript', 'json', 'html', 'css', 'yaml', 'sql', 'shell', 'cpp'],
+            }),
+        ],
     },
     {
         entry: './simulationManager/simulationManager.ts', // Entry point for blockPropertiesEditor

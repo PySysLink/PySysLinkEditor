@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import * as path from 'path';
 import { BlockData, IdType, JsonData } from '../shared/JsonTypes';
 import { getBlockData } from '../shared/JsonManager';
 import { PythonServerManager } from './simulation/PythonServerManager';
@@ -271,6 +272,9 @@ export class PySysLinkBlockEditorSession {
                         // Webview ready - send selected block data
                         panel.webview.postMessage({ type: 'updateBlock', block });
                         break;
+                    case 'pickPropertyPath':
+                        await this.handlePropertyPathSelection(panel, msg);
+                        break;
                     case 'update':
                         try {
                             await this.documentManager.updateBlockParameters(msg.block, this.currentSubsystemIds);
@@ -301,6 +305,62 @@ export class PySysLinkBlockEditorSession {
             vscode.window.showErrorMessage(`Error on python server while getting block HTML: ${error}`);
         }
     };
+
+    private async handlePropertyPathSelection(
+        panel: vscode.WebviewPanel,
+        message: { requestId?: unknown; kind?: unknown; filters?: unknown; currentValue?: unknown }
+    ): Promise<void> {
+        const requestId = typeof message.requestId === 'string' ? message.requestId : '';
+        if (!requestId || (message.kind !== 'file' && message.kind !== 'directory')) {
+            return;
+        }
+
+        const isDirectory = message.kind === 'directory';
+        const filters: { [name: string]: string[] } = {};
+        if (message.filters && typeof message.filters === 'object' && !Array.isArray(message.filters)) {
+            for (const [name, extensions] of Object.entries(message.filters)) {
+                if (Array.isArray(extensions) && extensions.every(extension => typeof extension === 'string')) {
+                    filters[name] = extensions;
+                }
+            }
+        }
+
+        const documentPath = this.documentManager.documentUri.fsPath;
+        const currentValue = typeof message.currentValue === 'string' ? message.currentValue : '';
+        const defaultPath = currentValue
+            ? path.isAbsolute(currentValue)
+                ? currentValue
+                : path.resolve(path.dirname(documentPath), currentValue)
+            : path.dirname(documentPath);
+
+        try {
+            const selection = await vscode.window.showOpenDialog({
+                canSelectMany: false,
+                canSelectFiles: !isDirectory,
+                canSelectFolders: isDirectory,
+                openLabel: isDirectory ? 'Select Folder' : 'Select File',
+                filters: Object.keys(filters).length > 0 ? filters : undefined,
+                defaultUri: vscode.Uri.file(defaultPath),
+            });
+            const selectedPath = selection?.[0]
+                ? path.relative(path.dirname(documentPath), selection[0].fsPath) || path.basename(selection[0].fsPath)
+                : undefined;
+            await panel.webview.postMessage({
+                type: 'pathSelected',
+                requestId,
+                path: selectedPath,
+            });
+        } catch (error) {
+            const details = error instanceof Error ? error.message : String(error);
+            console.error('Could not open property path picker:', error);
+            vscode.window.showErrorMessage(`Could not select property path: ${details}`);
+            await panel.webview.postMessage({
+                type: 'pathPickerError',
+                requestId,
+                error: details,
+            });
+        }
+    }
 
     private updateWebview = (force: boolean = false): void => {
         const json = this.documentManager.getJson(this.currentSubsystemIds);
