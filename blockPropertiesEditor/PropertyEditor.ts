@@ -1,16 +1,5 @@
 import * as monaco from 'monaco-editor/editor/editor.api.js';
-import 'monaco-editor/languages/definitions/python/register.js';
-import 'monaco-editor/languages/definitions/cpp/register.js';
-import 'monaco-editor/languages/definitions/yaml/register.js';
-import 'monaco-editor/languages/definitions/sql/register.js';
-import 'monaco-editor/languages/definitions/shell/register.js';
-import 'monaco-editor/languages/definitions/javascript/register.js';
-import 'monaco-editor/languages/definitions/html/register.js';
-import 'monaco-editor/languages/definitions/css/register.js';
-import 'monaco-editor/language/typescript/monaco.contribution.js';
-import 'monaco-editor/language/json/monaco.contribution.js';
-import 'monaco-editor/language/html/monaco.contribution.js';
-import 'monaco-editor/language/css/monaco.contribution.js';
+
 import {
     EnumOption,
     getEnumOptions,
@@ -344,44 +333,43 @@ export function renderPropertyEditor(
 }
 
 export function mountCodeEditors(root: HTMLElement): void {
-    root.querySelectorAll<HTMLElement>('[data-code-property]').forEach(element => {
+    const elements = root.querySelectorAll<HTMLElement>('[data-code-property]');
+
+    elements.forEach(element => {
         const key = element.dataset.codeProperty!;
-        codeEditors.get(key)?.dispose();
         const host = element.querySelector<HTMLElement>('.monaco-editor-host');
         const languageSelect = element.querySelector<HTMLSelectElement>('.code-language');
         if (!host || !languageSelect) {
             return;
         }
-        const colors: Record<string, string> = {};
-        const background = getComputedStyle(host).getPropertyValue('--vscode-editor-background').trim();
-        const foreground = getComputedStyle(host).getPropertyValue('--vscode-editor-foreground').trim();
-        if (background) {
-            colors['editor.background'] = background;
-        }
-        if (foreground) {
-            colors['editor.foreground'] = foreground;
-        }
-        monaco.editor.defineTheme('pysyslink-vscode', {
-            base: document.body.classList.contains('vscode-light') ? 'vs' : 'vs-dark',
-            inherit: true,
-            rules: [],
-            colors,
-        });
+
+        // Dispose previous instance, if any.
+        codeEditors.get(key)?.dispose();
+
+        // Create editor.
         const editor = monaco.editor.create(host, {
             value: element.dataset.codeValue ?? '',
             language: languageSelect.value,
-            theme: 'pysyslink-vscode',
+            theme: 'vs-dark',
             automaticLayout: true,
-            minimap: { enabled: false },
-            scrollBeyondLastLine: false,
-            wordWrap: 'on',
-            readOnly: element.dataset.codeReadonly === 'true',
-            ariaLabel: `Code property ${key}`,
+            minimap: {
+                enabled: false
+            },
+            readOnly: element.dataset.codeReadonly === 'true'
         });
+
         codeEditors.set(key, editor);
+
         languageSelect.addEventListener('change', () => {
             monaco.editor.setModelLanguage(editor.getModel()!, languageSelect.value);
         });
+
+        // Force initial layout after DOM rendering.
+        requestAnimationFrame(() => {
+            editor.layout();
+        });
+
+        console.log(`Monaco editor initialized: ${key}`);
     });
 }
 

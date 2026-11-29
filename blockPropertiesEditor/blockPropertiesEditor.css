@@ -22,11 +22,6 @@ vscode-form-group span {
   flex: 1;
 }
 
-vscode-form-group div {
-  flex: 1;
-  min-width: 0; /* Allows shrinking below content size */
-}
-
 /* make all form‐groups a bit more compact */
 vscode-form-group {
   display: flex;
@@ -64,56 +59,6 @@ vscode-form-group vscode-label {
 }
 
 
-/* ──────────────────────────────────────────────────────────
-   1) Array container: flex-wrap row, small gap, subtle inset
-────────────────────────────────────────────────────────── */
-vscode-form-group > div {
-  display: grid;
-  grid-template-columns: 80px auto;
-  column-gap: 4px;
-  row-gap: 4px;
-  padding: 4px 0;
-  margin-top: 4px;
-  min-width: 0;
-}
-
-/* ──────────────────────────────────────────────────────────
-   2) Each array input: fixed (but small) width
-────────────────────────────────────────────────────────── */
-vscode-form-group > div > vscode-textfield {
-  flex: 0 0 80px;         /* all fields same small width */
-  min-width: 0;           /* allow shrink if needed */
-}
-
-/* ──────────────────────────────────────────────────────────
-   3) Remove buttons “✕”: icon-style, hover feedback
-────────────────────────────────────────────────────────── */
-vscode-form-group > div > button[type="button"] {
-  background: none;
-  border: none;
-  color: var(--vscode-button-foreground);
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 2px;
-  transition: background-color 0.2s;
-}
-
-vscode-form-group > div > button[type="button"]:hover {
-  background-color: var(--vscode-button-hoverBackground);
-}
-
-/* ──────────────────────────────────────────────────────────
-   4) Add button “+” (last child): bolder, standout color
-────────────────────────────────────────────────────────── */
-vscode-form-group > div > button[type="button"]:last-child {
-  font-weight: bold;
-  font-size: 16px;
-  margin-left: 8px;
-  color: var(--vscode-button-secondaryForeground);
-}
-
 #app {
   box-sizing: border-box;
   color: var(--vscode-foreground);
@@ -138,6 +83,26 @@ vscode-form-container {
   max-width: none;
   min-width: 0;
   width: 100%;
+}
+
+.property-form-group {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 4px;
+}
+
+.property-form-group > vscode-label {
+  min-width: 0;
+  padding-top: 6px;
+}
+
+.property-form-group > .property-editor {
+  width: 100%;
+  min-width: 0;
 }
 
 vscode-form-group {
@@ -189,6 +154,11 @@ vscode-form-group > vscode-label {
 .readonly-value {
   flex: 1;
   min-width: 0;
+}
+
+.property-editor > input:not([type="checkbox"]):not([type="color"]),
+.property-editor > select {
+  max-width: 32rem;
 }
 
 .property-input:focus,
@@ -256,13 +226,14 @@ vscode-form-group > vscode-label {
 }
 
 .matrix-row {
+  width: max-content;
+  min-width: 100%;
   margin-bottom: 4px;
 }
 
 .matrix-row > input,
 .matrix-row > select {
-  flex: 1 1 70px;
-  width: 80px;
+  flex: 1 0 80px;
 }
 
 .matrix-controls {
@@ -277,9 +248,13 @@ vscode-form-group > vscode-label {
 }
 
 .code-editor {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0%;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    gap: 6px;
 }
 
 .code-language-row {
@@ -291,11 +266,13 @@ vscode-form-group > vscode-label {
 }
 
 .monaco-editor-host {
-  width: 100%;
-  height: 400px;
-  min-height: 400px;
-  border: 1px solid var(--vscode-panel-border);
-  overflow: hidden;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 400px;
+    border: 1px solid var(--vscode-panel-border);
+    overflow: hidden;
 }
 
 .readonly-value {

@@ -81,7 +81,8 @@ function buildForm(block: BlockData): void {
 
     for (const [key, property] of Object.entries(block.properties ?? {})) {
         const definition = property as PropertyDefinition;
-        const group = document.createElement('vscode-form-group');
+        const group = document.createElement('div');
+        group.className = 'property-form-group';
         const label = document.createElement('vscode-label');
         label.textContent = propertyLabel(key, definition);
         label.title = propertyLabel(key, definition);
