@@ -1,0 +1,370 @@
+{
+  "version": 11,
+  "blocks": [
+    {
+      "id": "w4sbJvfZqumAhp5vGksXCk40okla1bsE",
+      "blockLibrary": "core_BasicBlocks",
+      "blockType": "Constant",
+      "label": "Constant",
+      "x": 240,
+      "y": 300,
+      "rotation": 0,
+      "inputPorts": 0,
+      "outputPorts": 1,
+      "inputPortTypes": [],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "properties": {
+        "DataTypeCategory": {
+          "type": "enum",
+          "value": "FullySupportedSignalValue"
+        },
+        "DataType": {
+          "type": "enum",
+          "value": "double"
+        },
+        "Value": {
+          "type": "DataType",
+          "value": "6"
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "Constant",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 140,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 0,
+        "output_ports": 1,
+        "input_port_types": [],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "input_port_labels": [],
+        "output_port_labels": [
+          null
+        ],
+        "additional_properties": {}
+      }
+    },
+    {
+      "id": "QxecM05vCG18cWEbsYvYBuBFUaugRjkr",
+      "blockLibrary": "fmu_library",
+      "blockType": "FMU",
+      "label": "FMU",
+      "x": 240,
+      "y": 420,
+      "rotation": 0,
+      "inputPorts": 0,
+      "outputPorts": 1,
+      "inputPortTypes": [],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "properties": {
+        "FMUPath": {
+          "type": "file",
+          "value": "BouncingBall.fmu"
+        },
+        "FMUInputVariables": {
+          "type": "string[]",
+          "value": []
+        },
+        "FMUOutputVariables": {
+          "type": "string[]",
+          "value": [
+            "h"
+          ]
+        },
+        "SampleTime": {
+          "type": "double",
+          "value": 0.1
+        },
+        "FMUParameter_g": {
+          "type": "float",
+          "value": -9.81
+        },
+        "FMUParameter_e": {
+          "type": "float",
+          "value": 0.7
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "FMU",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 140,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 0,
+        "output_ports": 1,
+        "input_port_types": [],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "input_port_labels": [],
+        "output_port_labels": [
+          null
+        ],
+        "additional_properties": {
+          "FMUParameter_g": {
+            "name": "FMUParameter_g",
+            "defaultValue": -9.81,
+            "type": "float",
+            "metadata": {
+              "description": "Gravity acting on the ball",
+              "unit": "",
+              "fmuVariable": "g"
+            }
+          },
+          "FMUParameter_e": {
+            "name": "FMUParameter_e",
+            "defaultValue": 0.7,
+            "type": "float",
+            "metadata": {
+              "description": "Coefficient of restitution",
+              "unit": "",
+              "fmuVariable": "e"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "fACoVV5jsD3DDE9m9kYvaD83FZ0CqiXo",
+      "blockLibrary": "scope_library",
+      "blockType": "scope",
+      "label": "scope",
+      "x": 590,
+      "y": 360,
+      "rotation": 0,
+      "inputPorts": 2,
+      "outputPorts": 0,
+      "inputPortTypes": [
+        {
+          "port_category": "Inherited",
+          "inheritance_group": 0,
+          "supported_port_types_for_inheritance": [
+            "FullySupportedSignalValueType.Any"
+          ]
+        },
+        {
+          "port_category": "Inherited",
+          "inheritance_group": 0,
+          "supported_port_types_for_inheritance": [
+            "FullySupportedSignalValueType.Any"
+          ]
+        }
+      ],
+      "outputPortTypes": [],
+      "properties": {
+        "InputPortNumber": {
+          "type": "int",
+          "value": 2
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "scope",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 140,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 2,
+        "output_ports": 0,
+        "input_port_types": [
+          {
+            "port_category": "Inherited",
+            "inheritance_group": 0,
+            "supported_port_types_for_inheritance": [
+              "FullySupportedSignalValueType.Any"
+            ]
+          },
+          {
+            "port_category": "Inherited",
+            "inheritance_group": 0,
+            "supported_port_types_for_inheritance": [
+              "FullySupportedSignalValueType.Any"
+            ]
+          }
+        ],
+        "output_port_types": [],
+        "input_port_labels": [
+          null,
+          null
+        ],
+        "output_port_labels": [],
+        "additional_properties": {}
+      }
+    },
+    {
+      "id": "ZUh5Lt8rKgg3WOVSIJjkOFy4qaAI4Uti",
+      "blockLibrary": "shared_library_plugin",
+      "blockType": "CppBlockEmbedded",
+      "label": "CppBlockEmbedded",
+      "x": 573.3333333333335,
+      "y": 265.3333333333334,
+      "rotation": 0,
+      "inputPorts": 0,
+      "outputPorts": 0,
+      "inputPortTypes": [],
+      "outputPortTypes": [],
+      "properties": {
+        "Code": {
+          "type": "code",
+          "value": "",
+          "language": "python"
+        },
+        "ComputeFunctionName": {
+          "type": "string",
+          "value": "computeBlock"
+        },
+        "InputPortTypes": {
+          "type": "enum[]",
+          "value": [
+            ""
+          ]
+        },
+        "OutputPortTypes": {
+          "type": "enum[]",
+          "value": [
+            ""
+          ]
+        },
+        "SampleTime": {
+          "type": "double",
+          "value": -1
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "CppBlockEmbedded",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 140,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 0,
+        "output_ports": 0,
+        "input_port_types": [],
+        "output_port_types": [],
+        "input_port_labels": [],
+        "output_port_labels": [],
+        "additional_properties": {}
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "1VZeVZLhfHMdXXIE54Bl1hs0oyDetDzB",
+      "sourceId": "w4sbJvfZqumAhp5vGksXCk40okla1bsE",
+      "sourcePort": 0,
+      "sourceX": 380,
+      "sourceY": 330,
+      "targetNodes": {
+        "wj5D2VmVTnUgGU6pNt4EgqKZK9zXxPPH": {
+          "targetId": "fACoVV5jsD3DDE9m9kYvaD83FZ0CqiXo",
+          "port": 0,
+          "x": 590,
+          "y": 380
+        }
+      },
+      "segmentNode": {
+        "id": "097EzAWru1DFVPfsSeQiIFPCN4suxhqe",
+        "orientation": "Horizontal",
+        "xOrY": 330,
+        "children": [
+          {
+            "id": "4bJgLqSSaJxqiF1r1CqIFlKbyKM6MD1F",
+            "orientation": "Vertical",
+            "xOrY": 485,
+            "children": [
+              {
+                "id": "wj5D2VmVTnUgGU6pNt4EgqKZK9zXxPPH",
+                "orientation": "Horizontal",
+                "xOrY": 380,
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dGRLCKFdPOZHpJdbzKO3xCo9ywTrIuzL",
+      "sourceId": "QxecM05vCG18cWEbsYvYBuBFUaugRjkr",
+      "sourcePort": 0,
+      "sourceX": 380,
+      "sourceY": 450,
+      "targetNodes": {
+        "WXITEVS0M6HuGMEP3XJyFS3SXCFjqsvR": {
+          "targetId": "fACoVV5jsD3DDE9m9kYvaD83FZ0CqiXo",
+          "port": 1,
+          "x": 590,
+          "y": 400
+        }
+      },
+      "segmentNode": {
+        "id": "J3fZld6KnB9LYecs81HuadF2uT1wJsS9",
+        "orientation": "Horizontal",
+        "xOrY": 450,
+        "children": [
+          {
+            "id": "AazVL1xPr9TWcD0B8tFFD5qMcWnfeKrJ",
+            "orientation": "Vertical",
+            "xOrY": 485,
+            "children": [
+              {
+                "id": "WXITEVS0M6HuGMEP3XJyFS3SXCFjqsvR",
+                "orientation": "Horizontal",
+                "xOrY": 400,
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "subsystems": [],
+  "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
+  "initialization_python_script_path": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/initParam.py",
+  "toolkit_configuration_path": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/toolkit_config.yaml"
+}

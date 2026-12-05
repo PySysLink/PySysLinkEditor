@@ -1,0 +1,63 @@
+Blocks:
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: double
+  Value[double]: 1.0
+  Id[string]: w4sbJvfZqumAhp5vGksXCk40okla1bsE
+  Name[string]: Constant
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Constant
+  InputPortNumber[int]: 0
+  InputPortTypes[vector<string>]: []
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+- FMUPath[string]: BouncingBall.fmu
+  FMUInputVariables[vector<string>]: []
+  FMUOutputVariables[vector<string>]:
+  - h
+  FMUParameterNames[vector<string>]:
+  - g
+  - e
+  FMUParameter_g[double]: -9.81
+  FMUParameter_e[double]: 0.7
+  SampleTime[double]: 0.1
+  Id[string]: QxecM05vCG18cWEbsYvYBuBFUaugRjkr
+  Name[string]: FMU FMU Low Level
+  BlockType[string]: BasicFMU
+  BlockClass[string]: BasicBlocksFMU/BasicFMU
+  InputPortNumber[int]: 0
+  InputPortTypes[vector<string>]: []
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+- Id[string]: fACoVV5jsD3DDE9m9kYvaD83FZ0CqiXo
+  Name[string]: Scope scope Display 1
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Display
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 0
+  OutputPortTypes[vector<string>]: []
+- Id[string]: fACoVV5jsD3DDE9m9kYvaD83FZ0CqiXo_1
+  Name[string]: Scope scope Display 2
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Display
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 0
+  OutputPortTypes[vector<string>]: []
+Links:
+- Id[string]: 1VZeVZLhfHMdXXIE54Bl1hs0oyDetDzB_wj5D2VmVTnUgGU6pNt4EgqKZK9zXxPPH
+  Name[string]: 1VZeVZLhfHMdXXIE54Bl1hs0oyDetDzB_wj5D2VmVTnUgGU6pNt4EgqKZK9zXxPPH
+  SourceBlockId[string]: w4sbJvfZqumAhp5vGksXCk40okla1bsE
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: fACoVV5jsD3DDE9m9kYvaD83FZ0CqiXo
+  DestinationPortIdx[int]: 0
+- Id[string]: dGRLCKFdPOZHpJdbzKO3xCo9ywTrIuzL_WXITEVS0M6HuGMEP3XJyFS3SXCFjqsvR
+  Name[string]: dGRLCKFdPOZHpJdbzKO3xCo9ywTrIuzL_WXITEVS0M6HuGMEP3XJyFS3SXCFjqsvR
+  SourceBlockId[string]: QxecM05vCG18cWEbsYvYBuBFUaugRjkr
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: fACoVV5jsD3DDE9m9kYvaD83FZ0CqiXo_1
+  DestinationPortIdx[int]: 0
