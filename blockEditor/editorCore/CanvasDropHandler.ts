@@ -160,8 +160,8 @@ export class CanvasDropHandler {
             this.zoomController.getRealZoom();
 
         return {
-            x: (e.clientX - rect.left) / zoom,
-            y: (e.clientY - rect.top) / zoom
+            x: (e.clientX - rect.left) / zoom - this.canvas.clientLeft - this.canvas.clientWidth / 2,
+            y: (e.clientY - rect.top) / zoom - this.canvas.clientTop - this.canvas.clientHeight / 2
         };
     }
 }

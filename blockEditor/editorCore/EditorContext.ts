@@ -10,8 +10,8 @@ export class EditorContext {
     readonly blockPaletteContent: HTMLElement;
     
 
-    readonly canvasWidth = 8000;
-    readonly canvasHeight = 4000;
+    readonly canvasWidth = 16000;
+    readonly canvasHeight = 8000;
 
     constructor() {
         this.canvas = document.querySelector('.canvas') as HTMLElement;

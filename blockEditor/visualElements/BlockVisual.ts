@@ -409,8 +409,8 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         const blockData = json.blocks?.find((block: BlockData) => block.id === this.id);
         if (blockData) {
             this.labelElement.textContent = blockData.label;
-            this.blockElement.style.left = `${blockData.x}px`;
-            this.blockElement.style.top = `${blockData.y}px`;
+            this.blockElement.style.left = `calc(50% + ${blockData.x}px)`;
+            this.blockElement.style.top = `calc(50% + ${blockData.y}px)`;
             this.blockElement.style.transform = `rotate(${blockData.rotation}deg)`;
             this.blockElement.style.transformOrigin = "center center";
 

@@ -183,8 +183,12 @@ export class LinkInteractionManager extends ElementManager {
             this.linksSvg.removeChild(this.linksSvg.firstChild);
         }
 
-        this.linksSvg.style.width = `${this.canvas.offsetWidth}px`;
-        this.linksSvg.style.height = `${this.canvas.offsetHeight}px`;
+        this.linksSvg.style.width = `${this.canvas.clientWidth}px`;
+        this.linksSvg.style.height = `${this.canvas.clientHeight}px`;
+        this.linksSvg.setAttribute(
+            "viewBox",
+            `${-this.canvas.clientWidth / 2} ${-this.canvas.clientHeight / 2} ${this.canvas.clientWidth} ${this.canvas.clientHeight}`
+        );
         this.linksSvg.style.transform = this.canvas.style.transform; // Match the canvas transform (e.g., scale)
 
         json.links?.forEach(linkData => {
@@ -372,8 +376,9 @@ export class LinkInteractionManager extends ElementManager {
 
             const canvasRect = this.canvas.getBoundingClientRect();
 
-            const adjustedX = (e.clientX - canvasRect.left) / this.getZoomLevelReal();
-            const adjustedY = (e.clientY - canvasRect.top) / this.getZoomLevelReal();
+            const zoom = this.getZoomLevelReal();
+            const adjustedX = (e.clientX - canvasRect.left) / zoom - this.canvas.clientLeft - this.canvas.clientWidth / 2;
+            const adjustedY = (e.clientY - canvasRect.top) / zoom - this.canvas.clientTop - this.canvas.clientHeight / 2;
 
             e.stopPropagation();
             let link = this.links.find(l => l.id === segment.linkId);

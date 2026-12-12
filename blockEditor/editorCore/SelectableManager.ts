@@ -286,12 +286,7 @@ export class SelectableManager extends ElementManager {
     private startBoxSelection(e: MouseEvent): void {
         this.unselectAll();
         
-        // Get the canvas's bounding rectangle
-        const canvasRect = this.canvas.getBoundingClientRect();
-    
-        // Adjust mouse coordinates to be relative to the canvas
-        const adjustedX = (e.clientX - canvasRect.left) / this.getZoomLevelReal();
-        const adjustedY = (e.clientY - canvasRect.top) / this.getZoomLevelReal();
+        const { x: adjustedX, y: adjustedY } = this.screenToCanvas(e.clientX, e.clientY);
     
         this.selectionBox = document.createElement('div');
         this.selectionBox.className = 'selection-box';
@@ -300,8 +295,8 @@ export class SelectableManager extends ElementManager {
         this.dragStartX = adjustedX;
         this.dragStartY = adjustedY;
     
-        this.selectionBox.style.left = `${this.dragStartX}px`;
-        this.selectionBox.style.top = `${this.dragStartY}px`;
+        this.selectionBox.style.left = `${this.canvas.clientWidth / 2 + this.dragStartX}px`;
+        this.selectionBox.style.top = `${this.canvas.clientHeight / 2 + this.dragStartY}px`;
     
         document.addEventListener('mousemove', this.onMouseMoveSelectionBox);
         document.addEventListener('mouseup', this.onMouseUpSelectionBox);
@@ -336,16 +331,13 @@ export class SelectableManager extends ElementManager {
         this.communicationManager.print(`Mouse move selection box` );
         if (this.selectionBox) {
             // Update selection box size
-            const canvasRect = this.canvas.getBoundingClientRect();
-
-            const adjustedX = (e.clientX - canvasRect.left) / this.getZoomLevelReal();
-            const adjustedY = (e.clientY - canvasRect.top) / this.getZoomLevelReal();
+            const { x: adjustedX, y: adjustedY } = this.screenToCanvas(e.clientX, e.clientY);
 
             const scaledWidth = (adjustedX - this.dragStartX);
             const scaledHeight = (adjustedY - this.dragStartY);
 
-            this.selectionBox.style.left = `${Math.min(this.dragStartX, adjustedX)}px`;
-            this.selectionBox.style.top = `${Math.min(this.dragStartY, adjustedY)}px`;
+            this.selectionBox.style.left = `${this.canvas.clientWidth / 2 + Math.min(this.dragStartX, adjustedX)}px`;
+            this.selectionBox.style.top = `${this.canvas.clientHeight / 2 + Math.min(this.dragStartY, adjustedY)}px`;
             this.selectionBox.style.width = `${Math.abs(scaledWidth)}px`;
             this.selectionBox.style.height = `${Math.abs(scaledHeight)}px`;
     
@@ -792,6 +784,10 @@ export class SelectableManager extends ElementManager {
     }
 
     private computeCanvasPosition(x: number, y: number): { x: number; y: number } {
+        return this.screenToCanvas(x, y);
+    }
+
+    private screenToCanvas(x: number, y: number): { x: number; y: number } {
         const rect =
             this.canvas.getBoundingClientRect();
 
@@ -799,8 +795,8 @@ export class SelectableManager extends ElementManager {
             this.getZoomLevelReal();
 
         return {
-            x: (x - rect.left) / zoom,
-            y: (y - rect.top) / zoom
+            x: (x - rect.left) / zoom - this.canvas.clientLeft - this.canvas.clientWidth / 2,
+            y: (y - rect.top) / zoom - this.canvas.clientTop - this.canvas.clientHeight / 2
         };
     }
 

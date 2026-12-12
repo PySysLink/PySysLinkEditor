@@ -7,6 +7,13 @@ export interface ZoomControllerOptions {
     canvasHeight?: number;
 }
 
+export interface CanvasBounds {
+    minX: number;
+    minY: number;
+    maxX: number;
+    maxY: number;
+}
+
 export class ZoomController {
     private zoomLevel: number;
 
@@ -28,8 +35,8 @@ export class ZoomController {
         this.minZoom = options.minZoom ?? 1;
         this.maxZoom = options.maxZoom ?? 4;
 
-        this.canvasWidth = options.canvasWidth ?? 8000;
-        this.canvasHeight = options.canvasHeight ?? 4000;
+        this.canvasWidth = options.canvasWidth ?? 16000;
+        this.canvasHeight = options.canvasHeight ?? 8000;
 
         this.applyZoom();
 
@@ -56,6 +63,46 @@ export class ZoomController {
 
     public reset(): void {
         this.set(2);
+    }
+
+    public fitToBounds(
+        bounds: CanvasBounds | undefined,
+        canvas: HTMLElement,
+        viewport: HTMLElement,
+        margin = 20
+    ): void {
+        let centerX = 0;
+        let centerY = 0;
+        let targetZoom = 2;
+
+        if (bounds) {
+            const width = Math.max(0, bounds.maxX - bounds.minX);
+            const height = Math.max(0, bounds.maxY - bounds.minY);
+            const availableWidth = Math.max(1, viewport.clientWidth - margin * 2);
+            const availableHeight = Math.max(1, viewport.clientHeight - margin * 2);
+            const horizontalZoom = width > 0 ? availableWidth / width : Number.POSITIVE_INFINITY;
+            const verticalZoom = height > 0 ? availableHeight / height : Number.POSITIVE_INFINITY;
+            const fitZoom = Math.min(horizontalZoom, verticalZoom);
+
+            if (Number.isFinite(fitZoom)) {
+                targetZoom = fitZoom * 2;
+            }
+
+            centerX = (bounds.minX + bounds.maxX) / 2;
+            centerY = (bounds.minY + bounds.maxY) / 2;
+        }
+
+        this.set(targetZoom);
+        requestAnimationFrame(() => {
+            const zoom = this.getRealZoom();
+            const canvasOriginX = canvas.clientWidth / 2;
+            const canvasOriginY = canvas.clientHeight / 2;
+            const contentCenterX = (canvasOriginX + centerX + canvas.clientLeft) * zoom;
+            const contentCenterY = (canvasOriginY + centerY + canvas.clientTop) * zoom;
+
+            viewport.scrollLeft = contentCenterX - viewport.clientWidth / 2;
+            viewport.scrollTop = contentCenterY - viewport.clientHeight / 2;
+        });
     }
 
     public set(level: number): void {
@@ -102,9 +149,33 @@ export class ZoomController {
         e.preventDefault();
 
         if (e.deltaY < 0) {
-            this.zoomIn();
+            this.zoomAt(this.zoomLevel + this.zoomStep, e.clientX, e.clientY);
         } else if (e.deltaY > 0) {
-            this.zoomOut();
+            this.zoomAt(this.zoomLevel - this.zoomStep, e.clientX, e.clientY);
         }
     };
+
+    private zoomAt(level: number, clientX: number, clientY: number): void {
+        const nextLevel = Math.min(this.maxZoom, Math.max(this.minZoom, level));
+        if (nextLevel === this.zoomLevel) {
+            return;
+        }
+
+        const viewport = this.eventTarget;
+        if (!viewport) {
+            this.set(nextLevel);
+            return;
+        }
+
+        const rect = viewport.getBoundingClientRect();
+        const focusX = clientX - rect.left - viewport.clientLeft;
+        const focusY = clientY - rect.top - viewport.clientTop;
+        const scaleRatio = nextLevel / this.zoomLevel;
+        const nextScrollLeft = (viewport.scrollLeft + focusX) * scaleRatio - focusX;
+        const nextScrollTop = (viewport.scrollTop + focusY) * scaleRatio - focusY;
+
+        this.set(nextLevel);
+        viewport.scrollLeft = nextScrollLeft;
+        viewport.scrollTop = nextScrollTop;
+    }
 }

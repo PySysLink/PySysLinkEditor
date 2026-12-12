@@ -91,14 +91,14 @@ body {
             var(--pysyslink-grid-line),
             var(--pysyslink-grid-line) 1px,
             transparent 1px,
-            transparent 98px
+            transparent 100px
         ),
         repeating-linear-gradient(
             to bottom,
             var(--pysyslink-grid-line),
             var(--pysyslink-grid-line) 1px,
             transparent 1px,
-            transparent 98px
+            transparent 100px
         );
     border: 1px solid var(--vscode-editorWidget-border);
     z-index: 60;

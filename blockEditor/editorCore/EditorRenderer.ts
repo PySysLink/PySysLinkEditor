@@ -7,7 +7,7 @@ import { CommunicationManager } from "./CommunicationManager";
 // import { LinkInteractionManager } from "../managers/LinkInteractionManager";
 // import { NoteInteractionManager } from "../managers/NoteInteractionManager";
 import { SelectableManager } from "./SelectableManager";
-import { ZoomController } from "./ZoomController";
+import { CanvasBounds, ZoomController } from "./ZoomController";
 import { configureSidebarResizing } from "./SidebarResizing";
 
 function createIconButton(icon: string, label: string): HTMLElement {
@@ -24,6 +24,7 @@ export class EditorRenderer {
     private readonly context: EditorContext;
     private readonly systems: EditorSystems;
     private readonly zoomController: ZoomController;
+    private hasFittedInitialView = false;
 
     constructor(
         context: EditorContext,
@@ -52,6 +53,11 @@ export class EditorRenderer {
 
         this.systems.selectableManager.updateSelectablesCallbacks();
         this.systems.linkManager.updateElementCallbacks();
+
+        if (!this.hasFittedInitialView) {
+            this.hasFittedInitialView = true;
+            requestAnimationFrame(() => this.fitViewToContent());
+        }
 
         // this.systems.breadcrumbView.render();
     }
@@ -101,7 +107,7 @@ export class EditorRenderer {
 
         btnZoomIn.addEventListener('click', () => this.zoomController.zoomIn());
         btnZoomOut.addEventListener('click', () => this.zoomController.zoomOut());
-        btnResetZoom.addEventListener('click', () => this.zoomController.reset());
+        btnResetZoom.addEventListener('click', () => this.fitViewToContent());
         btnActivateGridSnapping.addEventListener('change', () => {
             this.systems.selectableManager.toggleGridSnapping(btnActivateGridSnapping.checked);
         });
@@ -168,6 +174,48 @@ export class EditorRenderer {
         updatePaletteControl();
 
         this.context.topControls.replaceChildren(fileSelectors, gridSnappingControl, paletteControl);
+    }
+
+    private fitViewToContent(): void {
+        this.zoomController.fitToBounds(
+            this.getContentBounds(),
+            this.context.canvas,
+            this.context.canvasContainer
+        );
+    }
+
+    private getContentBounds(): CanvasBounds | undefined {
+        const zoom = this.zoomController.getRealZoom();
+        const canvasRect = this.context.canvas.getBoundingClientRect();
+        const contentLeft = canvasRect.left + this.context.canvas.clientLeft * zoom;
+        const contentTop = canvasRect.top + this.context.canvas.clientTop * zoom;
+        const originX = this.context.canvas.clientWidth / 2;
+        const originY = this.context.canvas.clientHeight / 2;
+        const bounds: CanvasBounds = {
+            minX: Number.POSITIVE_INFINITY,
+            minY: Number.POSITIVE_INFINITY,
+            maxX: Number.NEGATIVE_INFINITY,
+            maxY: Number.NEGATIVE_INFINITY
+        };
+
+        const includeRect = (rect: DOMRect): void => {
+            bounds.minX = Math.min(bounds.minX, (rect.left - contentLeft) / zoom - originX);
+            bounds.minY = Math.min(bounds.minY, (rect.top - contentTop) / zoom - originY);
+            bounds.maxX = Math.max(bounds.maxX, (rect.right - contentLeft) / zoom - originX);
+            bounds.maxY = Math.max(bounds.maxY, (rect.bottom - contentTop) / zoom - originY);
+        };
+
+        const includeElement = (element: HTMLElement | SVGElement): void => {
+            includeRect(element.getBoundingClientRect());
+            element.querySelectorAll(".block-label, .subsystem-label").forEach(label => {
+                includeRect(label.getBoundingClientRect());
+            });
+        };
+
+        this.systems.blockManager.blocks.forEach(block => includeElement(block.getElement()));
+        this.systems.subsystemManager.subsystems.forEach(subsystem => includeElement(subsystem.getElement()));
+
+        return Number.isFinite(bounds.minX) ? bounds : undefined;
     }
 
 
