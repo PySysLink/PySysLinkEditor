@@ -84,6 +84,22 @@ vscode-form-container {
   width: 100%;
 }
 
+.property-form-scroll {
+  padding-bottom: 88px;
+}
+
+.property-form-footer {
+  position: fixed;
+  z-index: 100;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  padding: 8px;
+  border-top: 1px solid var(--vscode-panel-border);
+  background: var(--vscode-editor-background);
+}
+
 .property-form-group {
   display: grid;
   grid-template-columns: 160px minmax(0, 1fr);

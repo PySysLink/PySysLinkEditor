@@ -68,12 +68,14 @@ function propertyLabel(key: string, property: PropertyDefinition): string {
 function buildForm(block: BlockData): void {
     disposeCodeEditors();
     const container = document.createElement('vscode-form-container');
+    const scrollArea = document.createElement('div');
+    scrollArea.className = 'property-form-scroll';
 
-    appendInformation(container, 'Block Library', block.blockLibrary);
-    appendInformation(container, 'Block Type', block.blockType);
-    appendInformation(container, 'Block ID', block.id);
+    appendInformation(scrollArea, 'Block Library', block.blockLibrary);
+    appendInformation(scrollArea, 'Block Type', block.blockType);
+    appendInformation(scrollArea, 'Block ID', block.id);
 
-    container.append(
+    scrollArea.append(
         createFieldGroup('Label', block.label),
         createFieldGroup('X', block.x, 'number'),
         createFieldGroup('Y', block.y, 'number')
@@ -83,7 +85,7 @@ function buildForm(block: BlockData): void {
     if (properties.length > 0) {
         const propertyDivider = document.createElement('vscode-divider');
         propertyDivider.className = 'property-section-divider';
-        container.appendChild(propertyDivider);
+        scrollArea.appendChild(propertyDivider);
     }
 
     for (const [key, property] of properties) {
@@ -101,7 +103,7 @@ function buildForm(block: BlockData): void {
             label,
             renderPropertyEditor(key, definition, requestPath)
         );
-        container.appendChild(group);
+        scrollArea.appendChild(group);
     }
 
     const validationMessage = document.createElement('div');
@@ -123,7 +125,11 @@ function buildForm(block: BlockData): void {
     applyCloseButton.setAttribute('appearance', 'cta');
     applyCloseButton.addEventListener('click', () => onSave('applyAndClose'));
     buttons.append(cancelButton, applyButton, applyCloseButton);
-    container.appendChild(buttons);
+
+    const footer = document.createElement('div');
+    footer.className = 'property-form-footer';
+    footer.append(validationMessage, buttons);
+    container.append(scrollArea, footer);
 
     const root = document.getElementById('app');
     if (root) {
