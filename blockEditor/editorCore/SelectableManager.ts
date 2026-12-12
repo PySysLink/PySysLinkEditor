@@ -524,7 +524,16 @@ export class SelectableManager extends ElementManager {
     private isResizing: boolean = false;
     private resizingResizeable: Resizeable | undefined = undefined;
     private resizeMode: ResizeMode | null = null;
-    private resizeStart: { x: number; y: number; width: number; height: number, resizeableX: number, resizeableY: number } | null = null;
+    private resizeStart: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        resizeableX: number;
+        resizeableY: number;
+        rotation: number;
+        zoom: number;
+    } | null = null;
 
 
     public startResize = (resizeableId: IdType, e: MouseEvent, mode: ResizeMode): void => {
@@ -546,11 +555,23 @@ export class SelectableManager extends ElementManager {
             if (isMovable(resizeableSelectable)) {
                 const position = resizeableSelectable.getPosition(this.communicationManager);
                 if (position) {
-                    resizeableX = position?.x;
-                    resizeableY = position?.y;
+                    resizeableX = position.x;
+                    resizeableY = position.y;
                 }
             }
-            this.resizeStart = { x: e.clientX, y: e.clientY, width: rect.width, height: rect.height, resizeableX: resizeableX, resizeableY: resizeableY };
+            const rotation = isRotatable(resizeableSelectable)
+                ? resizeableSelectable.getRotation(this.communicationManager)
+                : 0;
+            this.resizeStart = {
+                x: e.clientX,
+                y: e.clientY,
+                width: rect.width,
+                height: rect.height,
+                resizeableX,
+                resizeableY,
+                rotation,
+                zoom: this.getZoomLevelReal()
+            };
             this.resizingResizeable = resizeableSelectable;
 
             this.communicationManager.freeze();
@@ -564,67 +585,49 @@ export class SelectableManager extends ElementManager {
             return;
         }
 
-        const dx = e.clientX - this.resizeStart.x;
-        const dy = e.clientY - this.resizeStart.y;
+        const screenDx = (e.clientX - this.resizeStart.x) / this.resizeStart.zoom;
+        const screenDy = (e.clientY - this.resizeStart.y) / this.resizeStart.zoom;
+        const radians = this.resizeStart.rotation * Math.PI / 180;
+        const cos = Math.round(Math.cos(radians));
+        const sin = Math.round(Math.sin(radians));
+        const dx = cos * screenDx + sin * screenDy;
+        const dy = -sin * screenDx + cos * screenDy;
 
         const constraints = this.resizingResizeable.getResizeConstraints();
 
-        let width = this.resizeStart.width;
-        let height = this.resizeStart.height;
-        let x = this.resizeStart.resizeableX;
-        let y = this.resizeStart.resizeableY;
+        const snapDelta = (delta: number): number => this.snappingToGrid
+            ? Math.round(delta / (this.GRID_SIZE * 2)) * (this.GRID_SIZE * 2)
+            : delta;
+        const horizontalDelta = this.resizeMode.includes("r")
+            ? snapDelta(dx)
+            : this.resizeMode.includes("l") ? -snapDelta(dx) : 0;
+        const verticalDelta = this.resizeMode.includes("b")
+            ? snapDelta(dy)
+            : this.resizeMode.includes("t") ? -snapDelta(dy) : 0;
 
-        if (this.resizeMode.includes("r")) {
-            width = this.clamp(
-                this.resizeStart.width + dx,
-                constraints.minWidth,
-                constraints.maxWidth
-            );
+        const width = this.clamp(
+            this.resizeStart.width + horizontalDelta,
+            constraints.minWidth,
+            constraints.maxWidth
+        );
+        const height = this.clamp(
+            this.resizeStart.height + verticalDelta,
+            constraints.minHeight,
+            constraints.maxHeight
+        );
 
-            if (this.snappingToGrid) {
-                width = Math.round(width / (this.GRID_SIZE * 2)) * (this.GRID_SIZE * 2);
-            }
-        }
-
-        if (this.resizeMode.includes("l")) {
-            width = this.clamp(
-                this.resizeStart.width - dx,
-                constraints.minWidth,
-                constraints.maxWidth
-            );
-
-            if (this.snappingToGrid) {
-                width = Math.round(width / (this.GRID_SIZE * 2)) * (this.GRID_SIZE * 2);
-            }
-
-            x = this.resizeStart.resizeableX + (this.resizeStart.width - width);
-        }
-
-        if (this.resizeMode.includes("b")) {
-            height = this.clamp(
-                this.resizeStart.height + dy,
-                constraints.minHeight,
-                constraints.maxHeight
-            );
-            
-            if (this.snappingToGrid) {
-                height = Math.round(height / (this.GRID_SIZE * 2)) * (this.GRID_SIZE * 2);
-            }
-        }
-
-        if (this.resizeMode.includes("t")) {
-            height = this.clamp(
-                this.resizeStart.height - dy,
-                constraints.minHeight,
-                constraints.maxHeight
-            );
-
-            if (this.snappingToGrid) {
-                height = Math.round(height / (this.GRID_SIZE * 2)) * (this.GRID_SIZE * 2);
-            }
-
-            y = this.resizeStart.resizeableY + (this.resizeStart.height - height);
-        }
+        const widthChange = width - this.resizeStart.width;
+        const heightChange = height - this.resizeStart.height;
+        const centerShiftX = this.resizeMode.includes("l")
+            ? -widthChange / 2
+            : this.resizeMode.includes("r") ? widthChange / 2 : 0;
+        const centerShiftY = this.resizeMode.includes("t")
+            ? -heightChange / 2
+            : this.resizeMode.includes("b") ? heightChange / 2 : 0;
+        const worldCenterShiftX = cos * centerShiftX - sin * centerShiftY;
+        const worldCenterShiftY = sin * centerShiftX + cos * centerShiftY;
+        const x = this.resizeStart.resizeableX + worldCenterShiftX - widthChange / 2;
+        const y = this.resizeStart.resizeableY + worldCenterShiftY - heightChange / 2;
 
 
         this.communicationManager.freezeLocalJsonCallback();

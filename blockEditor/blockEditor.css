@@ -260,6 +260,26 @@ body {
   border-right: 3px transparent;
 }
 
+.resize-cursor-rotated .block-resize-handle--t,
+.resize-cursor-rotated .block-resize-handle--b {
+  cursor: ew-resize;
+}
+
+.resize-cursor-rotated .block-resize-handle--l,
+.resize-cursor-rotated .block-resize-handle--r {
+  cursor: ns-resize;
+}
+
+.resize-cursor-rotated .block-resize-handle--tl,
+.resize-cursor-rotated .block-resize-handle--br {
+  cursor: nesw-resize;
+}
+
+.resize-cursor-rotated .block-resize-handle--tr,
+.resize-cursor-rotated .block-resize-handle--bl {
+  cursor: nwse-resize;
+}
+
 /* Shapes */
 .block--square { 
     width: 100%;

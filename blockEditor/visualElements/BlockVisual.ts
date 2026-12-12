@@ -76,6 +76,8 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.blockElement.appendChild(this.createResizeHandle('tl'));
         this.blockElement.appendChild(this.createResizeHandle('br'));
         this.blockElement.appendChild(this.createResizeHandle('bl'));
+        const normalizedRotation = ((blockData.rotation % 360) + 360) % 360;
+        this.blockElement.classList.toggle('resize-cursor-rotated', normalizedRotation === 90 || normalizedRotation === 270);
         
         // Create external label
         this.labelElement = document.createElement('div');
@@ -224,8 +226,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
     }
 
     public getWidthAndHeight(): {width: number, height: number} {
-        const rect = this.blockElement.getBoundingClientRect();
-        return {width: rect.width, height: rect.height};
+        return {width: this.blockElement.offsetWidth, height: this.blockElement.offsetHeight};
     }
 
     public setWidthAndHeight(width: number, height: number, communicationManager: CommunicationManager) {
@@ -496,6 +497,8 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
             this.blockElement.style.top = `calc(50% + ${blockData.y}px)`;
             this.blockElement.style.transform = `rotate(${blockData.rotation}deg)`;
             this.blockElement.style.transformOrigin = "center center";
+            const normalizedRotation = ((blockData.rotation % 360) + 360) % 360;
+            this.blockElement.classList.toggle('resize-cursor-rotated', normalizedRotation === 90 || normalizedRotation === 270);
 
 
             // --- Update ports if the amount has changed ---

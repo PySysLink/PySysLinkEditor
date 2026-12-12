@@ -74,6 +74,8 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         this.subsystemElement.appendChild(this.createResizeHandle('tl'));
         this.subsystemElement.appendChild(this.createResizeHandle('br'));
         this.subsystemElement.appendChild(this.createResizeHandle('bl'));
+        const normalizedRotation = ((subsystemData.rotation % 360) + 360) % 360;
+        this.subsystemElement.classList.toggle('resize-cursor-rotated', normalizedRotation === 90 || normalizedRotation === 270);
 
         // Create external label
         this.labelElement = document.createElement('div');
@@ -204,8 +206,7 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
     }
 
     public getWidthAndHeight(): {width: number, height: number} {
-        const rect = this.subsystemElement.getBoundingClientRect();
-        return {width: rect.width, height: rect.height};
+        return {width: this.subsystemElement.offsetWidth, height: this.subsystemElement.offsetHeight};
     }
 
     public setWidthAndHeight(width: number, height: number, communicationManager: CommunicationManager) {
@@ -430,6 +431,8 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
             this.subsystemElement.style.top = `calc(50% + ${subsystemData.y}px)`;
             this.subsystemElement.style.transform = `rotate(${subsystemData.rotation}deg)`;
             this.subsystemElement.style.transformOrigin = "center center";
+            const normalizedRotation = ((subsystemData.rotation % 360) + 360) % 360;
+            this.subsystemElement.classList.toggle('resize-cursor-rotated', normalizedRotation === 90 || normalizedRotation === 270);
 
 
             // --- Update ports if the amount has changed ---
