@@ -9,10 +9,10 @@ body {
 }
 
 body.pysyslink-dark {
-    --pysyslink-background: #0c1422;
-    --pysyslink-block-body: #1b2739;
+    --pysyslink-background: #15171a;
+    --pysyslink-block-body: #1c222c;
     --pysyslink-block-text: #e1eaf5;
-    --pysyslink-block-border: #5b7693;
+    --pysyslink-block-border: #6a7b8c;
     --pysyslink-grid-dot: rgba(136, 160, 188, 0.28);
     --pysyslink-grid-line: rgba(136, 160, 188, 0.1);
     --pysyslink-block-shadow: rgba(0, 0, 0, 0.24);
@@ -20,9 +20,9 @@ body.pysyslink-dark {
     --pysyslink-block-selected-bg: var(--vscode-editorCursor-background, rgba(128,128,128,0.2));
     --pysyslink-selection-border: var(--vscode-focusBorder, #007acc);
     --pysyslink-selection-fill: color-mix(in srgb, var(--pysyslink-selection-border) 20%, transparent);
-    --pysyslink-link: var(--vscode-editor-foreground);
+    --pysyslink-link: var(--pysyslink-block-border);
     --pysyslink-link-selected: var(--vscode-errorForeground);
-    --pysyslink-link-highlight: var(--vscode-editorWarning-foreground);
+    --pysyslink-link-highlight: var(--pysyslink-block-border);
 }
 
 body.pysyslink-light {
@@ -37,9 +37,9 @@ body.pysyslink-light {
     --pysyslink-block-selected-bg: var(--vscode-editorCursor-background, rgba(128,128,128,0.2));
     --pysyslink-selection-border: var(--vscode-focusBorder, #007acc);
     --pysyslink-selection-fill: color-mix(in srgb, var(--pysyslink-selection-border) 20%, transparent);
-    --pysyslink-link: var(--vscode-editor-foreground);
+    --pysyslink-link: var(--pysyslink-block-border);
     --pysyslink-link-selected: var(--vscode-errorForeground);
-    --pysyslink-link-highlight: var(--vscode-editorWarning-foreground);
+    --pysyslink-link-highlight: var(--pysyslink-block-border);
 }
 
 html,
@@ -496,10 +496,23 @@ body {
 
 .target-node {
     fill: var(--pysyslink-link);
+    stroke: var(--pysyslink-link);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+}
+
+.target-node.selected {
+    stroke: var(--pysyslink-link-selected);
 }
 
 .source-node {
     fill: var(--pysyslink-link);
+}
+
+.source-node.port-connected,
+.input-port.port-connected::before,
+.output-port.port-connected::before {
+    display: none;
 }
 
 .child-link-source-node {
@@ -510,47 +523,42 @@ body {
 
 .input-port,
 .output-port {
-  position: absolute;        
-  display: flex;             /* to line up dot + text horizontally */
-  align-items: center;       /* vertically center the contents */
-  width: 40px;               /* wider than 20px */
-  height: 20px;              /* keep it 20px tall */
-  background: var(--vscode-input-background);
-  color: var(--vscode-input-foreground);
-  border-radius: 4px;        /* gentle rounding on the rectangle */
-  font-size: 0.75em;         /* shrink text a bit so it fits */
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: transparent;
+  color: var(--pysyslink-block-text);
   z-index: 3;
 }
 
 .input-port::before,
 .output-port::before {
   content: "";
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--pysyslink-link);
+  border-radius: 50%;
+  background: var(--pysyslink-background);
+  box-sizing: border-box;
 }
 
-/* Input: dot on the left, text on the right */
-.input-port {
-  justify-content: flex-start; /* left-align contents */
-  padding-left: 4px;           /* space before the dot */
+.port-label {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  color: var(--pysyslink-block-text);
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-/* Space between dot & label */
-.input-port::before {
-  margin-right: 4px;
+.input-port .port-label {
+  right: 4px;
+  text-align: right;
 }
 
-/* Output: we’ll mirror it — dot on the right, text on the left */
-.output-port {
-  justify-content: flex-end;   /* right-align contents */
-  padding-right: 4px;          /* space after the dot */
-}
-
-/* Place label before the dot */
-.output-port::before {
-  order: 2;                    /* move the pseudo-element to the end */
-  margin-left: 4px;
+.output-port .port-label {
+  left: 4px;
+  text-align: left;
 }
 
 

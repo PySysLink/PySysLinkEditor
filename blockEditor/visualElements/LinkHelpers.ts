@@ -155,6 +155,10 @@ export class SourceNode extends LinkNode implements Movable {
         if (linkData) {
             this.getElement().setAttribute("cx", String(linkData.sourceX));
             this.getElement().setAttribute("cy", String(linkData.sourceY));
+            this.nodeElement.classList.toggle(
+                "port-connected",
+                linkData.sourceId !== "undefined" && linkData.sourcePort >= 0
+            );
         }
     }
 
@@ -229,24 +233,23 @@ export class TargetNode extends LinkNode implements Movable {
             console.warn("Not a polygon, can't set arrow");
             return;
         }
-
         console.log(`Setting arrow direction to: ${direction} on arrow polygon: ${poly}`);
         switch (direction) {
             case 'up':
-                poly.setAttribute("points", "0,-6 6,6 -6,6"); // up-pointing arrow
+                poly.setAttribute("points", "0,1 4,13 -4,13");
                 break;
             case 'down':
-                poly.setAttribute("points", "0,6 6,-6 -6,-6"); // down-pointing arrow
+                poly.setAttribute("points", "0,-1 4,-13 -4,-13");
                 break;
             case 'left':
-                poly.setAttribute("points", "-6,0 6,6 6,-6"); // left-pointing arrow
+                poly.setAttribute("points", "1,0 13,4 13,-4");
                 break;
             case 'right':
-                poly.setAttribute("points", "6,0 -6,6 -6,-6"); // right-pointing arrow
+                poly.setAttribute("points", "-1,0 -13,4 -13,-4");
                 break;
             default:
                 console.warn(`Unknown direction: ${direction}. Using default right-pointing arrow.`);
-                poly.setAttribute("points", "-6,-6 6,0 -6,6"); // default right-pointing arrow
+                poly.setAttribute("points", "-1,0 -13,4 -13,-4");
                 break;
         }
     }

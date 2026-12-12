@@ -89,46 +89,15 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
             this.onDoubleClickCallbacks.forEach(cb => cb(e, this));
         });
 
-        const portWidth = 40;
-        const portHeigh = 20;
-
         for (let j = 0; j < this.inputPortNumber; j++) {
-            const inputPort = document.createElement('div');
-            inputPort.classList.add('input-port');
-            inputPort.textContent = `In ${j + 1}`;
-
-            const position = communicationManager.getPortPosition(this.id, "input", j, true);
-            const thisPosition = this.getPosition(communicationManager);
-            if (position && thisPosition) {
-                inputPort.style.left = `${position.x - thisPosition.x - portWidth/4}px`;
-                inputPort.style.top = `${position.y - thisPosition.y - portHeigh/2}px`;
-            }
-            
-            inputPort.addEventListener('mousedown', (e: any) => {
-                this.onMouseDownInPort(e, "input", j);
-            });
-
+            const inputPort = this.createPortElement("input", j, communicationManager);
             this.blockElement.appendChild(inputPort);
             this.inputPorts.push(inputPort);
         }
     
         // Add output ports
         for (let i = 0; i < this.outputPortNumber; i++) {
-            const outputPort = document.createElement('div');
-            outputPort.classList.add('output-port');
-            outputPort.textContent = `Out ${i + 1}`;
-
-            const position = communicationManager.getPortPosition(this.id, "output", i, true);
-            const thisPosition = this.getPosition(communicationManager);
-            if (position && thisPosition) {
-                outputPort.style.left = `${position.x - thisPosition.x - 3*portWidth/4}px`;
-                outputPort.style.top = `${position.y - thisPosition.y - portHeigh/2}px`;
-            }
-
-            outputPort.addEventListener('mousedown', (e: any) => {
-                this.onMouseDownInPort(e, "output", i);
-            });
-
+            const outputPort = this.createPortElement("output", i, communicationManager);
             this.blockElement.appendChild(outputPort);
             this.outputPorts.push(outputPort);
         }
@@ -272,15 +241,11 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
     }
 
     private updatePorts(communicationManager: CommunicationManager): void {
-        const portWidth = 40;
-        const portHeight = 20;
-
         this.inputPorts.forEach((portEl, index) => {
             const position = communicationManager.getPortPosition(this.id, 'input', index, true);
             const thisPosition = this.getPosition(communicationManager);
             if (position && thisPosition) {
-                portEl.style.left = `${position.x - thisPosition.x - portWidth / 4}px`;
-                portEl.style.top = `${position.y - thisPosition.y - portHeight / 2}px`;
+                this.positionPort(portEl, "input", position, thisPosition);
             }
         });
 
@@ -288,9 +253,74 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
             const position = communicationManager.getPortPosition(this.id, 'output', index, true);
             const thisPosition = this.getPosition(communicationManager);
             if (position && thisPosition) {
-                portEl.style.left = `${position.x - thisPosition.x - 3 * portWidth / 4}px`;
-                portEl.style.top = `${position.y - thisPosition.y - portHeight / 2}px`;
+                this.positionPort(portEl, "output", position, thisPosition);
             }
+        });
+    }
+
+    private createPortElement(
+        portType: "input" | "output",
+        portIndex: number,
+        communicationManager: CommunicationManager
+    ): HTMLElement {
+        const port = document.createElement("div");
+        port.classList.add(`${portType}-port`);
+
+        const label = document.createElement("span");
+        label.classList.add("port-label");
+        const portLabels = portType === "input"
+            ? this.currentRenderInfo?.input_port_labels
+            : this.currentRenderInfo?.output_port_labels;
+        label.textContent = portLabels?.[portIndex] ?? `${portType === "input" ? "In" : "Out"} ${portIndex + 1}`;
+        port.appendChild(label);
+
+        const position = communicationManager.getPortPosition(this.id, portType, portIndex, true);
+        const thisPosition = this.getPosition(communicationManager);
+        if (position && thisPosition) {
+            this.positionPort(port, portType, position, thisPosition);
+        }
+
+        port.addEventListener("mousedown", (e: MouseEvent) => {
+            this.onMouseDownInPort(e, portType, portIndex);
+        });
+
+        return port;
+    }
+
+    private positionPort(
+        port: HTMLElement,
+        portType: "input" | "output",
+        position: { x: number; y: number },
+        elementPosition: { x: number; y: number }
+    ): void {
+        const socketSize = 8;
+        const outsideOffset = socketSize / 2;
+        port.style.left = `${position.x - elementPosition.x - (portType === "input" ? socketSize : 0)}px`;
+        port.style.top = `${position.y - elementPosition.y - outsideOffset}px`;
+    }
+
+    private setPortLabel(port: HTMLElement, label: string): void {
+        const labelElement = port.querySelector(".port-label");
+        if (labelElement) {
+            labelElement.textContent = label;
+        }
+    }
+
+    private updatePortConnections(json: JsonData): void {
+        this.inputPorts.forEach((port, index) => {
+            const connected = json.links?.some(link =>
+                Object.values(link.targetNodes).some(target =>
+                    target.targetId === this.id && target.port === index
+                )
+            ) ?? false;
+            port.classList.toggle("port-connected", connected);
+        });
+
+        this.outputPorts.forEach((port, index) => {
+            const connected = json.links?.some(link =>
+                link.sourceId === this.id && link.sourcePort === index
+            ) ?? false;
+            port.classList.toggle("port-connected", connected);
         });
     }
 
@@ -350,12 +380,12 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
 
         for (let i = 0; i < this.inputPorts.length; i++) {
             if (renderInfo.input_port_labels.length <= i) { break; }
-            this.inputPorts[i].textContent = renderInfo.input_port_labels[i] ?? `In ${i + 1}`;
+            this.setPortLabel(this.inputPorts[i], renderInfo.input_port_labels[i] ?? `In ${i + 1}`);
         }
 
         for (let i = 0; i < this.outputPorts.length; i++) {
             if (renderInfo.output_port_labels.length <= i) { break; }
-            this.outputPorts[i].textContent = renderInfo.output_port_labels[i] ?? `Out ${i + 1}`;
+            this.setPortLabel(this.outputPorts[i], renderInfo.output_port_labels[i] ?? `Out ${i + 1}`);
         }
     }
 
@@ -416,9 +446,6 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
 
 
             // --- Update ports if the amount has changed ---
-            const portWidth = 40;
-            const portHeigh = 20;
-
             this.applyRenderInfo(blockData.blockRenderInformation);
 
             // Remove old input ports if count changed
@@ -430,21 +457,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
 
                 // Add new input ports
                 for (let j = 0; j < this.inputPortNumber; j++) {
-                    const inputPort = document.createElement('div');
-                    inputPort.classList.add('input-port');
-                    inputPort.textContent = `In ${j + 1}`;
-
-                    const position = communicationManager.getPortPosition(this.id, "input", j, true);
-                    const thisPosition = this.getPosition(communicationManager);
-                    if (position && thisPosition) {
-                        inputPort.style.left = `${position.x - thisPosition.x - portWidth/4}px`;
-                        inputPort.style.top = `${position.y - thisPosition.y - portHeigh/2}px`;
-                    }
-
-                    inputPort.addEventListener('mousedown', (e: any) => {
-                        this.onMouseDownInPort(e, "input", j);
-                    });
-
+                    const inputPort = this.createPortElement("input", j, communicationManager);
                     this.blockElement.appendChild(inputPort);
                     this.inputPorts.push(inputPort);
                 }
@@ -461,27 +474,14 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
 
                 // Add new output ports
                 for (let i = 0; i < this.outputPortNumber; i++) {
-                    const outputPort = document.createElement('div');
-                    outputPort.classList.add('output-port');
-                    outputPort.textContent = `Out ${i + 1}`;
-
-                    const position = communicationManager.getPortPosition(this.id, "output", i, true);
-                    const thisPosition = this.getPosition(communicationManager);
-                    if (position && thisPosition) {
-                        outputPort.style.left = `${position.x - thisPosition.x - 3*portWidth/4}px`;
-                        outputPort.style.top = `${position.y - thisPosition.y - portHeigh/2}px`;
-                    }
-
-                    outputPort.addEventListener('mousedown', (e: any) => {
-                        this.onMouseDownInPort(e, "output", i);
-                    });
-
+                    const outputPort = this.createPortElement("output", i, communicationManager);
                     this.blockElement.appendChild(outputPort);
                     this.outputPorts.push(outputPort);
                 }
             }
 
             this.updatePorts(communicationManager);
+            this.updatePortConnections(json);
         }
     }
 
