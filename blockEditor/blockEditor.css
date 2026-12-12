@@ -1,8 +1,21 @@
+body {
+    --pysyslink-background: var(--vscode-editor-background);
+    --pysyslink-block-body: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+    --pysyslink-block-text: var(--vscode-editor-foreground);
+    --pysyslink-block-border: var(--vscode-editorWidget-border, var(--vscode-contrastBorder));
+    --pysyslink-grid-dot: color-mix(in srgb, var(--vscode-editor-foreground) 24%, transparent);
+    --pysyslink-grid-line: color-mix(in srgb, var(--vscode-editor-foreground) 10%, transparent);
+    --pysyslink-block-shadow: transparent;
+}
+
 body.pysyslink-dark {
-    --pysyslink-background: color-mix(in srgb, var(--vscode-editor-background) 80%, white 20%);
-    --pysyslink-block-body: var(--vscode-button-background);
-    --pysyslink-block-text: var(--vscode-button-foreground);
-    --pysyslink-grid-line: color-mix(in srgb, var(--pysyslink-background) 90%, white 10%);
+    --pysyslink-background: #0c1422;
+    --pysyslink-block-body: #1b2739;
+    --pysyslink-block-text: #e1eaf5;
+    --pysyslink-block-border: #5b7693;
+    --pysyslink-grid-dot: rgba(136, 160, 188, 0.28);
+    --pysyslink-grid-line: rgba(136, 160, 188, 0.1);
+    --pysyslink-block-shadow: rgba(0, 0, 0, 0.24);
     --pysyslink-block-selected-border: var(--vscode-editorCursor-foreground);
     --pysyslink-block-selected-bg: var(--vscode-editorCursor-background, rgba(128,128,128,0.2));
     --pysyslink-selection-border: var(--vscode-focusBorder, #007acc);
@@ -13,10 +26,13 @@ body.pysyslink-dark {
 }
 
 body.pysyslink-light {
-    --pysyslink-background: color-mix(in srgb, var(--vscode-editor-background) 80%, white 20%);
-    --pysyslink-block-body: var(--vscode-button-background);
-    --pysyslink-block-text: var(--vscode-button-foreground);
-    --pysyslink-grid-line: color-mix(in srgb, var(--pysyslink-background) 90%, black 10%);
+    --pysyslink-background: #f8fafc;
+    --pysyslink-block-body: #f2f6fa;
+    --pysyslink-block-text: #17212b;
+    --pysyslink-block-border: #34475b;
+    --pysyslink-grid-dot: rgba(67, 83, 101, 0.2);
+    --pysyslink-grid-line: rgba(67, 83, 101, 0.1);
+    --pysyslink-block-shadow: rgba(23, 33, 43, 0.12);
     --pysyslink-block-selected-border: var(--vscode-editorCursor-foreground);
     --pysyslink-block-selected-bg: var(--vscode-editorCursor-background, rgba(128,128,128,0.2));
     --pysyslink-selection-border: var(--vscode-focusBorder, #007acc);
@@ -86,20 +102,10 @@ body {
     height: 200%;
     background-color: var(--pysyslink-background);
     background-image:
-        repeating-linear-gradient(
-            to right,
-            var(--pysyslink-grid-line),
-            var(--pysyslink-grid-line) 1px,
-            transparent 1px,
-            transparent 100px
-        ),
-        repeating-linear-gradient(
-            to bottom,
-            var(--pysyslink-grid-line),
-            var(--pysyslink-grid-line) 1px,
-            transparent 1px,
-            transparent 100px
-        );
+        repeating-linear-gradient(to right, var(--pysyslink-grid-line) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(to bottom, var(--pysyslink-grid-line) 0 1px, transparent 1px 100px),
+        radial-gradient(circle at 0 0, var(--pysyslink-grid-dot) 1px, transparent 1.25px);
+    background-size: auto, auto, 10px 10px;
     border: 1px solid var(--vscode-editorWidget-border);
     z-index: 60;
 }
@@ -146,6 +152,7 @@ body {
   overflow: hidden;            /* Hide overflow text */
   text-overflow: ellipsis;     /* Add ... if it’s too long */
   transition: opacity 0.2s ease;
+  color: var(--pysyslink-block-text);
 }
 
 .block.selected + .block-label {
@@ -161,10 +168,6 @@ body {
     user-select: none;
     z-index: 2;
     box-sizing: border-box;
-
-    backface-visibility: hidden;
-    transform: translateZ(0);
-    -webkit-font-smoothing: subpixel-antialiased;
 }
 
 .block-visual {
@@ -256,21 +259,18 @@ body {
     height: 100%;
     background: var(--pysyslink-block-body);
     color: var(--pysyslink-block-text);
-
-    border-radius: 4px;
+    border: 2px solid var(--pysyslink-block-border);
+    border-radius: 10px;
+    box-sizing: border-box;
     padding: 8px;
     padding-left: 40px;
     padding-right: 40px;
-    box-shadow: 0 1px 3px var(--vscode-widget-shadow);
+    box-shadow: 0 2px 6px var(--pysyslink-block-shadow);
  }
 
  .block--square.selected {
     border: 2px dashed var(--pysyslink-block-selected-border);
     background: var(--pysyslink-block-selected-bg);
-
-    backface-visibility: hidden;
-    transform: translateZ(0);
-    -webkit-font-smoothing: subpixel-antialiased;
 }
 
 .block--circle {
@@ -279,15 +279,14 @@ body {
   background: var(--pysyslink-block-body);
   color: var(--pysyslink-block-text);
   border-radius: 50%;
+  border: 2px solid var(--pysyslink-block-border);
+  box-sizing: border-box;
+  box-shadow: 0 2px 6px var(--pysyslink-block-shadow);
 }
 
 .block--circle.selected {
     border: 2px dashed var(--pysyslink-block-selected-border);
     background: var(--pysyslink-block-selected-bg);
-
-    backface-visibility: hidden;
-    transform: translateZ(0);
-    -webkit-font-smoothing: subpixel-antialiased;
 }
 
 .block--triangle {
@@ -297,6 +296,8 @@ body {
     border-top: 30px solid transparent;
     border-left: 120px solid var(--pysyslink-block-body);
     border-bottom: 30px solid transparent;
+    filter: drop-shadow(0 0 1px var(--pysyslink-block-border))
+        drop-shadow(0 0 1px var(--pysyslink-block-border));
 }
 
 .block--triangle.selected {
@@ -305,8 +306,7 @@ body {
     border-top: 32px solid transparent;
     border-left: 124px solid var(--pysyslink-block-selected-border);
     border-bottom: 32px solid transparent;
-    transform: translateZ(0);
-    -webkit-font-smoothing: subpixel-antialiased;
+    filter: none;
 }
 
 .block--triangle.selected::before {
@@ -315,10 +315,18 @@ body {
     top: -30px;
     left: -122px;
     border-top: 30px solid transparent;
-    border-left: 120px solid gray; /* this simulates the dashed border */
+    border-left: 120px solid var(--pysyslink-block-selected-bg);
     border-bottom: 30px solid transparent;
 }
 
+.subsystem-visual.block--square {
+    outline: 2px solid var(--pysyslink-block-border);
+    outline-offset: -8px;
+}
+
+.subsystem-label {
+    color: var(--pysyslink-block-text);
+}
 
 
 .selection-box {
@@ -326,17 +334,12 @@ body {
     border: 2px dashed var(--pysyslink-selection-border);
     background: var(--pysyslink-selection-fill);
     pointer-events: none;
-
-    backface-visibility: hidden;
-    transform: translateZ(0);
-    -webkit-font-smoothing: subpixel-antialiased;
 }
 
 .zoom-container {
     position: relative;
     transform-origin: 0 0;
     overflow: hidden; /* Disable scrolling */
-    will-change: transform; /* Optimize for transform changes */
 }
 
 .main {
@@ -448,10 +451,6 @@ body {
     height: 100%;
     pointer-events: none; 
     z-index: 4; /* Render behind blocks but above the canvas background */
-
-    backface-visibility: hidden;
-    transform: translateZ(0);
-    -webkit-font-smoothing: subpixel-antialiased;
 }
 
 .link-line {
