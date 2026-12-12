@@ -1,5 +1,5 @@
 {
-  "version": 19,
+  "version": 16,
   "simulation_configuration": "lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -1231,15 +1231,15 @@
     {
       "id": "cOuxAajjZlfEr5QGm84TxH19A4QGQFdI",
       "label": "New Subsystem",
-      "x": 1360,
-      "y": 300,
+      "x": 1690,
+      "y": 260,
       "rotation": 0,
       "inputPorts": 0,
       "outputPorts": 0,
       "inputPortTypes": [],
       "outputPortTypes": [],
       "jsonData": {
-        "version": 19,
+        "version": 15,
         "simulation_configuration": "",
         "initialization_python_script_path": "",
         "toolkit_configuration_path": "",
@@ -1260,7 +1260,9 @@
         "input_port_types": [],
         "output_port_types": [],
         "input_port_labels": [],
-        "output_port_labels": []
+        "output_port_labels": [],
+        "width": 240,
+        "height": 100
       }
     }
   ]

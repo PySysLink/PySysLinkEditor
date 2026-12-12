@@ -11,6 +11,7 @@ export class PythonServerManager {
   private pythonApi?: PythonExtension;
   private pythonProc?: ChildProcess;
   private listeners: PythonMessageListener[] = [];
+  private serverStartedListeners = new Set<() => void>();
 
   private requestIdCounter = 1; 
   private pendingRequests = new Map<number, { resolve: (r: any) => void, reject: (e: any) => void }>(); 
@@ -23,6 +24,11 @@ export class PythonServerManager {
 
   public removeMessageListener(listener: PythonMessageListener) {
     this.listeners = this.listeners.filter(l => l !== listener);
+  }
+
+  public onDidStartServer(listener: () => void): vscode.Disposable {
+    this.serverStartedListeners.add(listener);
+    return new vscode.Disposable(() => this.serverStartedListeners.delete(listener));
   }
 
   private notifyListeners(msg: PythonMessage) {
@@ -85,6 +91,10 @@ export class PythonServerManager {
         this.pythonProc = spawn(environment.path, [scriptPath], {
         cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
         stdio: ['pipe', 'pipe', 'pipe']
+        });
+
+        this.pythonProc.once('spawn', () => {
+          this.serverStartedListeners.forEach(listener => listener());
         });
 
         this.pythonProc.on('error', (err) => {

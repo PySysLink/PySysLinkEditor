@@ -89,6 +89,8 @@ export class BlockEditorApp {
             this.systems.communicationManager.setBlockLibraries(e.data.model as Library[]);
         }
     });
+
+        this.systems.communicationManager.requestUpdatePalette();
     }
 
     private lastWebViewUpdateTime = Date.now();

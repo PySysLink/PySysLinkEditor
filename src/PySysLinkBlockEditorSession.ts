@@ -16,6 +16,7 @@ export class PySysLinkBlockEditorSession {
     private htmlBuilder: HtmlBuilder;
     private messageHandler: WebviewMessageHandler;
     private pythonServer: PythonServerManager;
+    private pythonServerStartSubscription: vscode.Disposable;
     private lastJson: JsonData | undefined;
     private context: vscode.ExtensionContext;
 
@@ -62,6 +63,10 @@ export class PySysLinkBlockEditorSession {
         });
         this.simulationManager.registerCurrentToolkitConfigurationFileChangedHandler(async (newPath) => {
             await this.documentManager.changeToolkitConfigurationFile(newPath);
+            await this.loadBlockLibraries();
+        });
+        this.pythonServerStartSubscription = this.pythonServer.onDidStartServer(() => {
+            void this.loadBlockLibraries();
         });
 
         this.context.subscriptions.push(
@@ -88,6 +93,7 @@ export class PySysLinkBlockEditorSession {
         this.webviewPanel.onDidDispose(() => {
             console.warn('Disposing webview panel and its subscriptions');
             changeDocumentSubscription.dispose();
+            this.pythonServerStartSubscription.dispose();
         });
 
         this.messageHandler.attach(this.webviewPanel.webview);
@@ -136,6 +142,10 @@ export class PySysLinkBlockEditorSession {
     };
 
     private loadBlockLibraries = async (): Promise<void> => {        
+        if (!this.documentManager.getToolkitConfigurationPath()) {
+            return;
+        }
+
         if (!this.pythonServer.isRunning()) {
             console.warn('Python server is not running, skipping block library load.');
             return;
