@@ -9,13 +9,15 @@ export class SimulationManager {
     private currentInitializationScriptFileChangedHandler: ((newPath: string) => void)[] = [];
     private currentToolkitConfigurationFileChangedHandler: ((newPath: string) => void)[] = [];
 
-    private currentPslkPath: string | undefined = undefined;
     private currentSimulationOptionsPath: string | undefined = undefined;
     private currentInitializationScriptPath: string | undefined = undefined;
     private currentToolkitConfigurationFilePath: string | undefined = undefined;
 
 
-    constructor(private readonly context: vscode.ExtensionContext) {
+    constructor(
+      private readonly context: vscode.ExtensionContext,
+      private readonly currentPslkPath: string
+    ) {
     }
 
     public registerCurrentSimulationOptionsFileChangedHandler(handler: ((currentSimulationPath: string) => void)): void {
@@ -49,17 +51,15 @@ export class SimulationManager {
         canSelectMany: false,
         openLabel: 'Open',
         canSelectFiles: true,
-        defaultUri: this.currentSimulationOptionsPath && this.currentPslkPath ? vscode.Uri.file(path.resolve(path.dirname(this.currentPslkPath), this.currentSimulationOptionsPath)) : undefined
+        defaultUri: this.currentSimulationOptionsPath ? vscode.Uri.file(path.resolve(path.dirname(this.currentPslkPath), this.currentSimulationOptionsPath)) : undefined
       };
 
       vscode.window.showOpenDialog(options).then(fileUri => {
           if (fileUri && fileUri[0]) {
               console.log('Selected file: ' + fileUri[0].fsPath);
               let selectedPath = fileUri[0].fsPath;
-              if (this.currentPslkPath) {
-                const baseDir = path.dirname(this.currentPslkPath);
-                selectedPath = path.relative(baseDir, selectedPath);
-              }
+              const baseDir = path.dirname(this.currentPslkPath);
+              selectedPath = path.relative(baseDir, selectedPath);
               this.currentSimulationOptionsPath = selectedPath;
               // Notify all registered handlers about the change
               this.currentSimulationOptionsFileChangedHandler.forEach(handler => {
@@ -75,17 +75,15 @@ export class SimulationManager {
         canSelectMany: false,
         openLabel: 'Open',
         canSelectFiles: true,
-        defaultUri: this.currentInitializationScriptPath && this.currentPslkPath ? vscode.Uri.file(path.resolve(path.dirname(this.currentPslkPath), this.currentInitializationScriptPath)) : undefined
+        defaultUri: this.currentInitializationScriptPath ? vscode.Uri.file(path.resolve(path.dirname(this.currentPslkPath), this.currentInitializationScriptPath)) : undefined
       };
 
       vscode.window.showOpenDialog(options).then(fileUri => {
           if (fileUri && fileUri[0]) {
               console.log('Selected file: ' + fileUri[0].fsPath);
               let selectedPath = fileUri[0].fsPath;
-              if (this.currentPslkPath) {
-                const baseDir = path.dirname(this.currentPslkPath);
-                selectedPath = path.relative(baseDir, selectedPath);
-              }
+              const baseDir = path.dirname(this.currentPslkPath);
+              selectedPath = path.relative(baseDir, selectedPath);
               this.currentInitializationScriptPath = selectedPath;
               // Notify all registered handlers about the change
               this.currentInitializationScriptFileChangedHandler.forEach(handler => {
@@ -100,17 +98,15 @@ export class SimulationManager {
         canSelectMany: false,
         openLabel: 'Open',
         canSelectFiles: true,
-        defaultUri: this.currentToolkitConfigurationFilePath && this.currentPslkPath ? vscode.Uri.file(path.resolve(path.dirname(this.currentPslkPath), this.currentToolkitConfigurationFilePath)) : undefined
+        defaultUri: this.currentToolkitConfigurationFilePath ? vscode.Uri.file(path.resolve(path.dirname(this.currentPslkPath), this.currentToolkitConfigurationFilePath)) : undefined
       };
 
       vscode.window.showOpenDialog(options).then(fileUri => {
           if (fileUri && fileUri[0]) {
               console.log('Selected file: ' + fileUri[0].fsPath);
               let selectedPath = fileUri[0].fsPath;
-              if (this.currentPslkPath) {
-                const baseDir = path.dirname(this.currentPslkPath);
-                selectedPath = path.relative(baseDir, selectedPath);
-              }
+              const baseDir = path.dirname(this.currentPslkPath);
+              selectedPath = path.relative(baseDir, selectedPath);
               this.currentToolkitConfigurationFilePath = selectedPath;
               // Notify all registered handlers about the change
               this.currentToolkitConfigurationFileChangedHandler.forEach(handler => {

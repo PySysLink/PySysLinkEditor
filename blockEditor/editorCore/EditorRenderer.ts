@@ -96,41 +96,33 @@ export class EditorRenderer {
         const btnResetZoom = createIconButton('refresh', 'Reset zoom');
         const btnToggleBlockPalette = createIconButton('layout-sidebar-right', 'Toggle block palette');
         const btnActivateGridSnapping: any = document.createElement('vscode-checkbox');
-        btnActivateGridSnapping.toggle = true;
-        btnActivateGridSnapping.textContent = 'Grid Snapping';
+        btnActivateGridSnapping.setAttribute('aria-label', 'Grid Snapping');
         btnActivateGridSnapping.checked = this.systems.selectableManager.isGridSnappingActive();
 
         btnZoomIn.addEventListener('click', () => this.zoomController.zoomIn());
         btnZoomOut.addEventListener('click', () => this.zoomController.zoomOut());
         btnResetZoom.addEventListener('click', () => this.zoomController.reset());
-        // btnToggleBlockPalette.addEventListener('click', () => {
-        //     sidebar.classList.toggle('collapsed');
-        // });
-        // btnActivateGridSnapping.addEventListener('click', () => {
-        //     selectableManager.toggleGridSnapping(btnActivateGridSnapping.checked); 
-        // });
+        btnActivateGridSnapping.addEventListener('change', () => {
+            this.systems.selectableManager.toggleGridSnapping(btnActivateGridSnapping.checked);
+        });
 
         this.context.canvasControls.replaceChildren(btnZoomIn, btnZoomOut, btnResetZoom);
 
-        this.context.topControls.appendChild(
+        const fileSelectors = document.createElement('div');
+        fileSelectors.className = 'toolbar-file-selectors';
+        fileSelectors.append(
             this.createFileSelector(
                 'Simulation Options',
                 'simulation_options_file',
                 () => this.systems.communicationManager.openSimulationOptionsFileSelector(),
                 jsonData.simulation_configuration
-            )
-        );
-
-        this.context.topControls.appendChild(
+            ),
             this.createFileSelector(
                 'Initialization Script',
                 'initialization_script_file',
                 () => this.systems.communicationManager.openInitializationScriptFileSelector(), 
                 jsonData.initialization_python_script_path
-            )
-        );
-
-        this.context.topControls.appendChild(
+            ),
             this.createFileSelector(
                 'Toolkit Config',
                 'toolkit_configuration_file',
@@ -139,8 +131,43 @@ export class EditorRenderer {
             )
         );
 
-        this.context.topControls.appendChild(btnToggleBlockPalette);
-        this.context.topControls.appendChild(btnActivateGridSnapping);
+        const gridSnappingControl = document.createElement('div');
+        gridSnappingControl.className = 'toolbar-grid-snapping';
+        const gridSnappingLabel = document.createElement('span');
+        gridSnappingLabel.textContent = 'Grid Snapping';
+        gridSnappingLabel.addEventListener('click', () => {
+            btnActivateGridSnapping.checked = !btnActivateGridSnapping.checked;
+            btnActivateGridSnapping.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        gridSnappingControl.append(gridSnappingLabel, btnActivateGridSnapping);
+
+        const paletteControl = document.createElement('div');
+        paletteControl.className = 'toolbar-palette-control';
+        paletteControl.appendChild(btnToggleBlockPalette);
+
+        const updatePaletteControl = (): void => {
+            const collapsed = this.context.sidebar.classList.contains('collapsed');
+            this.context.sidebarResizer.hidden = collapsed;
+            btnToggleBlockPalette.setAttribute('icon', collapsed ? 'layout-sidebar-right-off' : 'layout-sidebar-right');
+            btnToggleBlockPalette.setAttribute('aria-expanded', String(!collapsed));
+        };
+
+        btnToggleBlockPalette.addEventListener('click', () => {
+            const collapsed = !this.context.sidebar.classList.contains('collapsed');
+            if (collapsed) {
+                this.context.sidebar.dataset.expandedWidth = this.context.sidebar.style.width;
+                this.context.sidebar.style.width = '0px';
+                this.context.sidebar.classList.add('collapsed');
+            } else {
+                this.context.sidebar.classList.remove('collapsed');
+                this.context.sidebar.style.width = this.context.sidebar.dataset.expandedWidth ?? '';
+                delete this.context.sidebar.dataset.expandedWidth;
+            }
+            updatePaletteControl();
+        });
+        updatePaletteControl();
+
+        this.context.topControls.replaceChildren(fileSelectors, gridSnappingControl, paletteControl);
     }
 
 
@@ -217,7 +244,7 @@ export class EditorRenderer {
         input.setAttribute('readonly', '');
 
         if (textFieldValue !== '') {
-            const maxDisplayLength = 28;
+            const maxDisplayLength = 24;
             const displayValue = textFieldValue.length > maxDisplayLength
                 ? `...${textFieldValue.slice(-(maxDisplayLength - 3))}`
                 : textFieldValue;

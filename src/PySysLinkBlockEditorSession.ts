@@ -36,7 +36,7 @@ export class PySysLinkBlockEditorSession {
         this.pythonServer = pythonServer;
 
 
-        this.simulationManager = new SimulationManager(context);
+        this.simulationManager = new SimulationManager(context, document.uri.fsPath);
         this.documentManager = new DocumentManager(document, this.simulationManager, pythonServer);
         this.htmlBuilder = new HtmlBuilder(context);
         this.messageHandler = new WebviewMessageHandler({

@@ -6,6 +6,7 @@ export class EditorContext {
     readonly canvasControls: HTMLElement;
     readonly canvasContainer: HTMLElement;
     readonly sidebar: HTMLElement;
+    readonly sidebarResizer: HTMLElement;
     readonly blockPaletteContent: HTMLElement;
     
 
@@ -20,6 +21,7 @@ export class EditorContext {
         this.canvasControls = document.querySelector('.canvas-controls') as HTMLElement;
         this.canvasContainer = document.querySelector('.canvas-container') as HTMLElement;
         this.sidebar = document.getElementById('block-palette-sidebar') as HTMLElement;
+        this.sidebarResizer = document.querySelector('.sidebar-resizer') as HTMLElement;
         this.blockPaletteContent = document.getElementById('block-palette-content') as HTMLElement;
     }
 };

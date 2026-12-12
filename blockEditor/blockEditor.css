@@ -354,40 +354,71 @@ body {
     flex: 0 0 auto;
 
     position: relative;
-  width: 100%;
-  box-sizing: border-box;
+    width: 100%;
+    box-sizing: border-box;
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 8px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    overflow: hidden;
     padding: 2px var(--input-padding-horizontal);
     background: var(--vscode-panel-background);
     box-shadow: 0 2px 4px var(--vscode-widget-shadow);
     z-index: 10;
 }
 
+.toolbar-file-selectors {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.toolbar-grid-snapping {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.toolbar-grid-snapping > vscode-checkbox {
+    flex: 0 0 18px;
+    width: 18px;
+}
+
+.toolbar-grid-snapping > span {
+    cursor: pointer;
+}
+
+.toolbar-palette-control {
+    display: flex;
+    flex: 0 0 auto;
+}
+
 .file-selector {
   display: flex;
   align-items: center;
-  flex: 1 1 350px;
-  min-width: 280px;
+  flex: 0 0 auto;
+  width: max-content;
   gap: 8px;
   margin-top: 0px;
 }
 
 .file-selector-label {
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: 0 0 auto;
   text-align: right;
   white-space: nowrap;
 }
 
 .file-selector-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  width: auto;
+  flex: 0 0 160px;
+  min-width: 160px;
+  width: 160px;
 }
 
 .file-selector-button {

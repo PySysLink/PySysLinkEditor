@@ -144,7 +144,7 @@ Blocks:
   - e
   FMUParameter_g[double]: -9.81
   FMUParameter_e[double]: 0.7
-  SampleTime[double]: 0.1
+  SampleTime[double]: 0.01
   Id[string]: 1OZvOGHYdKw4szjWX73pUr5bA8qiXwTa
   Name[string]: FMU FMU Low Level
   BlockType[string]: BasicFMU
