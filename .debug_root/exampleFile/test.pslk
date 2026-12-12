@@ -1,5 +1,5 @@
 {
-  "version": 64,
+  "version": 81,
   "simulation_configuration": "lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -289,9 +289,9 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 1480,
-      "y": 710,
-      "rotation": 0,
+      "x": 1700,
+      "y": 840,
+      "rotation": 90,
       "inputPorts": 1,
       "outputPorts": 0,
       "inputPortTypes": [
@@ -338,7 +338,9 @@
           null
         ],
         "output_port_labels": [],
-        "additional_properties": {}
+        "additional_properties": {},
+        "width": 198,
+        "height": 40
       }
     },
     {
@@ -346,9 +348,9 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 1480,
-      "y": 820,
-      "rotation": 0,
+      "x": 1510,
+      "y": 890,
+      "rotation": 180,
       "inputPorts": 1,
       "outputPorts": 0,
       "inputPortTypes": [
@@ -404,8 +406,8 @@
       "blockType": "scope",
       "label": "scope",
       "x": 1290,
-      "y": 970,
-      "rotation": 0,
+      "y": 930,
+      "rotation": 90,
       "inputPorts": 1,
       "outputPorts": 0,
       "inputPortTypes": [
@@ -460,9 +462,9 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 1290,
-      "y": 1060,
-      "rotation": 0,
+      "x": 1400,
+      "y": 1010,
+      "rotation": 270,
       "inputPorts": 1,
       "outputPorts": 0,
       "inputPortTypes": [
@@ -1158,11 +1160,11 @@
       "sourceX": 1340,
       "sourceY": 790,
       "targetNodes": {
-        "mqfl4CcxkjEaAM3TuTb2k1T3oTczSnz4": {
+        "jzBcDHcwvNmZYO034DJmy4HGROQ5Tbc1": {
           "targetId": "vrgxT2SY5kH4Qd7fBsQts9a2ZcFXKYRa",
           "port": 0,
-          "x": 1480,
-          "y": 740
+          "x": 1799,
+          "y": 761
         }
       },
       "segmentNode": {
@@ -1171,15 +1173,22 @@
         "xOrY": 790,
         "children": [
           {
-            "id": "EgNFwVL2irIHu1Szsqr0eoc9T45eQuy1",
+            "id": "CKiyjHUHMcCdEbeU7bnxCY5irJj1YNFY",
             "orientation": "Vertical",
-            "xOrY": 1420,
+            "xOrY": 1435,
             "children": [
               {
-                "id": "mqfl4CcxkjEaAM3TuTb2k1T3oTczSnz4",
+                "id": "7kVAO69Rv4J2ECDWbZRR9xKY4wemsuyr",
                 "orientation": "Horizontal",
-                "xOrY": 740,
-                "children": []
+                "xOrY": 720,
+                "children": [
+                  {
+                    "id": "jzBcDHcwvNmZYO034DJmy4HGROQ5Tbc1",
+                    "orientation": "Vertical",
+                    "xOrY": 1799,
+                    "children": []
+                  }
+                ]
               }
             ]
           }
@@ -1193,11 +1202,11 @@
       "sourceX": 1340,
       "sourceY": 810,
       "targetNodes": {
-        "FSZ2JM2MTkmDLbwf20MqSaM4dtaGRYMR": {
+        "qQw55QjRJlkZBShH9oS5SEPl3w9VjufA": {
           "targetId": "YCx5A3i2xVLljdK8nRLYD0FogToLqOO8",
           "port": 0,
-          "x": 1480,
-          "y": 850
+          "x": 1650,
+          "y": 920
         }
       },
       "segmentNode": {
@@ -1213,8 +1222,22 @@
               {
                 "id": "FSZ2JM2MTkmDLbwf20MqSaM4dtaGRYMR",
                 "orientation": "Horizontal",
-                "xOrY": 850,
-                "children": []
+                "xOrY": 840,
+                "children": [
+                  {
+                    "id": "dYR4httFpcKB1SsyjElJJuaNexiguevI",
+                    "orientation": "Vertical",
+                    "xOrY": 1720,
+                    "children": [
+                      {
+                        "id": "qQw55QjRJlkZBShH9oS5SEPl3w9VjufA",
+                        "orientation": "Horizontal",
+                        "xOrY": 920,
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -1228,11 +1251,11 @@
       "sourceX": 1200,
       "sourceY": 1040,
       "targetNodes": {
-        "la0w1E6AaKbOOYpANDu5HyPJLm9AtnkU": {
+        "tO7ChimbZ0hBPMI5xK6MYR2dORuTFow5": {
           "targetId": "kiyQ78jsH3NRWL6CMWkxkxGIZqfRsE05",
           "port": 0,
-          "x": 1290,
-          "y": 1000
+          "x": 1360,
+          "y": 890
         }
       },
       "segmentNode": {
@@ -1248,8 +1271,15 @@
               {
                 "id": "la0w1E6AaKbOOYpANDu5HyPJLm9AtnkU",
                 "orientation": "Horizontal",
-                "xOrY": 1000,
-                "children": []
+                "xOrY": 860,
+                "children": [
+                  {
+                    "id": "tO7ChimbZ0hBPMI5xK6MYR2dORuTFow5",
+                    "orientation": "Vertical",
+                    "xOrY": 1360,
+                    "children": []
+                  }
+                ]
               }
             ]
           }
@@ -1263,11 +1293,11 @@
       "sourceX": 1200,
       "sourceY": 1060,
       "targetNodes": {
-        "Gxwc4bylbITi8O4mbdXtcTJjJOLCEQbF": {
+        "2ctcKw3hKcBkoKwJhbFW6LHsUB5PDoWO": {
           "targetId": "65fau4qfc8l3uxKuE9GXbLIZCHiBqnzl",
           "port": 0,
-          "x": 1290,
-          "y": 1090
+          "x": 1470,
+          "y": 1110
         }
       },
       "segmentNode": {
@@ -1283,8 +1313,15 @@
               {
                 "id": "Gxwc4bylbITi8O4mbdXtcTJjJOLCEQbF",
                 "orientation": "Horizontal",
-                "xOrY": 1090,
-                "children": []
+                "xOrY": 1140,
+                "children": [
+                  {
+                    "id": "2ctcKw3hKcBkoKwJhbFW6LHsUB5PDoWO",
+                    "orientation": "Vertical",
+                    "xOrY": 1470,
+                    "children": []
+                  }
+                ]
               }
             ]
           }
@@ -1428,7 +1465,7 @@
       "inputPortTypes": [],
       "outputPortTypes": [],
       "jsonData": {
-        "version": 63,
+        "version": 80,
         "simulation_configuration": "",
         "initialization_python_script_path": "",
         "toolkit_configuration_path": "",

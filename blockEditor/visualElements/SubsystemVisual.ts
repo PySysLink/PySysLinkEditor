@@ -303,6 +303,31 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
             port.classList.toggle("port-connected", connected);
         });
     }
+
+    private updateTextOrientation(rotation: number): void {
+        const width = this.subsystemElement.offsetWidth || Number.parseFloat(this.subsystemElement.style.width) || 120;
+        const height = this.subsystemElement.offsetHeight || Number.parseFloat(this.subsystemElement.style.height) || 60;
+        const availableWidth = (rotation % 180 === 0 ? width : height) - 8;
+
+        this.contentElement.querySelectorAll<HTMLElement>(".block-text").forEach(text => {
+            text.style.transform = `rotate(${-rotation}deg)`;
+            text.style.transformOrigin = "center center";
+            text.style.maxWidth = `${Math.max(0, availableWidth)}px`;
+        });
+    }
+
+    private updatePortLabelOrientation(rotation: number): void {
+        const normalizedRotation = ((rotation % 360) + 360) % 360;
+        const counterRotation = normalizedRotation === 180 ? "-180deg" : "";
+
+        [...this.inputPorts, ...this.outputPorts].forEach(port => {
+            const label = port.querySelector<HTMLElement>(".port-label");
+            if (label) {
+                label.style.transform = counterRotation ? `rotate(${counterRotation})` : "";
+                label.style.transformOrigin = "center center";
+            }
+        });
+    }
     
     private applyRenderInfo(renderInfo?: SubsystemRenderInformation | null) {
         this.currentRenderInfo = renderInfo;
@@ -409,6 +434,7 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
 
             // --- Update ports if the amount has changed ---
             this.applyRenderInfo(subsystemData.subsystemRenderInformation);
+            this.updateTextOrientation(subsystemData.rotation);
 
             // Remove old input ports if count changed
             if (subsystemData.inputPorts !== this.inputPortNumber) {
@@ -444,6 +470,7 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
 
             this.updatePorts(communicationManager);
             this.updatePortConnections(json);
+            this.updatePortLabelOrientation(subsystemData.rotation);
         }
     }
 

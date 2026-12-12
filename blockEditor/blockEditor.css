@@ -136,6 +136,11 @@ body {
   font-size: 0.9em;
   text-align: center;
   padding: 0 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .block-label {
@@ -153,6 +158,8 @@ body {
   text-overflow: ellipsis;     /* Add ... if it’s too long */
   transition: opacity 0.2s ease;
   color: var(--pysyslink-block-text);
+  box-sizing: border-box;
+  line-height: 1.2;
 }
 
 .block.selected + .block-label {

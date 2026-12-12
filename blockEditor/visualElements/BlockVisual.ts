@@ -324,6 +324,59 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         });
     }
 
+    private updateTextOrientation(rotation: number): void {
+        const width = this.blockElement.offsetWidth || Number.parseFloat(this.blockElement.style.width) || 120;
+        const height = this.blockElement.offsetHeight || Number.parseFloat(this.blockElement.style.height) || 60;
+        const availableWidth = (rotation % 180 === 0 ? width : height) - 8;
+
+        this.contentElement.querySelectorAll<HTMLElement>(".block-text").forEach(text => {
+            text.style.transform = `rotate(${-rotation}deg)`;
+            text.style.transformOrigin = "center center";
+            text.style.maxWidth = `${Math.max(0, availableWidth)}px`;
+        });
+    }
+
+    private updateLabelOrientation(rotation: number): void {
+        const normalizedRotation = ((rotation % 360) + 360) % 360;
+        const width = this.blockElement.offsetWidth || Number.parseFloat(this.blockElement.style.width) || 120;
+        const height = this.blockElement.offsetHeight || Number.parseFloat(this.blockElement.style.height) || 60;
+        const isVertical = normalizedRotation === 90 || normalizedRotation === 270;
+        const labelWidth = isVertical ? height : width;
+        const labelHeight = this.labelElement.offsetHeight || 16;
+        const margin = 6;
+        const sideOffset = margin + labelWidth / 2 + labelHeight / 2;
+
+        this.labelElement.style.width = `${labelWidth}px`;
+        this.labelElement.style.maxWidth = `${labelWidth}px`;
+        this.labelElement.style.left = `${(width - labelWidth) / 2}px`;
+        this.labelElement.style.textAlign = isVertical ? "right" : "center";
+        this.labelElement.style.top = normalizedRotation === 180
+            ? "-20px"
+            : normalizedRotation === 270
+                ? `-${sideOffset}px`
+                : "auto";
+        this.labelElement.style.bottom = normalizedRotation === 0
+            ? "-20px"
+            : normalizedRotation === 90
+                ? `-${sideOffset}px`
+                : "auto";
+        this.labelElement.style.transform = `rotate(${-rotation}deg)`;
+        this.labelElement.style.transformOrigin = "center center";
+    }
+
+    private updatePortLabelOrientation(rotation: number): void {
+        const normalizedRotation = ((rotation % 360) + 360) % 360;
+        const counterRotation = normalizedRotation === 180 ? "-180deg" : "";
+
+        [...this.inputPorts, ...this.outputPorts].forEach(port => {
+            const label = port.querySelector<HTMLElement>(".port-label");
+            if (label) {
+                label.style.transform = counterRotation ? `rotate(${counterRotation})` : "";
+                label.style.transformOrigin = "center center";
+            }
+        });
+    }
+
     private applyRenderInfo(renderInfo?: BlockRenderInformation | null) {
         this.currentRenderInfo = renderInfo;
         if (!renderInfo) {return;}
@@ -447,6 +500,8 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
 
             // --- Update ports if the amount has changed ---
             this.applyRenderInfo(blockData.blockRenderInformation);
+            this.updateTextOrientation(blockData.rotation);
+            this.updateLabelOrientation(blockData.rotation);
 
             // Remove old input ports if count changed
             if (blockData.inputPorts !== this.inputPortNumber) {
@@ -482,6 +537,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
 
             this.updatePorts(communicationManager);
             this.updatePortConnections(json);
+            this.updatePortLabelOrientation(blockData.rotation);
         }
     }
 
