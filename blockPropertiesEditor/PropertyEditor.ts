@@ -1,4 +1,5 @@
 import * as monaco from 'monaco-editor/editor/editor.api.js';
+import type { VscodeCheckbox } from '@vscode-elements/elements/dist/vscode-checkbox/vscode-checkbox.js';
 
 import {
     EnumOption,
@@ -11,6 +12,12 @@ import {
 
 const codeEditors = new Map<string, monaco.editor.IStandaloneCodeEditor>();
 const codeLanguages = ['python', 'javascript', 'typescript', 'json', 'html', 'css', 'yaml', 'sql', 'shell', 'cpp', 'plaintext'];
+
+type ArrayItemControl = HTMLInputElement | HTMLSelectElement | VscodeCheckbox;
+
+function isVscodeCheckbox(element: Element): element is VscodeCheckbox {
+    return element.localName === 'vscode-checkbox';
+}
 
 function setDisabled(element: HTMLElement, disabled: boolean): void {
     if (disabled) {
@@ -60,8 +67,10 @@ function makeArrayItem(
 ): HTMLElement {
     let input: HTMLElement;
     if (itemType === 'bool') {
-        const checkbox = createInput('checkbox', '', readonly, description);
+        const checkbox = document.createElement('vscode-checkbox');
         checkbox.checked = value === true || value === 'true';
+        checkbox.disabled = readonly;
+        checkbox.title = description ?? '';
         input = checkbox;
     } else if (itemType === 'enum' && options.length > 0) {
         const select = document.createElement('select');
@@ -108,9 +117,7 @@ function renderArray(
         const row = document.createElement('div');
         row.className = 'collection-row';
         const input = makeArrayItem(itemType, value, options, Boolean(metadata.readonly), metadata.description, metadata);
-        if (input instanceof HTMLInputElement || input instanceof HTMLSelectElement) {
-            input.dataset.collectionValue = 'true';
-        }
+        input.dataset.collectionValue = 'true';
         row.appendChild(input);
 
         if (itemType === 'file' || itemType === 'directory') {
@@ -166,9 +173,7 @@ function renderMatrix(property: PropertyDefinition, values: unknown[][]): HTMLEl
                 metadata.description,
                 metadata
             );
-            if (input instanceof HTMLInputElement || input instanceof HTMLSelectElement) {
-                input.dataset.matrixCell = 'true';
-            }
+            input.dataset.matrixCell = 'true';
             row.appendChild(input);
         }
         const removeButton = document.createElement('vscode-button');
@@ -202,9 +207,7 @@ function renderMatrix(property: PropertyDefinition, values: unknown[][]): HTMLEl
                 metadata.description,
                 metadata
             );
-            if (input instanceof HTMLInputElement || input instanceof HTMLSelectElement) {
-                input.dataset.matrixCell = 'true';
-            }
+            input.dataset.matrixCell = 'true';
             row.insertBefore(input, row.lastElementChild);
         });
     });
@@ -266,8 +269,10 @@ export function renderPropertyEditor(
             : type;
         control = renderArray(arrayType, Array.isArray(property.value) ? property.value : [], property, pathPicker);
     } else if (type === 'bool') {
-        const checkbox = createInput('checkbox', '', Boolean(metadata.readonly), metadata.description);
+        const checkbox = document.createElement('vscode-checkbox');
         checkbox.checked = property.value === true || property.value === 'true';
+        checkbox.disabled = Boolean(metadata.readonly);
+        checkbox.title = metadata.description ?? '';
         control = checkbox;
     } else if (type === 'enum' && metadata.options?.length) {
         const select = document.createElement('select');
@@ -379,15 +384,24 @@ export function disposeCodeEditors(): void {
 }
 
 function parseItemValue(
-    input: HTMLInputElement | HTMLSelectElement,
+    input: ArrayItemControl,
     itemType: string,
     property: PropertyDefinition
 ): unknown {
     if (itemType === 'bool') {
-        return (input as HTMLInputElement).checked;
+        if (input instanceof HTMLInputElement) {
+            return input.checked;
+        }
+        if (isVscodeCheckbox(input)) {
+            return input.checked;
+        }
+        throw new Error('Boolean array item editor is invalid.');
     }
     if (itemType === 'int' || itemType === 'float' || itemType === 'double') {
-        const numeric = (input as HTMLInputElement).valueAsNumber;
+        if (!(input instanceof HTMLInputElement)) {
+            throw new Error(`Numeric ${itemType} array item editor is invalid.`);
+        }
+        const numeric = input.valueAsNumber;
         if (!Number.isFinite(numeric) || (itemType === 'int' && !Number.isInteger(numeric))) {
             throw new Error(`Enter a valid ${itemType} value.`);
         }
@@ -398,7 +412,7 @@ function parseItemValue(
         if (metadata.max !== undefined && numeric > metadata.max) {
             throw new Error(`Array values must be at most ${metadata.max}.`);
         }
-        if ((input as HTMLInputElement).validity.stepMismatch) {
+        if (input.validity.stepMismatch) {
             throw new Error(`Array values must use steps of ${metadata.step ?? (itemType === 'int' ? 1 : 'any')}.`);
         }
         return numeric;
@@ -443,7 +457,7 @@ export function readPropertyValue(
     if (/^matrix(?:<.+>)?$/.test(type)) {
         const cells = Array.from(wrapper.querySelectorAll<HTMLElement>('.matrix-row'));
         const itemType = type.match(/^matrix<(.+)>$/)?.[1] ?? property.itemType ?? 'double';
-        const value = cells.map(row => Array.from(row.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-matrix-cell="true"]'))
+        const value = cells.map(row => Array.from(row.querySelectorAll<ArrayItemControl>('[data-matrix-cell="true"]'))
             .map(input => parseItemValue(input, itemType, property)));
         return { value };
     }
@@ -451,18 +465,22 @@ export function readPropertyValue(
         const itemType = type.startsWith('vector')
             ? type.match(/^vector<(.+)>$/)?.[1] ?? property.itemType ?? 'double'
             : property.itemType ?? type.slice(0, -2);
-        const value = Array.from(wrapper.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-collection-value="true"]'))
+        const value = Array.from(wrapper.querySelectorAll<ArrayItemControl>('[data-collection-value="true"]'))
             .map(input => parseItemValue(input, itemType, property));
         return { value };
+    }
+    if (type === 'bool') {
+        const checkbox = wrapper.querySelector('vscode-checkbox');
+        if (!checkbox) {
+            throw new Error(`No editor found for property ${wrapper.dataset.propertyKey}.`);
+        }
+        return { value: checkbox.checked };
     }
     const input = wrapper.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
         'input, select, textarea'
     );
     if (!input) {
         throw new Error(`No editor found for property ${wrapper.dataset.propertyKey}.`);
-    }
-    if (type === 'bool') {
-        return { value: (input as HTMLInputElement).checked };
     }
     if (type === 'int' || type === 'float' || type === 'double') {
         return { value: validateNumber(input as HTMLInputElement, type, property) };

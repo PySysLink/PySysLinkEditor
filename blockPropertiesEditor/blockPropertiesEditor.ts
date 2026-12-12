@@ -79,7 +79,14 @@ function buildForm(block: BlockData): void {
         createFieldGroup('Y', block.y, 'number')
     );
 
-    for (const [key, property] of Object.entries(block.properties ?? {})) {
+    const properties = Object.entries(block.properties ?? {});
+    if (properties.length > 0) {
+        const propertyDivider = document.createElement('vscode-divider');
+        propertyDivider.className = 'property-section-divider';
+        container.appendChild(propertyDivider);
+    }
+
+    for (const [key, property] of properties) {
         const definition = property as PropertyDefinition;
         const group = document.createElement('div');
         group.className = 'property-form-group';

@@ -1,5 +1,5 @@
 {
-  "version": 411,
+  "version": 55,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -300,11 +300,11 @@
         },
         "ContinuousSampleTimeGroup": {
           "type": "int",
-          "value": "1"
+          "value": 1
         },
         "DiscreteSampleTime": {
           "type": "double",
-          "value": "-1"
+          "value": -1
         }
       },
       "blockRenderInformation": {
@@ -712,7 +712,7 @@
         },
         "SampleTime": {
           "type": "double",
-          "value": "0.001"
+          "value": 0.01
         }
       },
       "blockRenderInformation": {
@@ -753,7 +753,7 @@
       }
     },
     {
-      "id": "hEUYwAG40d7Ha0vFVyuPZhmQmwQV19AB",
+      "id": "KYxgY3KkIGyZTHiESMcYGDiO8B4A8MAy",
       "blockLibrary": "ngspice_library",
       "blockType": "Ngspice",
       "label": "Ngspice",
@@ -778,7 +778,7 @@
       ],
       "properties": {
         "NetlistPath": {
-          "type": "string",
+          "type": "file",
           "value": "rc_step.cir"
         },
         "InputSources": {
@@ -795,7 +795,7 @@
         },
         "SampleTime": {
           "type": "double",
-          "value": "0.001"
+          "value": 0.01
         }
       },
       "blockRenderInformation": {
@@ -839,7 +839,7 @@
   "links": [
     {
       "id": "yPUhi3u1AnusCaraRLYKnW8OtVUJjO77",
-      "sourceId": "hEUYwAG40d7Ha0vFVyuPZhmQmwQV19AB",
+      "sourceId": "KYxgY3KkIGyZTHiESMcYGDiO8B4A8MAy",
       "sourcePort": 0,
       "sourceX": 870,
       "sourceY": 310,
@@ -874,7 +874,7 @@
     },
     {
       "id": "OSeRt5MkxbxJV3YfMTjMBLPRYVcJm9ei",
-      "sourceId": "hEUYwAG40d7Ha0vFVyuPZhmQmwQV19AB",
+      "sourceId": "KYxgY3KkIGyZTHiESMcYGDiO8B4A8MAy",
       "sourcePort": 0,
       "sourceX": 870,
       "sourceY": 310,
@@ -936,7 +936,7 @@
       "sourceY": 310,
       "targetNodes": {
         "5ZzrBNMkhs4q7vMkcBh2LwaElOwbqrin": {
-          "targetId": "hEUYwAG40d7Ha0vFVyuPZhmQmwQV19AB",
+          "targetId": "KYxgY3KkIGyZTHiESMcYGDiO8B4A8MAy",
           "port": 0,
           "x": 730,
           "y": 310

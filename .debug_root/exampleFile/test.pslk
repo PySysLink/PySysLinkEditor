@@ -1,5 +1,5 @@
 {
-  "version": 185,
+  "version": 55,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -608,7 +608,7 @@
         },
         "SampleTime": {
           "type": "double",
-          "value": "0.1"
+          "value": 0.1
         }
       },
       "blockRenderInformation": {
@@ -726,11 +726,68 @@
       }
     },
     {
-      "id": "4eX3KVZfh4HXEgjpW5raXEUhvANWhrQb",
+      "id": "gfCUyw5RAyc0nVETCIcko4Huh2KNsk93",
+      "blockLibrary": "scope_library",
+      "blockType": "scope",
+      "label": "scope",
+      "x": 830,
+      "y": 1010,
+      "rotation": 0,
+      "inputPorts": 1,
+      "outputPorts": 0,
+      "inputPortTypes": [
+        {
+          "port_category": "Inherited",
+          "inheritance_group": 0,
+          "supported_port_types_for_inheritance": [
+            "FullySupportedSignalValueType.Any"
+          ]
+        }
+      ],
+      "outputPortTypes": [],
+      "properties": {
+        "InputPortNumber": {
+          "type": "int",
+          "value": 1
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "scope",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 140,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 1,
+        "output_ports": 0,
+        "input_port_types": [
+          {
+            "port_category": "Inherited",
+            "inheritance_group": 0,
+            "supported_port_types_for_inheritance": [
+              "FullySupportedSignalValueType.Any"
+            ]
+          }
+        ],
+        "output_port_types": [],
+        "input_port_labels": [
+          null
+        ],
+        "output_port_labels": [],
+        "additional_properties": {}
+      }
+    },
+    {
+      "id": "1OZvOGHYdKw4szjWX73pUr5bA8qiXwTa",
       "blockLibrary": "fmu_library",
       "blockType": "FMU",
       "label": "FMU",
-      "x": 550,
+      "x": 540,
       "y": 970,
       "rotation": 0,
       "inputPorts": 0,
@@ -750,7 +807,7 @@
       ],
       "properties": {
         "FMUPath": {
-          "type": "string",
+          "type": "file",
           "value": "BouncingBall.fmu"
         },
         "FMUInputVariables": {
@@ -766,15 +823,15 @@
         },
         "SampleTime": {
           "type": "double",
-          "value": "0.01"
+          "value": 0.1
         },
         "FMUParameter_g": {
           "type": "float",
-          "value": "-9.81"
+          "value": -9.81
         },
         "FMUParameter_e": {
           "type": "float",
-          "value": "0.7"
+          "value": 0.7
         }
       },
       "blockRenderInformation": {
@@ -831,63 +888,6 @@
             }
           }
         }
-      }
-    },
-    {
-      "id": "gfCUyw5RAyc0nVETCIcko4Huh2KNsk93",
-      "blockLibrary": "scope_library",
-      "blockType": "scope",
-      "label": "scope",
-      "x": 830,
-      "y": 1010,
-      "rotation": 0,
-      "inputPorts": 1,
-      "outputPorts": 0,
-      "inputPortTypes": [
-        {
-          "port_category": "Inherited",
-          "inheritance_group": 0,
-          "supported_port_types_for_inheritance": [
-            "FullySupportedSignalValueType.Any"
-          ]
-        }
-      ],
-      "outputPortTypes": [],
-      "properties": {
-        "InputPortNumber": {
-          "type": "int",
-          "value": 1
-        }
-      },
-      "blockRenderInformation": {
-        "shape": "square",
-        "icon": "",
-        "text": "scope",
-        "show_image_and_text": false,
-        "figure": null,
-        "default_width": 140,
-        "default_height": 60,
-        "min_width": 60,
-        "min_height": 20,
-        "max_width": 360,
-        "max_height": 160,
-        "input_ports": 1,
-        "output_ports": 0,
-        "input_port_types": [
-          {
-            "port_category": "Inherited",
-            "inheritance_group": 0,
-            "supported_port_types_for_inheritance": [
-              "FullySupportedSignalValueType.Any"
-            ]
-          }
-        ],
-        "output_port_types": [],
-        "input_port_labels": [
-          null
-        ],
-        "output_port_labels": [],
-        "additional_properties": {}
       }
     }
   ],
@@ -1158,9 +1158,9 @@
     },
     {
       "id": "aP0Ko2390OpkObMloZqEWmaF3X7eJ21X",
-      "sourceId": "4eX3KVZfh4HXEgjpW5raXEUhvANWhrQb",
+      "sourceId": "1OZvOGHYdKw4szjWX73pUr5bA8qiXwTa",
       "sourcePort": 0,
-      "sourceX": 690,
+      "sourceX": 680,
       "sourceY": 990,
       "targetNodes": {
         "OTljSZKzXk0OhyUjqiFz8J5GgQDYnsgv": {
@@ -1193,9 +1193,9 @@
     },
     {
       "id": "8GKva5XwuVS54a1g1eaxLPw5b1vqinpK",
-      "sourceId": "4eX3KVZfh4HXEgjpW5raXEUhvANWhrQb",
+      "sourceId": "1OZvOGHYdKw4szjWX73pUr5bA8qiXwTa",
       "sourcePort": 1,
-      "sourceX": 690,
+      "sourceX": 680,
       "sourceY": 1010,
       "targetNodes": {
         "8gUrg3nRWeiJEiqBilNpcyPhmO5mjWvM": {

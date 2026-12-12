@@ -1,5 +1,8 @@
 Blocks:
-- Id[string]: oElDNmH0gogHAMPOq2WRW3Yq3Qpy1r7K
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: double
+  Value[double]: -1000.0
+  Id[string]: oElDNmH0gogHAMPOq2WRW3Yq3Qpy1r7K
   Name[string]: Constant
   BlockType[string]: BasicCpp
   BlockClass[string]: BasicBlocks/Constant
@@ -8,9 +11,6 @@ Blocks:
   OutputPortNumber[int]: 1
   OutputPortTypes[vector<string>]:
   - FullySupportedSignalValue.double
-  DataTypeCategory[string]: FullySupportedSignalValue
-  DataType[string]: double
-  Value[double]: -1000.0
 - Id[string]: RZIyuOvSiJO6TuQGCHklZyd19MIYAlsB
   Name[string]: Scope scope Display 1
   BlockType[string]: BasicCpp
@@ -38,7 +38,9 @@ Blocks:
   - FullySupportedSignalValue.double
   OutputPortNumber[int]: 0
   OutputPortTypes[vector<string>]: []
-- Id[string]: wJLRYrS5we57l7Rrhm7eB2SsqrSzhEf6
+- InitialValue[double]: 5.0
+  ContinuousSampleTimeGroup[int]: 1
+  Id[string]: wJLRYrS5we57l7Rrhm7eB2SsqrSzhEf6
   Name[string]: Integrator
   BlockType[string]: BasicCpp
   BlockClass[string]: BasicBlocks/Integrator
@@ -48,9 +50,11 @@ Blocks:
   OutputPortNumber[int]: 1
   OutputPortTypes[vector<string>]:
   - FullySupportedSignalValue.double
-  InitialValue[double]: 5.0
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: double
   ContinuousSampleTimeGroup[int]: 1
-- Id[string]: 74hbn81MyyZTxi3b2T1J3sufEi9BwO9K
+  DiscreteSampleTime[double]: -1.0
+  Id[string]: 74hbn81MyyZTxi3b2T1J3sufEi9BwO9K
   Name[string]: ContinuousToDiscrete
   BlockType[string]: BasicCpp
   BlockClass[string]: BasicBlocks/ContinuousToDiscrete
@@ -60,10 +64,6 @@ Blocks:
   OutputPortNumber[int]: 1
   OutputPortTypes[vector<string>]:
   - FullySupportedSignalValue.double
-  DataTypeCategory[string]: FullySupportedSignalValue
-  DataType[string]: double
-  ContinuousSampleTimeGroup[int]: 1
-  DiscreteSampleTime[double]: -1.0
 - Id[string]: xLP6Jlj3JvyadkPojNdDj6ZloubyBRKD
   Name[string]: Scope scope Display 1
   BlockType[string]: BasicCpp
@@ -82,7 +82,10 @@ Blocks:
   - FullySupportedSignalValue.double
   OutputPortNumber[int]: 0
   OutputPortTypes[vector<string>]: []
-- Id[string]: UeVj4pema1PLT8Gfq9x8nWcx6iG2f264
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: double
+  Value[double]: 6.0
+  Id[string]: UeVj4pema1PLT8Gfq9x8nWcx6iG2f264
   Name[string]: Constant
   BlockType[string]: BasicCpp
   BlockClass[string]: BasicBlocks/Constant
@@ -91,10 +94,9 @@ Blocks:
   OutputPortNumber[int]: 1
   OutputPortTypes[vector<string>]:
   - FullySupportedSignalValue.double
-  DataTypeCategory[string]: FullySupportedSignalValue
-  DataType[string]: double
-  Value[double]: 6.0
-- Id[string]: 13cmLTAOb4WZ1UCeuHzNZdsnPdms6dyQ
+- InitialValue[double]: 5.0
+  ContinuousSampleTimeGroup[int]: 1
+  Id[string]: 13cmLTAOb4WZ1UCeuHzNZdsnPdms6dyQ
   Name[string]: Integrator
   BlockType[string]: BasicCpp
   BlockClass[string]: BasicBlocks/Integrator
@@ -104,9 +106,11 @@ Blocks:
   OutputPortNumber[int]: 1
   OutputPortTypes[vector<string>]:
   - FullySupportedSignalValue.double
-  InitialValue[double]: 5.0
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: double
   ContinuousSampleTimeGroup[int]: 1
-- Id[string]: 8oGrfnslus4xscucSQrGn1VBgumuw54H
+  DiscreteSampleTime[double]: -1.0
+  Id[string]: 8oGrfnslus4xscucSQrGn1VBgumuw54H
   Name[string]: ContinuousToDiscrete
   BlockType[string]: BasicCpp
   BlockClass[string]: BasicBlocks/ContinuousToDiscrete
@@ -116,28 +120,14 @@ Blocks:
   OutputPortNumber[int]: 1
   OutputPortTypes[vector<string>]:
   - FullySupportedSignalValue.double
-  DataTypeCategory[string]: FullySupportedSignalValue
-  DataType[string]: double
-  ContinuousSampleTimeGroup[int]: 1
-  DiscreteSampleTime[double]: -1.0
-- Id[string]: 46qhzYVc6Gzd3rpE5ePuSJLnlaQJFvzK
-  Name[string]: Ngspice Ngspice Low Level
-  BlockType[string]: Ngspice
-  BlockClass[string]: NgspiceBlocks/Ngspice
-  InputPortNumber[int]: 1
-  InputPortTypes[vector<string>]:
-  - FullySupportedSignalValue.double
-  OutputPortNumber[int]: 1
-  OutputPortTypes[vector<string>]:
-  - FullySupportedSignalValue.double
-  NetlistPath[string]: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/rc_step.cir
+- NetlistPath[string]: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/rc_step.cir
   NgspiceLibraryPath[string]: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/build/ngspice/ngspice/libngspice_1.so
   InputSources[vector<string>]:
   - Vdrive
   OutputVectors[vector<string>]:
   - v(out)
-  SampleTime[double]: 0.001
-- Id[string]: hEUYwAG40d7Ha0vFVyuPZhmQmwQV19AB
+  SampleTime[double]: 0.01
+  Id[string]: 46qhzYVc6Gzd3rpE5ePuSJLnlaQJFvzK
   Name[string]: Ngspice Ngspice Low Level
   BlockType[string]: Ngspice
   BlockClass[string]: NgspiceBlocks/Ngspice
@@ -147,23 +137,33 @@ Blocks:
   OutputPortNumber[int]: 1
   OutputPortTypes[vector<string>]:
   - FullySupportedSignalValue.double
-  NetlistPath[string]: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/rc_step.cir
+- NetlistPath[string]: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/rc_step.cir
   NgspiceLibraryPath[string]: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/build/ngspice/ngspice/libngspice_2.so
   InputSources[vector<string>]:
   - Vdrive
   OutputVectors[vector<string>]:
   - v(out)
-  SampleTime[double]: 0.001
+  SampleTime[double]: 0.01
+  Id[string]: KYxgY3KkIGyZTHiESMcYGDiO8B4A8MAy
+  Name[string]: Ngspice Ngspice Low Level
+  BlockType[string]: Ngspice
+  BlockClass[string]: NgspiceBlocks/Ngspice
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
 Links:
 - Id[string]: yPUhi3u1AnusCaraRLYKnW8OtVUJjO77_VNUNf8rStDVObQhgxWlOg9fTGHPTKpAc
   Name[string]: yPUhi3u1AnusCaraRLYKnW8OtVUJjO77_VNUNf8rStDVObQhgxWlOg9fTGHPTKpAc
-  SourceBlockId[string]: hEUYwAG40d7Ha0vFVyuPZhmQmwQV19AB
+  SourceBlockId[string]: KYxgY3KkIGyZTHiESMcYGDiO8B4A8MAy
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: RZIyuOvSiJO6TuQGCHklZyd19MIYAlsB_1
   DestinationPortIdx[int]: 0
 - Id[string]: OSeRt5MkxbxJV3YfMTjMBLPRYVcJm9ei_14mvyUf4bhV0eZxOBkFg89Ow07DBmfEr
   Name[string]: OSeRt5MkxbxJV3YfMTjMBLPRYVcJm9ei_14mvyUf4bhV0eZxOBkFg89Ow07DBmfEr
-  SourceBlockId[string]: hEUYwAG40d7Ha0vFVyuPZhmQmwQV19AB
+  SourceBlockId[string]: KYxgY3KkIGyZTHiESMcYGDiO8B4A8MAy
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: V4Yh4ngUPW7SWHyHIYpDe8ZrOdn3oZlI
   DestinationPortIdx[int]: 0
@@ -177,7 +177,7 @@ Links:
   Name[string]: qwTa2OTe4JUKnpgxFhpSR0A3Pe29K06i_5ZzrBNMkhs4q7vMkcBh2LwaElOwbqrin
   SourceBlockId[string]: 74hbn81MyyZTxi3b2T1J3sufEi9BwO9K
   SourcePortIdx[int]: 0
-  DestinationBlockId[string]: hEUYwAG40d7Ha0vFVyuPZhmQmwQV19AB
+  DestinationBlockId[string]: KYxgY3KkIGyZTHiESMcYGDiO8B4A8MAy
   DestinationPortIdx[int]: 0
 - Id[string]: eipnoEFOc6sHey68fov8x7729ZNeqNH1_976fl89gmkQwElWmnBUlISv5A9kp04Zk
   Name[string]: eipnoEFOc6sHey68fov8x7729ZNeqNH1_976fl89gmkQwElWmnBUlISv5A9kp04Zk

@@ -1,5 +1,5 @@
 {
-  "version": 26,
+  "version": 75,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -66,11 +66,11 @@
         },
         "ResetActiveLevel": {
           "type": "bool",
-          "value": "True"
+          "value": false
         },
         "ResetCycles": {
           "type": "int",
-          "value": "1"
+          "value": 1
         },
         "BooleanInputs": {
           "type": "string[]",
@@ -102,7 +102,7 @@
         },
         "SampleTime": {
           "type": "double",
-          "value": "0.1"
+          "value": 0.1
         }
       },
       "blockRenderInformation": {
@@ -387,6 +387,151 @@
           null
         ],
         "output_port_labels": [],
+        "additional_properties": {}
+      }
+    },
+    {
+      "id": "wAwVGVqRydQDa3xZIF5MOrmliypgwCTG",
+      "blockLibrary": "core_GHDLBlocks",
+      "blockType": "GHDL",
+      "label": "GHDL",
+      "x": 1190,
+      "y": 710,
+      "rotation": 0,
+      "inputPorts": 2,
+      "outputPorts": 2,
+      "inputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "bool"
+        },
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 1,
+          "signal_value_type": "matrix<bool>"
+        }
+      ],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "bool"
+        },
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 1,
+          "signal_value_type": "matrix<bool>"
+        }
+      ],
+      "properties": {
+        "SimulationExecutable": {
+          "type": "file",
+          "value": "ghdl_test_top"
+        },
+        "SimulationArguments": {
+          "type": "string[]",
+          "value": []
+        },
+        "TopEntity": {
+          "type": "string",
+          "value": "ghdl_test_top"
+        },
+        "ClockPort": {
+          "type": "string",
+          "value": "clk"
+        },
+        "ResetPort": {
+          "type": "string",
+          "value": "rst"
+        },
+        "ResetActiveLevel": {
+          "type": "bool",
+          "value": true
+        },
+        "ResetCycles": {
+          "type": "int",
+          "value": 1
+        },
+        "BooleanInputs": {
+          "type": "string[]",
+          "value": [
+            "enable"
+          ]
+        },
+        "BooleanVectorInputs": {
+          "type": "string[]",
+          "value": [
+            "data_in"
+          ]
+        },
+        "BooleanOutputs": {
+          "type": "string[]",
+          "value": [
+            "done"
+          ]
+        },
+        "BooleanVectorOutputs": {
+          "type": "string[]",
+          "value": [
+            "data_out"
+          ]
+        },
+        "VpiLibraryPath": {
+          "type": "file",
+          "value": ""
+        },
+        "SampleTime": {
+          "type": "double",
+          "value": -1
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "GHDL",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 140,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 2,
+        "output_ports": 2,
+        "input_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "bool"
+          },
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 1,
+            "signal_value_type": "matrix<bool>"
+          }
+        ],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "bool"
+          },
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 1,
+            "signal_value_type": "matrix<bool>"
+          }
+        ],
+        "input_port_labels": [
+          null,
+          null
+        ],
+        "output_port_labels": [
+          null,
+          null
+        ],
         "additional_properties": {}
       }
     }
