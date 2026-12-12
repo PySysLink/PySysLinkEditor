@@ -3,6 +3,7 @@ export class EditorContext {
     readonly zoomContainer: HTMLElement;
     readonly topControls: HTMLElement;
     readonly subsystemNavigation: HTMLElement;
+    readonly canvasControls: HTMLElement;
     readonly canvasContainer: HTMLElement;
     readonly sidebar: HTMLElement;
     readonly blockPaletteContent: HTMLElement;
@@ -16,6 +17,7 @@ export class EditorContext {
         this.zoomContainer = document.querySelector('.zoom-container') as HTMLElement;
         this.topControls = document.querySelector('.top-controls') as HTMLElement;
         this.subsystemNavigation = document.querySelector('.subsystem-navigation') as HTMLElement;
+        this.canvasControls = document.querySelector('.canvas-controls') as HTMLElement;
         this.canvasContainer = document.querySelector('.canvas-container') as HTMLElement;
         this.sidebar = document.getElementById('block-palette-sidebar') as HTMLElement;
         this.blockPaletteContent = document.getElementById('block-palette-content') as HTMLElement;

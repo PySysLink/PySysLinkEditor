@@ -30,6 +30,15 @@ export class HtmlBuilder {
             'blockEditor.css'
         ));
 
+        const codiconsUri = webview.asWebviewUri(vscode.Uri.joinPath(
+            this.context.extensionUri,
+            'node_modules',
+            '@vscode',
+            'codicons',
+            'dist',
+            'codicon.css'
+        ));
+
         const nonce = getNonce();
 
         return /* html */ `
@@ -37,11 +46,12 @@ export class HtmlBuilder {
             <html lang="en">
             <head>
                 <meta charset="UTF-8">
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource}; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource}; font-src ${webview.cspSource}; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <link href="${styleResetUri}" rel="stylesheet" />
                 <link href="${styleVSCodeUri}" rel="stylesheet" />
                 <link href="${styleMainUri}" rel="stylesheet" />
+                <link id="vscode-codicon-stylesheet" href="${codiconsUri}" rel="stylesheet" />
                 <title>PySysLink</title>
             </head>
             <body>
@@ -49,10 +59,13 @@ export class HtmlBuilder {
                     <div class="top-controls"></div>
                     <div class="subsystem-navigation"></div>
                     <div class="editor-layout">
-                        <div class="canvas-container">
-                            <div class="zoom-container">
-                                <div class="canvas"></div>
+                        <div class="canvas-area">
+                            <div class="canvas-container">
+                                <div class="zoom-container">
+                                    <div class="canvas"></div>
+                                </div>
                             </div>
+                            <div class="canvas-controls" role="group" aria-label="Canvas zoom controls"></div>
                         </div>
                         <div class="sidebar-resizer"></div>
                         <div class="block-palette-sidebar" id="block-palette-sidebar">

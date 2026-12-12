@@ -10,6 +10,15 @@ import { SelectableManager } from "./SelectableManager";
 import { ZoomController } from "./ZoomController";
 import { configureSidebarResizing } from "./SidebarResizing";
 
+function createIconButton(icon: string, label: string): HTMLElement {
+    const button = document.createElement('vscode-button');
+    button.setAttribute('icon', icon);
+    button.setAttribute('icon-only', '');
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    return button;
+}
+
 export class EditorRenderer {
 
     private readonly context: EditorContext;
@@ -82,19 +91,14 @@ export class EditorRenderer {
     private renderTopControls(jsonData: JsonData, subsystemIds: string[]): void {
         this.context.topControls.innerHTML = '';
 
-        const btnZoomIn = document.createElement('vscode-button');
-        btnZoomIn.textContent = 'Zoom In';
-        const btnZoomOut = document.createElement('vscode-button');
-        btnZoomOut.textContent = 'Zoom Out';
-        const btnResetZoom = document.createElement('vscode-button');
-        btnResetZoom.textContent = 'Reset Zoom';
-        const btnToggleBlockPalette = document.createElement('vscode-button');
-        btnToggleBlockPalette.textContent = 'Toggle block palette';
+        const btnZoomIn = createIconButton('zoom-in', 'Zoom in');
+        const btnZoomOut = createIconButton('zoom-out', 'Zoom out');
+        const btnResetZoom = createIconButton('refresh', 'Reset zoom');
+        const btnToggleBlockPalette = createIconButton('layout-sidebar-right', 'Toggle block palette');
         const btnActivateGridSnapping: any = document.createElement('vscode-checkbox');
         btnActivateGridSnapping.toggle = true;
         btnActivateGridSnapping.textContent = 'Grid Snapping';
         btnActivateGridSnapping.checked = this.systems.selectableManager.isGridSnappingActive();
-
 
         btnZoomIn.addEventListener('click', () => this.zoomController.zoomIn());
         btnZoomOut.addEventListener('click', () => this.zoomController.zoomOut());
@@ -106,9 +110,7 @@ export class EditorRenderer {
         //     selectableManager.toggleGridSnapping(btnActivateGridSnapping.checked); 
         // });
 
-        this.context.topControls.appendChild(btnZoomIn);
-        this.context.topControls.appendChild(btnZoomOut);
-        this.context.topControls.appendChild(btnResetZoom);
+        this.context.canvasControls.replaceChildren(btnZoomIn, btnZoomOut, btnResetZoom);
 
         this.context.topControls.appendChild(
             this.createFileSelector(
@@ -223,9 +225,8 @@ export class EditorRenderer {
             input.title = textFieldValue;
         }
 
-        const browseBtn = document.createElement('vscode-button');
+        const browseBtn = createIconButton('folder-opened', `Browse ${labelText}`);
         browseBtn.className = 'file-selector-button';
-        browseBtn.textContent = 'Browse';
         browseBtn.addEventListener('click', onBrowse);
 
         container.appendChild(label);

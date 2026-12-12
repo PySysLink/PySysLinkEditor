@@ -49,7 +49,10 @@ export class BlockPalette {
 
     const refreshBtn = document.createElement('vscode-button');
     refreshBtn.setAttribute('appearance', 'secondary');
-    refreshBtn.textContent = 'Refresh Palette';
+    refreshBtn.setAttribute('icon', 'refresh');
+    refreshBtn.setAttribute('icon-only', '');
+    refreshBtn.setAttribute('aria-label', 'Refresh palette');
+    refreshBtn.title = 'Refresh palette';
     refreshBtn.addEventListener('click', () => {
       this.communicationManager.requestUpdatePalette();
     });

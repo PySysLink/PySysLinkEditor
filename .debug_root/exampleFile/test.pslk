@@ -1,8 +1,8 @@
 {
-  "version": 55,
+  "version": 26,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
-  "initialization_python_script_path": "initParam.py",
-  "toolkit_configuration_path": "toolkit_config.yaml",
+  "initialization_python_script_path": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/initParam.py",
+  "toolkit_configuration_path": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/toolkit_config.yaml",
   "blocks": [
     {
       "id": "d0rz2HVFiJdzk0tsyGmTWz03pVNS5RaS",
@@ -1227,5 +1227,41 @@
       }
     }
   ],
-  "subsystems": []
+  "subsystems": [
+    {
+      "id": "cOuxAajjZlfEr5QGm84TxH19A4QGQFdI",
+      "label": "New Subsystem",
+      "x": 1360,
+      "y": 300,
+      "rotation": 0,
+      "inputPorts": 0,
+      "outputPorts": 0,
+      "inputPortTypes": [],
+      "outputPortTypes": [],
+      "jsonData": {
+        "version": 26,
+        "simulation_configuration": "",
+        "initialization_python_script_path": "",
+        "toolkit_configuration_path": "",
+        "blocks": [],
+        "links": [],
+        "subsystems": []
+      },
+      "subsystemRenderInformation": {
+        "text": "New Subsystem",
+        "default_width": 220,
+        "default_height": 120,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 500,
+        "max_height": 260,
+        "input_ports": 0,
+        "output_ports": 0,
+        "input_port_types": [],
+        "output_port_types": [],
+        "input_port_labels": [],
+        "output_port_labels": []
+      }
+    }
+  ]
 }
