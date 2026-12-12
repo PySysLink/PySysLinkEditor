@@ -207,14 +207,8 @@ export class PySysLinkBlockEditorSession {
         }
 
         try {
-            const result = await this.pythonServer.sendRequestAsync({
-                method: 'getBlockHTML',
-                params: {
-                    block,
-                    pslkPath: this.documentManager.documentUri.fsPath
-                }
-            }, 10000);
-            const hasBlockHtml = !result.html.startsWith('No HTML for block');
+            const blockHtml = await this.requestBlockHTML(block);
+            const hasBlockHtml = !blockHtml.startsWith('No HTML for block');
 
             const panel = vscode.window.createWebviewPanel(
                 'pysyslink-plot',
@@ -261,14 +255,22 @@ export class PySysLinkBlockEditorSession {
     .props-area.no-plot {
         border-top: 0;
     }
+    #preview-status {
+        color: var(--vscode-errorForeground);
+        padding: 8px;
+    }
+    #preview-status[hidden] {
+        display: none;
+    }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/5.16.0/d3.min.js"></script>
 <script src="https://mpld3.github.io/js/mpld3.v0.5.12.js"></script>
 </head>
 <body>
 <div class="pysyslink-container">
-  ${hasBlockHtml ? `<div class="plot-area">${result.html}</div>` : ''}
-  <div class="props-area ${hasBlockHtml ? 'has-plot' : 'no-plot'}">
+  <div id="plot-area" class="plot-area" ${hasBlockHtml ? '' : 'hidden'}>${hasBlockHtml ? blockHtml : ''}</div>
+  <div id="preview-status" role="status" aria-live="polite" hidden></div>
+  <div id="props-area" class="props-area ${hasBlockHtml ? 'has-plot' : 'no-plot'}">
     <div id="app">Loading block editor...</div>
   </div>
 </div>
@@ -286,6 +288,33 @@ export class PySysLinkBlockEditorSession {
                         break;
                     case 'pickPropertyPath':
                         await this.handlePropertyPathSelection(panel, msg);
+                        break;
+                    case 'previewBlockHTML':
+                        if (
+                            typeof msg.requestId !== 'string' ||
+                            !msg.block ||
+                            typeof msg.block !== 'object' ||
+                            msg.block.id !== block.id
+                        ) {
+                            console.warn('Invalid block HTML preview request:', msg);
+                            break;
+                        }
+                        try {
+                            const html = await this.requestBlockHTML(msg.block);
+                            await panel.webview.postMessage({
+                                type: 'setBlockHTML',
+                                requestId: msg.requestId,
+                                html,
+                            });
+                        } catch (error) {
+                            const details = error instanceof Error ? error.message : String(error);
+                            console.error('Could not update block HTML preview:', error);
+                            await panel.webview.postMessage({
+                                type: 'blockHTMLPreviewError',
+                                requestId: msg.requestId,
+                                error: details,
+                            });
+                        }
                         break;
                     case 'update':
                         try {
@@ -317,6 +346,20 @@ export class PySysLinkBlockEditorSession {
             vscode.window.showErrorMessage(`Error on python server while getting block HTML: ${error}`);
         }
     };
+
+    private async requestBlockHTML(block: BlockData): Promise<string> {
+        const result = await this.pythonServer.sendRequestAsync({
+            method: 'getBlockHTML',
+            params: {
+                block,
+                pslkPath: this.documentManager.documentUri.fsPath
+            }
+        }, 10000);
+        if (!result || typeof result.html !== 'string') {
+            throw new Error('The block HTML request returned an invalid response.');
+        }
+        return result.html;
+    }
 
     private async handlePropertyPathSelection(
         panel: vscode.WebviewPanel,

@@ -136,6 +136,7 @@ function renderArray(
         const removeButton = document.createElement('vscode-button');
         removeButton.textContent = 'Remove';
         removeButton.setAttribute('type', 'button');
+        removeButton.dataset.previewChange = 'true';
         setDisabled(removeButton, Boolean(metadata.readonly));
         removeButton.addEventListener('click', () => row.remove());
         row.appendChild(removeButton);
@@ -145,6 +146,7 @@ function renderArray(
     const addButton = document.createElement('vscode-button');
     addButton.textContent = 'Add item';
     addButton.setAttribute('type', 'button');
+    addButton.dataset.previewChange = 'true';
     setDisabled(addButton, Boolean(metadata.readonly));
     addButton.addEventListener('click', () => addRow(itemType === 'bool' ? false : ''));
     container.appendChild(addButton);
@@ -179,6 +181,7 @@ function renderMatrix(property: PropertyDefinition, values: unknown[][]): HTMLEl
         const removeButton = document.createElement('vscode-button');
         removeButton.textContent = 'Remove row';
         removeButton.setAttribute('type', 'button');
+        removeButton.dataset.previewChange = 'true';
         setDisabled(removeButton, Boolean(metadata.readonly));
         removeButton.addEventListener('click', () => row.remove());
         row.appendChild(removeButton);
@@ -190,11 +193,13 @@ function renderMatrix(property: PropertyDefinition, values: unknown[][]): HTMLEl
     const addRowButton = document.createElement('vscode-button');
     addRowButton.textContent = 'Add row';
     addRowButton.setAttribute('type', 'button');
+    addRowButton.dataset.previewChange = 'true';
     setDisabled(addRowButton, Boolean(metadata.readonly));
     addRowButton.addEventListener('click', () => addRow());
     const addColumnButton = document.createElement('vscode-button');
     addColumnButton.textContent = 'Add column';
     addColumnButton.setAttribute('type', 'button');
+    addColumnButton.dataset.previewChange = 'true';
     setDisabled(addColumnButton, Boolean(metadata.readonly));
     addColumnButton.addEventListener('click', () => {
         columns += 1;
@@ -337,7 +342,7 @@ export function renderPropertyEditor(
     return wrapper;
 }
 
-export function mountCodeEditors(root: HTMLElement): void {
+export function mountCodeEditors(root: HTMLElement, onChange?: () => void): void {
     const elements = root.querySelectorAll<HTMLElement>('[data-code-property]');
 
     elements.forEach(element => {
@@ -364,6 +369,7 @@ export function mountCodeEditors(root: HTMLElement): void {
         });
 
         codeEditors.set(key, editor);
+        editor.onDidChangeModelContent(() => onChange?.());
 
         languageSelect.addEventListener('change', () => {
             monaco.editor.setModelLanguage(editor.getModel()!, languageSelect.value);
