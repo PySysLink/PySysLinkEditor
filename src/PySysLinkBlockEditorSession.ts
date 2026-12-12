@@ -204,6 +204,7 @@ export class PySysLinkBlockEditorSession {
                     pslkPath: this.documentManager.documentUri.fsPath
                 }
             }, 10000);
+            const hasBlockHtml = !result.html.startsWith('No HTML for block');
 
             const panel = vscode.window.createWebviewPanel(
                 'pysyslink-plot',
@@ -247,16 +248,17 @@ export class PySysLinkBlockEditorSession {
         padding: 8px;
         background: var(--vscode-editor-background);
     }
+    .props-area.no-plot {
+        border-top: 0;
+    }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/5.16.0/d3.min.js"></script>
 <script src="https://mpld3.github.io/js/mpld3.v0.5.12.js"></script>
 </head>
 <body>
 <div class="pysyslink-container">
-  <div class="plot-area">
-    ${result.html}
-  </div>
-  <div class="props-area">
+  ${hasBlockHtml ? `<div class="plot-area">${result.html}</div>` : ''}
+  <div class="props-area ${hasBlockHtml ? 'has-plot' : 'no-plot'}">
     <div id="app">Loading block editor...</div>
   </div>
 </div>
