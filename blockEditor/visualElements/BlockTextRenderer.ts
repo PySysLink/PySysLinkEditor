@@ -11,8 +11,20 @@ function getVisibleCharacterCount(text: string): number {
     return Array.from(visibleText).length;
 }
 
+function isPureNumericText(text: string): boolean {
+    const numericText = text.trim()
+        .replace(/^\$\$?([\s\S]*)\$\$?$/, '$1')
+        .replace(/^\\\(([\s\S]*)\\\)$/, '$1')
+        .replace(/^\\\[([\s\S]*)\\\]$/, '$1')
+        .trim()
+        .replace(/\u2212/g, '-');
+
+    return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(numericText);
+}
+
 export function renderBlockText(element: HTMLElement, text: string): void {
-    element.classList.toggle('block-text--short', getVisibleCharacterCount(text) <= 4);
+    const shouldEnlarge = !isPureNumericText(text) && getVisibleCharacterCount(text) <= 4;
+    element.classList.toggle('block-text--short', shouldEnlarge);
     element.textContent = text;
     renderMathInElement(element, {
         delimiters: [
