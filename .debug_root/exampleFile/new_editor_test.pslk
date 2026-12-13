@@ -1,5 +1,5 @@
 {
-  "version": 26,
+  "version": 48,
   "blocks": [
     {
       "id": "zNqva8esrmuL1KRN0xvINCaCoPxH6O1e",
@@ -70,7 +70,7 @@
           null
         ],
         "additional_properties": {},
-        "width": 100,
+        "width": 60,
         "height": 60
       }
     },
@@ -133,7 +133,7 @@
           null
         ],
         "additional_properties": {},
-        "width": 100,
+        "width": 60,
         "height": 60
       }
     },
@@ -172,13 +172,13 @@
         },
         "Gain": {
           "type": "DataType",
-          "value": "111111111111"
+          "value": "2"
         }
       },
       "blockRenderInformation": {
         "shape": "triangle",
         "icon": "",
-        "text": "111111111111",
+        "text": "2",
         "show_image_and_text": false,
         "figure": null,
         "default_width": 140,
@@ -392,7 +392,7 @@
       "id": "KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y",
       "sourceId": "DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks",
       "sourcePort": 0,
-      "sourceX": 620,
+      "sourceX": 580,
       "sourceY": 400,
       "targetNodes": {
         "gTsniltR0l3sWzDbw9wIVQ3uyN32jiJD": {
@@ -400,12 +400,6 @@
           "port": 1,
           "x": 1080,
           "y": 420
-        },
-        "NwYlqY8STnUFTMoOHPwoEaLHYvX8JWWT": {
-          "targetId": "zNqva8esrmuL1KRN0xvINCaCoPxH6O1e",
-          "port": 0,
-          "x": 720,
-          "y": 400
         },
         "hDYBa27G9v5E3hNDanrnIG1ygRxs7Zn3": {
           "targetId": "5I1u5eqbc3KzX1efaQtPpeAh8V3actX9",
@@ -418,6 +412,12 @@
           "port": 3,
           "x": 1080,
           "y": 460
+        },
+        "TC7zNQAvk2mN2OspVY4K5j079kvPXgJf": {
+          "targetId": "zNqva8esrmuL1KRN0xvINCaCoPxH6O1e",
+          "port": 0,
+          "x": 720,
+          "y": 400
         }
       },
       "segmentNode": {
@@ -425,12 +425,6 @@
         "orientation": "Horizontal",
         "xOrY": 400,
         "children": [
-          {
-            "id": "NwYlqY8STnUFTMoOHPwoEaLHYvX8JWWT",
-            "orientation": "Horizontal",
-            "xOrY": 400,
-            "children": []
-          },
           {
             "id": "35GhRyDfucggzUPIWuQOROAIR1TJaY5n",
             "orientation": "Vertical",
@@ -483,6 +477,12 @@
                 ]
               }
             ]
+          },
+          {
+            "id": "TC7zNQAvk2mN2OspVY4K5j079kvPXgJf",
+            "orientation": "Horizontal",
+            "xOrY": 400,
+            "children": []
           }
         ]
       }
@@ -533,7 +533,7 @@
       "id": "D14Ssn86ly6XWUCWzahZ3KYjidsvbjI1",
       "sourceId": "zNqva8esrmuL1KRN0xvINCaCoPxH6O1e",
       "sourcePort": 0,
-      "sourceX": 820,
+      "sourceX": 780,
       "sourceY": 400,
       "targetNodes": {
         "a3IR4mfA58eu6IH9VSfKMgOPb4x2jWGg": {

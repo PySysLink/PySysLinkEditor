@@ -307,8 +307,6 @@ body {
     border-radius: 10px;
     box-sizing: border-box;
     padding: 8px;
-    padding-left: 40px;
-    padding-right: 40px;
     box-shadow: 0 2px 6px var(--pysyslink-block-shadow);
  }
 

@@ -1,215 +1,204 @@
-[2026-12-13 10:30:13.197] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_cpp_support_0_1_0/libBlockTypeSupportsBasicCppSupport-0.1.0.so
-[2026-12-13 10:30:13.210] [default_pysyslink] [debug] registerFuncLogger opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_cpp_support_0_1_0/libBlockTypeSupportsBasicCppSupport-0.1.0.so
-[2026-12-13 10:30:13.210] [default_pysyslink] [debug] Logger from plugin BlockTypeSupportsBasicCpp!
-[2026-12-13 10:30:13.210] [default_pysyslink] [debug] registerFuncLogger called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_cpp_support_0_1_0/libBlockTypeSupportsBasicCppSupport-0.1.0.so
-[2026-12-13 10:30:13.210] [default_pysyslink] [debug] registerFuncFactory opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_cpp_support_0_1_0/libBlockTypeSupportsBasicCppSupport-0.1.0.so
+[2026-12-13 18:14:30.128] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_cpp_support_0_1_0/libBlockTypeSupportsBasicCppSupport-0.1.0.so
+[2026-12-13 18:14:30.144] [default_pysyslink] [debug] registerFuncLogger opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_cpp_support_0_1_0/libBlockTypeSupportsBasicCppSupport-0.1.0.so
+[2026-12-13 18:14:30.144] [default_pysyslink] [debug] Logger from plugin BlockTypeSupportsBasicCpp!
+[2026-12-13 18:14:30.144] [default_pysyslink] [debug] registerFuncLogger called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_cpp_support_0_1_0/libBlockTypeSupportsBasicCppSupport-0.1.0.so
+[2026-12-13 18:14:30.144] [default_pysyslink] [debug] registerFuncFactory opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_cpp_support_0_1_0/libBlockTypeSupportsBasicCppSupport-0.1.0.so
 Call to RegisterBlockFactories
 Plugin to load: /usr/local/lib/pysyslink_plugins/basic_blocks_basic_cpp_0_1_0/libBlockLibrariesBasicBlocksBasicCpp-0.1.0.so
-[2026-12-13 10:30:13.211] [default_pysyslink] [debug] Trying to load plugin: /usr/local/lib/pysyslink_plugins/basic_blocks_basic_cpp_0_1_0/libBlockLibrariesBasicBlocksBasicCpp-0.1.0.so
-[2026-12-13 10:30:13.214] [default_pysyslink] [debug] Handle obtained for plugin: /usr/local/lib/pysyslink_plugins/basic_blocks_basic_cpp_0_1_0/libBlockLibrariesBasicBlocksBasicCpp-0.1.0.so
+[2026-12-13 18:14:30.145] [default_pysyslink] [debug] Trying to load plugin: /usr/local/lib/pysyslink_plugins/basic_blocks_basic_cpp_0_1_0/libBlockLibrariesBasicBlocksBasicCpp-0.1.0.so
+[2026-12-13 18:14:30.153] [default_pysyslink] [debug] Handle obtained for plugin: /usr/local/lib/pysyslink_plugins/basic_blocks_basic_cpp_0_1_0/libBlockLibrariesBasicBlocksBasicCpp-0.1.0.so
 Handle obtained for plugin: /usr/local/lib/pysyslink_plugins/basic_blocks_basic_cpp_0_1_0/libBlockLibrariesBasicBlocksBasicCpp-0.1.0.so
-[2026-12-13 10:30:13.214] [default_pysyslink] [debug] registerFunc get from plugin: /usr/local/lib/pysyslink_plugins/basic_blocks_basic_cpp_0_1_0/libBlockLibrariesBasicBlocksBasicCpp-0.1.0.so
+[2026-12-13 18:14:30.153] [default_pysyslink] [debug] registerFunc get from plugin: /usr/local/lib/pysyslink_plugins/basic_blocks_basic_cpp_0_1_0/libBlockLibrariesBasicBlocksBasicCpp-0.1.0.so
 registerFunc get from plugin: /usr/local/lib/pysyslink_plugins/basic_blocks_basic_cpp_0_1_0/libBlockLibrariesBasicBlocksBasicCpp-0.1.0.so
 Block library plugin loaded: /usr/local/lib/pysyslink_plugins/basic_blocks_basic_cpp_0_1_0/libBlockLibrariesBasicBlocksBasicCpp-0.1.0.so
-[2026-12-13 10:30:13.214] [default_pysyslink] [debug] Block library plugin loaded: /usr/local/lib/pysyslink_plugins/basic_blocks_basic_cpp_0_1_0/libBlockLibrariesBasicBlocksBasicCpp-0.1.0.so
+[2026-12-13 18:14:30.153] [default_pysyslink] [debug] Block library plugin loaded: /usr/local/lib/pysyslink_plugins/basic_blocks_basic_cpp_0_1_0/libBlockLibrariesBasicBlocksBasicCpp-0.1.0.so
 End of function
-[2026-12-13 10:30:13.217] [default_pysyslink] [debug] registerFuncFactory called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_cpp_support_0_1_0/libBlockTypeSupportsBasicCppSupport-0.1.0.so
-[2026-12-13 10:30:13.217] [default_pysyslink] [debug] Plugin loaded: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_cpp_support_0_1_0/libBlockTypeSupportsBasicCppSupport-0.1.0.so
-[2026-12-13 10:30:13.217] [default_pysyslink] [debug] Dll closed
-[2026-12-13 10:30:13.217] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_communication_support_0_1_0/libBlockTypeSupportsBasicCommunicationSupport-0.1.0.so
-[2026-12-13 10:30:13.218] [default_pysyslink] [error] Failed to load plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_communication_support_0_1_0/libBlockTypeSupportsBasicCommunicationSupport-0.1.0.so
-[2026-12-13 10:30:13.218] [default_pysyslink] [error] libopen62541.so.1.5: cannot open shared object file: No such file or directory
-[2026-12-13 10:30:13.218] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_python_support_0_1_0/libBlockTypeSupportsBasicPythonSupport-0.1.0.so
-[2026-12-13 10:30:13.232] [default_pysyslink] [debug] registerFuncLogger opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_python_support_0_1_0/libBlockTypeSupportsBasicPythonSupport-0.1.0.so
-[2026-12-13 10:30:13.232] [default_pysyslink] [debug] Logger from plugin BlockTypeSupportsBasicPython!
-[2026-12-13 10:30:13.232] [default_pysyslink] [debug] registerFuncLogger called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_python_support_0_1_0/libBlockTypeSupportsBasicPythonSupport-0.1.0.so
-[2026-12-13 10:30:13.232] [default_pysyslink] [debug] registerFuncFactory opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_python_support_0_1_0/libBlockTypeSupportsBasicPythonSupport-0.1.0.so
+[2026-12-13 18:14:30.153] [default_pysyslink] [debug] registerFuncFactory called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_cpp_support_0_1_0/libBlockTypeSupportsBasicCppSupport-0.1.0.so
+[2026-12-13 18:14:30.153] [default_pysyslink] [debug] Plugin loaded: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_cpp_support_0_1_0/libBlockTypeSupportsBasicCppSupport-0.1.0.so
+[2026-12-13 18:14:30.153] [default_pysyslink] [debug] Dll closed
+[2026-12-13 18:14:30.153] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_communication_support_0_1_0/libBlockTypeSupportsBasicCommunicationSupport-0.1.0.so
+[2026-12-13 18:14:30.161] [default_pysyslink] [error] Failed to load plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_communication_support_0_1_0/libBlockTypeSupportsBasicCommunicationSupport-0.1.0.so
+[2026-12-13 18:14:30.161] [default_pysyslink] [error] libopen62541.so.1.5: cannot open shared object file: No such file or directory
+[2026-12-13 18:14:30.161] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_python_support_0_1_0/libBlockTypeSupportsBasicPythonSupport-0.1.0.so
+[2026-12-13 18:14:30.181] [default_pysyslink] [debug] registerFuncLogger opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_python_support_0_1_0/libBlockTypeSupportsBasicPythonSupport-0.1.0.so
+[2026-12-13 18:14:30.181] [default_pysyslink] [debug] Logger from plugin BlockTypeSupportsBasicPython!
+[2026-12-13 18:14:30.181] [default_pysyslink] [debug] registerFuncLogger called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_python_support_0_1_0/libBlockTypeSupportsBasicPythonSupport-0.1.0.so
+[2026-12-13 18:14:30.181] [default_pysyslink] [debug] registerFuncFactory opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_python_support_0_1_0/libBlockTypeSupportsBasicPythonSupport-0.1.0.so
 Call to RegisterBlockFactories
-[2026-12-13 10:30:13.232] [info] Using default embedded Python environment
+[2026-12-13 18:14:30.181] [info] Using default embedded Python environment
 End of function
-[2026-12-13 10:30:13.262] [default_pysyslink] [debug] registerFuncFactory called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_python_support_0_1_0/libBlockTypeSupportsBasicPythonSupport-0.1.0.so
-[2026-12-13 10:30:13.262] [default_pysyslink] [debug] Plugin loaded: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_python_support_0_1_0/libBlockTypeSupportsBasicPythonSupport-0.1.0.so
-[2026-12-13 10:30:13.262] [default_pysyslink] [debug] Dll closed
-[2026-12-13 10:30:13.262] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_fmu_support_0_1_0/libBlockTypeSupportsBasicFMUSupport-0.1.0.so
-[2026-12-13 10:30:13.268] [default_pysyslink] [debug] registerFuncLogger opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_fmu_support_0_1_0/libBlockTypeSupportsBasicFMUSupport-0.1.0.so
-[2026-12-13 10:30:13.268] [default_pysyslink] [debug] Logger from plugin BlockTypeSupportsBasicFMU!
-[2026-12-13 10:30:13.268] [default_pysyslink] [debug] registerFuncLogger called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_fmu_support_0_1_0/libBlockTypeSupportsBasicFMUSupport-0.1.0.so
-[2026-12-13 10:30:13.268] [default_pysyslink] [debug] registerFuncFactory opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_fmu_support_0_1_0/libBlockTypeSupportsBasicFMUSupport-0.1.0.so
-Call to RegisterBlockFactories
-End of function
-[2026-12-13 10:30:13.268] [default_pysyslink] [debug] registerFuncFactory called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_fmu_support_0_1_0/libBlockTypeSupportsBasicFMUSupport-0.1.0.so
-[2026-12-13 10:30:13.268] [default_pysyslink] [debug] Plugin loaded: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_fmu_support_0_1_0/libBlockTypeSupportsBasicFMUSupport-0.1.0.so
-[2026-12-13 10:30:13.268] [default_pysyslink] [debug] Dll closed
-[2026-12-13 10:30:13.268] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ghdl_support_0_1_0/libBlockTypeSupportsGHDLSupport-0.1.0.so
-[2026-12-13 10:30:13.274] [default_pysyslink] [debug] registerFuncLogger opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ghdl_support_0_1_0/libBlockTypeSupportsGHDLSupport-0.1.0.so
-[2026-12-13 10:30:13.274] [default_pysyslink] [debug] Logger from plugin BlockTypeSupportsGHDLSupport!
-[2026-12-13 10:30:13.274] [default_pysyslink] [debug] registerFuncLogger called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ghdl_support_0_1_0/libBlockTypeSupportsGHDLSupport-0.1.0.so
-[2026-12-13 10:30:13.274] [default_pysyslink] [debug] registerFuncFactory opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ghdl_support_0_1_0/libBlockTypeSupportsGHDLSupport-0.1.0.so
-[2026-12-13 10:30:13.274] [default_pysyslink] [debug] registerFuncFactory called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ghdl_support_0_1_0/libBlockTypeSupportsGHDLSupport-0.1.0.so
-[2026-12-13 10:30:13.274] [default_pysyslink] [debug] Plugin loaded: /usr/local/lib/pysyslink_plugins/block_type_supports/ghdl_support_0_1_0/libBlockTypeSupportsGHDLSupport-0.1.0.so
-[2026-12-13 10:30:13.274] [default_pysyslink] [debug] Dll closed
-[2026-12-13 10:30:13.274] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ngspice_support_0_1_0/libBlockTypeSupportsNgspiceSupport-0.1.0.so
-[2026-12-13 10:30:13.284] [default_pysyslink] [debug] registerFuncLogger opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ngspice_support_0_1_0/libBlockTypeSupportsNgspiceSupport-0.1.0.so
-[2026-12-13 10:30:13.285] [default_pysyslink] [debug] Logger from plugin BlockTypeSupportsNgspice!
-[2026-12-13 10:30:13.285] [default_pysyslink] [debug] registerFuncLogger called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ngspice_support_0_1_0/libBlockTypeSupportsNgspiceSupport-0.1.0.so
-[2026-12-13 10:30:13.285] [default_pysyslink] [debug] registerFuncFactory opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ngspice_support_0_1_0/libBlockTypeSupportsNgspiceSupport-0.1.0.so
-[2026-12-13 10:30:13.285] [default_pysyslink] [debug] registerFuncFactory called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ngspice_support_0_1_0/libBlockTypeSupportsNgspiceSupport-0.1.0.so
-[2026-12-13 10:30:13.285] [default_pysyslink] [debug] Plugin loaded: /usr/local/lib/pysyslink_plugins/block_type_supports/ngspice_support_0_1_0/libBlockTypeSupportsNgspiceSupport-0.1.0.so
-[2026-12-13 10:30:13.285] [default_pysyslink] [debug] Dll closed
-[2026-12-13 10:30:13.285] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/shared_library_support_0_1_0/libBlockTypeSupportsSharedLibrarySupport-0.1.0.so
-[2026-12-13 10:30:13.296] [default_pysyslink] [debug] registerFuncLogger opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/shared_library_support_0_1_0/libBlockTypeSupportsSharedLibrarySupport-0.1.0.so
-[2026-12-13 10:30:13.296] [default_pysyslink] [debug] Logger from plugin BlockTypeSupportsSharedLibrary!
-[2026-12-13 10:30:13.296] [default_pysyslink] [debug] registerFuncLogger called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/shared_library_support_0_1_0/libBlockTypeSupportsSharedLibrarySupport-0.1.0.so
-[2026-12-13 10:30:13.296] [default_pysyslink] [debug] registerFuncFactory opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/shared_library_support_0_1_0/libBlockTypeSupportsSharedLibrarySupport-0.1.0.so
+[2026-12-13 18:14:30.203] [default_pysyslink] [debug] registerFuncFactory called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_python_support_0_1_0/libBlockTypeSupportsBasicPythonSupport-0.1.0.so
+[2026-12-13 18:14:30.203] [default_pysyslink] [debug] Plugin loaded: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_python_support_0_1_0/libBlockTypeSupportsBasicPythonSupport-0.1.0.so
+[2026-12-13 18:14:30.203] [default_pysyslink] [debug] Dll closed
+[2026-12-13 18:14:30.203] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_fmu_support_0_1_0/libBlockTypeSupportsBasicFMUSupport-0.1.0.so
+[2026-12-13 18:14:30.222] [default_pysyslink] [debug] registerFuncLogger opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_fmu_support_0_1_0/libBlockTypeSupportsBasicFMUSupport-0.1.0.so
+[2026-12-13 18:14:30.222] [default_pysyslink] [debug] Logger from plugin BlockTypeSupportsBasicFMU!
+[2026-12-13 18:14:30.222] [default_pysyslink] [debug] registerFuncLogger called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_fmu_support_0_1_0/libBlockTypeSupportsBasicFMUSupport-0.1.0.so
+[2026-12-13 18:14:30.222] [default_pysyslink] [debug] registerFuncFactory opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_fmu_support_0_1_0/libBlockTypeSupportsBasicFMUSupport-0.1.0.so
 Call to RegisterBlockFactories
 End of function
-[2026-12-13 10:30:13.296] [default_pysyslink] [debug] registerFuncFactory called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/shared_library_support_0_1_0/libBlockTypeSupportsSharedLibrarySupport-0.1.0.so
-[2026-12-13 10:30:13.296] [default_pysyslink] [debug] Plugin loaded: /usr/local/lib/pysyslink_plugins/block_type_supports/shared_library_support_0_1_0/libBlockTypeSupportsSharedLibrarySupport-0.1.0.so
-[2026-12-13 10:30:13.296] [default_pysyslink] [debug] Dll closed
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] File read: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/new_editor_test_low_level_system.yaml
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: InitialValue of type double
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: ContinuousSampleTimeGroup of type int
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: Id of type string
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: Name of type string
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: BlockType of type string
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: BlockClass of type string
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: InputPortNumber of type int
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: InputPortTypes of type vector<string>
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: OutputPortNumber of type int
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: OutputPortTypes of type vector<string>
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: DataTypeCategory of type string
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: DataType of type string
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: Value of type double
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: Id of type string
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: Name of type string
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: BlockType of type string
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: BlockClass of type string
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: InputPortNumber of type int
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: InputPortTypes of type vector<string>
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: OutputPortNumber of type int
-[2026-12-13 10:30:13.299] [default_pysyslink] [debug] Parsing block configuration key: OutputPortTypes of type vector<string>
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: DataTypeCategory of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: DataType of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: Gain of type double
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: Id of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: Name of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: BlockType of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: BlockClass of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: InputPortNumber of type int
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: InputPortTypes of type vector<string>
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: OutputPortNumber of type int
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: OutputPortTypes of type vector<string>
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: DataTypeCategory of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: DataType of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: Gains of type vector<double>
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: Id of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: Name of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: BlockType of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: BlockClass of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: InputPortNumber of type int
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: InputPortTypes of type vector<string>
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: OutputPortNumber of type int
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: OutputPortTypes of type vector<string>
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: Id of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: Name of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: BlockType of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: BlockClass of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: InputPortNumber of type int
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: InputPortTypes of type vector<string>
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: OutputPortNumber of type int
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing block configuration key: OutputPortTypes of type vector<string>
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
-[2026-12-13 10:30:13.300] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] Configurations parsed
-[2026-12-13 10:30:13.301] [default_pysyslink] [debug] BasicCpp being configured...
+[2026-12-13 18:14:30.222] [default_pysyslink] [debug] registerFuncFactory called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_fmu_support_0_1_0/libBlockTypeSupportsBasicFMUSupport-0.1.0.so
+[2026-12-13 18:14:30.222] [default_pysyslink] [debug] Plugin loaded: /usr/local/lib/pysyslink_plugins/block_type_supports/basic_fmu_support_0_1_0/libBlockTypeSupportsBasicFMUSupport-0.1.0.so
+[2026-12-13 18:14:30.222] [default_pysyslink] [debug] Dll closed
+[2026-12-13 18:14:30.222] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ghdl_support_0_1_0/libBlockTypeSupportsGHDLSupport-0.1.0.so
+[2026-12-13 18:14:30.241] [default_pysyslink] [debug] registerFuncLogger opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ghdl_support_0_1_0/libBlockTypeSupportsGHDLSupport-0.1.0.so
+[2026-12-13 18:14:30.241] [default_pysyslink] [debug] Logger from plugin BlockTypeSupportsGHDLSupport!
+[2026-12-13 18:14:30.241] [default_pysyslink] [debug] registerFuncLogger called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ghdl_support_0_1_0/libBlockTypeSupportsGHDLSupport-0.1.0.so
+[2026-12-13 18:14:30.241] [default_pysyslink] [debug] registerFuncFactory opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ghdl_support_0_1_0/libBlockTypeSupportsGHDLSupport-0.1.0.so
+[2026-12-13 18:14:30.241] [default_pysyslink] [debug] registerFuncFactory called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ghdl_support_0_1_0/libBlockTypeSupportsGHDLSupport-0.1.0.so
+[2026-12-13 18:14:30.241] [default_pysyslink] [debug] Plugin loaded: /usr/local/lib/pysyslink_plugins/block_type_supports/ghdl_support_0_1_0/libBlockTypeSupportsGHDLSupport-0.1.0.so
+[2026-12-13 18:14:30.241] [default_pysyslink] [debug] Dll closed
+[2026-12-13 18:14:30.241] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ngspice_support_0_1_0/libBlockTypeSupportsNgspiceSupport-0.1.0.so
+[2026-12-13 18:14:30.260] [default_pysyslink] [debug] registerFuncLogger opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ngspice_support_0_1_0/libBlockTypeSupportsNgspiceSupport-0.1.0.so
+[2026-12-13 18:14:30.260] [default_pysyslink] [debug] Logger from plugin BlockTypeSupportsNgspice!
+[2026-12-13 18:14:30.260] [default_pysyslink] [debug] registerFuncLogger called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ngspice_support_0_1_0/libBlockTypeSupportsNgspiceSupport-0.1.0.so
+[2026-12-13 18:14:30.260] [default_pysyslink] [debug] registerFuncFactory opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ngspice_support_0_1_0/libBlockTypeSupportsNgspiceSupport-0.1.0.so
+[2026-12-13 18:14:30.260] [default_pysyslink] [debug] registerFuncFactory called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/ngspice_support_0_1_0/libBlockTypeSupportsNgspiceSupport-0.1.0.so
+[2026-12-13 18:14:30.260] [default_pysyslink] [debug] Plugin loaded: /usr/local/lib/pysyslink_plugins/block_type_supports/ngspice_support_0_1_0/libBlockTypeSupportsNgspiceSupport-0.1.0.so
+[2026-12-13 18:14:30.260] [default_pysyslink] [debug] Dll closed
+[2026-12-13 18:14:30.260] [default_pysyslink] [debug] Trying to open plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/shared_library_support_0_1_0/libBlockTypeSupportsSharedLibrarySupport-0.1.0.so
+[2026-12-13 18:14:30.275] [default_pysyslink] [debug] registerFuncLogger opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/shared_library_support_0_1_0/libBlockTypeSupportsSharedLibrarySupport-0.1.0.so
+[2026-12-13 18:14:30.275] [default_pysyslink] [debug] Logger from plugin BlockTypeSupportsSharedLibrary!
+[2026-12-13 18:14:30.275] [default_pysyslink] [debug] registerFuncLogger called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/shared_library_support_0_1_0/libBlockTypeSupportsSharedLibrarySupport-0.1.0.so
+[2026-12-13 18:14:30.275] [default_pysyslink] [debug] registerFuncFactory opened on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/shared_library_support_0_1_0/libBlockTypeSupportsSharedLibrarySupport-0.1.0.so
+Call to RegisterBlockFactories
+End of function
+[2026-12-13 18:14:30.275] [default_pysyslink] [debug] registerFuncFactory called on plugin: /usr/local/lib/pysyslink_plugins/block_type_supports/shared_library_support_0_1_0/libBlockTypeSupportsSharedLibrarySupport-0.1.0.so
+[2026-12-13 18:14:30.275] [default_pysyslink] [debug] Plugin loaded: /usr/local/lib/pysyslink_plugins/block_type_supports/shared_library_support_0_1_0/libBlockTypeSupportsSharedLibrarySupport-0.1.0.so
+[2026-12-13 18:14:30.275] [default_pysyslink] [debug] Dll closed
+[2026-12-13 18:14:30.276] [default_pysyslink] [debug] File read: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/new_editor_test_low_level_system.yaml
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: InitialValue of type double
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: ContinuousSampleTimeGroup of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Id of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Name of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: BlockType of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: BlockClass of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: InputPortNumber of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: InputPortTypes of type vector<string>
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: OutputPortNumber of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: OutputPortTypes of type vector<string>
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: DataTypeCategory of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: DataType of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Value of type double
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Id of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Name of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: BlockType of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: BlockClass of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: InputPortNumber of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: InputPortTypes of type vector<string>
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: OutputPortNumber of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: OutputPortTypes of type vector<string>
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: DataTypeCategory of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: DataType of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Gain of type double
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Id of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Name of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: BlockType of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: BlockClass of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: InputPortNumber of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: InputPortTypes of type vector<string>
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: OutputPortNumber of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: OutputPortTypes of type vector<string>
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: DataTypeCategory of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: DataType of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Gains of type vector<double>
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Id of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Name of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: BlockType of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: BlockClass of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: InputPortNumber of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: InputPortTypes of type vector<string>
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: OutputPortNumber of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: OutputPortTypes of type vector<string>
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Id of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: Name of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: BlockType of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: BlockClass of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: InputPortNumber of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: InputPortTypes of type vector<string>
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: OutputPortNumber of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing block configuration key: OutputPortTypes of type vector<string>
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
+[2026-12-13 18:14:30.277] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: Id of type string
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: Name of type string
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: SourceBlockId of type string
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: SourcePortIdx of type int
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: DestinationBlockId of type string
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Parsing link configuration key: DestinationPortIdx of type int
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Configurations parsed
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] BasicCpp being configured...
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
-[2026-12-13 10:30:13.302] [default_pysyslink] [debug] BasicBlocks/Integrator class block to create with input type double, output type double
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] BasicBlocks/Integrator class block to create with input type double, output type double
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
-[2026-12-13 10:30:13.302] [default_pysyslink] [debug] Creating basic simulation block cpp with continuous states...
-[2026-12-13 10:30:13.302] [default_pysyslink] [debug] Ports configured...
-[2026-12-13 10:30:13.302] [default_pysyslink] [debug] Basic simulation block cpp created
-[2026-12-13 10:30:13.302] [default_pysyslink] [debug] BasicCpp being configured...
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Creating basic simulation block cpp with continuous states...
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Ports configured...
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] Basic simulation block cpp created
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] BasicCpp being configured...
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
-[2026-12-13 10:30:13.303] [default_pysyslink] [debug] BasicBlocks/Constant class block to create with input type double, output type double
+[2026-12-13 18:14:30.278] [default_pysyslink] [debug] BasicBlocks/Constant class block to create with input type double, output type double
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
-[2026-12-13 10:30:13.303] [default_pysyslink] [debug] Creating basic simulation block cpp...
-[2026-12-13 10:30:13.303] [default_pysyslink] [debug] Input ports: 0, Output ports: 1
-[2026-12-13 10:30:13.303] [default_pysyslink] [debug] Ports configured...
-[2026-12-13 10:30:13.303] [default_pysyslink] [debug] Basic simulation block cpp created
-[2026-12-13 10:30:13.303] [default_pysyslink] [debug] BasicCpp being configured...
-Parsing port type metadata from string: FullySupportedSignalValue.double
-Parsed a FullySupportedSignalValue port type with signal value type: double
-Parsing port type metadata from string: FullySupportedSignalValue.double
-Parsed a FullySupportedSignalValue port type with signal value type: double
-[2026-12-13 10:30:13.303] [default_pysyslink] [debug] BasicBlocks/Gain class block to create with input type double, output type double
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] Creating basic simulation block cpp...
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] Input ports: 0, Output ports: 1
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] Ports configured...
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] Basic simulation block cpp created
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] BasicCpp being configured...
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Creating basic simulation block cpp...
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Input ports: 1, Output ports: 1
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Ports configured...
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Basic simulation block cpp created
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] BasicCpp being configured...
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] BasicBlocks/Gain class block to create with input type double, output type double
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
-Parsing port type metadata from string: FullySupportedSignalValue.double
-Parsed a FullySupportedSignalValue port type with signal value type: double
-Parsing port type metadata from string: FullySupportedSignalValue.double
-Parsed a FullySupportedSignalValue port type with signal value type: double
-Parsing port type metadata from string: FullySupportedSignalValue.double
-Parsed a FullySupportedSignalValue port type with signal value type: double
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] BasicBlocks/Adder class block to create with input type double, output type double
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] Creating basic simulation block cpp...
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] Input ports: 1, Output ports: 1
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] Ports configured...
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] Basic simulation block cpp created
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] BasicCpp being configured...
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
 Parsing port type metadata from string: FullySupportedSignalValue.double
@@ -220,348 +209,355 @@ Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Creating basic simulation block cpp...
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Input ports: 4, Output ports: 1
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Ports configured...
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Basic simulation block cpp created
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] BasicCpp being configured...
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] BasicBlocks/Adder class block to create with input type double, output type double
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] BasicBlocks/Display class block to create with input type double, output type double
 Parsing port type metadata from string: FullySupportedSignalValue.double
 Parsed a FullySupportedSignalValue port type with signal value type: double
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Creating basic simulation block cpp...
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Input ports: 1, Output ports: 0
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Ports configured...
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Basic simulation block cpp created
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Blocks parsed
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Blocks and links parsed
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Free source blocks found:
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Processing free source block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Starting to find chains for free source block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Finding chains, current block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Finding chains, current block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Direct block chain end reached
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Working with block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Chain start:
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Processing free source block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Starting to find chains for free source block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Finding chains, current block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] 4 connected blocks found for output port index 0 of block DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Direct block chain end reached
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Direct block chain end reached
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Direct block chain end reached
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Direct block chain end reached
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Working with block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Chain start:
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Chain start:
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Chain start:
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Chain start:
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Final chain start:
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Forward sample time propagation start
-[2026-12-13 10:30:13.304] [default_pysyslink] [debug] Start working with block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] All inputs resolved for block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] All inputs resolved for block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Inherited sample time
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Block V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95 gets sample time Continuous
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] All inputs resolved for block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Inherited sample time
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9 gets sample time Continuous
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] All inputs resolved for block: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Inherited sample time
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Block JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU gets sample time Continuous
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] All inputs resolved for block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] All inputs resolved for block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] All inputs resolved for block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Checking block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] All inputs resolved for block: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start backward propagation of sample time
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start propagating with block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Sample time type: Continuous
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start propagating with block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Sample time type: Constant
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start propagating with block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Sample time type: Continuous
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start propagating with block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Sample time type: Continuous
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Start working with block: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Validation start
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Validation complete
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Free source blocks found:
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Processing free source block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Starting to find chains for free source block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Finding chains, current block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Finding chains, current block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Direct block chain end reached
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Working with block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Chain start:
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Processing free source block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Starting to find chains for free source block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Finding chains, current block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] 4 connected blocks found for output port index 0 of block DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Direct block chain end reached
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Direct block chain end reached
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Direct block chain end reached
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Direct block chain end reached
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Working with block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Chain start:
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Chain start:
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Chain start:
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Chain start:
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Final chain start:
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Block zNqva8esrmuL1KRN0xvINCaCoPxH6O1e has sample time Continuous
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Block with continuous sample time: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Inserting onto dict
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Block V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95 has sample time Continuous
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Block with continuous sample time: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Seems to be in dict, push back
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Block DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks has sample time Constant
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9 has sample time Continuous
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Block with continuous sample time: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Seems to be in dict, push back
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Block JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU has sample time Continuous
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Block with continuous sample time: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Seems to be in dict, push back
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Different discrete sample times: 0
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Blocks with constant sample time: 1
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Different continuous sample times: 1
-[2026-12-13 10:30:13.305] [default_pysyslink] [info] Solver for continuous sample time 1 not found in configuration, using default solver.
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] First time step not found in configuration, using default value: 1e-06
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Activate events not found in configuration, using default value: true
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Event tolerance not found in configuration, using default value: 0.01
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Simulation start
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Processing block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks at time 0
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] First simulation step with continuous blocks of group 1
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Requested step size in time 0: 1e-06
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Jacobian needed
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Step solver result done
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Applied step size in time 0: 1e-06
-[2026-12-13 10:30:13.305] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.00 s : 18
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.305] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Main simulation loop start
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Time hits size: 0
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Looking on continuous sample time...
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Current time: 1e-06
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Solving sample time of type: Continuous
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Requested step size in time 1e-06: 6e-06
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Jacobian needed
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Step solver result done
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Applied step size in time 1e-06: 6e-06
-[2026-12-13 10:30:13.306] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.00 s : 18
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Time hits size: 0
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Looking on continuous sample time...
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Current time: 7e-06
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Solving sample time of type: Continuous
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Requested step size in time 7e-06: 3.6e-05
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Jacobian needed
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Step solver result done
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Applied step size in time 7e-06: 3.6e-05
-[2026-12-13 10:30:13.306] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.00 s : 18
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Time hits size: 0
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Looking on continuous sample time...
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Current time: 4.3e-05
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Solving sample time of type: Continuous
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Requested step size in time 4.3e-05: 0.00021600000000000002
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Jacobian needed
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Step solver result done
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.306] [default_pysyslink] [debug] Applied step size in time 4.3e-05: 0.00021600000000000002
-[2026-12-13 10:30:13.307] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.00 s : 18.0003
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Time hits size: 0
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Looking on continuous sample time...
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Current time: 0.000259
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Solving sample time of type: Continuous
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Requested step size in time 0.000259: 0.0012960000000000003
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Jacobian needed
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Step solver result done
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Applied step size in time 0.000259: 0.0012960000000000003
-[2026-12-13 10:30:13.307] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.00 s : 18.0016
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Time hits size: 0
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Looking on continuous sample time...
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Current time: 0.0015550000000000004
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Solving sample time of type: Continuous
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Requested step size in time 0.0015550000000000004: 0.007776000000000002
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Jacobian needed
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Step solver result done
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Applied step size in time 0.0015550000000000004: 0.007776000000000002
-[2026-12-13 10:30:13.307] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.00 s : 18.0093
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Time hits size: 0
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Looking on continuous sample time...
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Current time: 0.009331000000000002
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Solving sample time of type: Continuous
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Requested step size in time 0.009331000000000002: 0.04665600000000001
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Jacobian needed
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Step solver result done
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Applied step size in time 0.009331000000000002: 0.04665600000000001
-[2026-12-13 10:30:13.307] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.01 s : 18.056
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Time hits size: 0
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Looking on continuous sample time...
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Current time: 0.05598700000000001
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Solving sample time of type: Continuous
-[2026-12-13 10:30:13.307] [default_pysyslink] [debug] Requested step size in time 0.05598700000000001: 0.2799360000000001
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Jacobian needed
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Step solver result done
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Applied step size in time 0.05598700000000001: 0.2799360000000001
-[2026-12-13 10:30:13.308] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.06 s : 18.3359
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Time hits size: 0
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Looking on continuous sample time...
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Current time: 0.3359230000000001
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Solving sample time of type: Continuous
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Requested step size in time 0.3359230000000001: 1.6796160000000004
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Jacobian needed
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Step solver result done
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Applied step size in time 0.3359230000000001: 1.6796160000000004
-[2026-12-13 10:30:13.308] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.34 s : 20.0155
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Time hits size: 0
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Looking on continuous sample time...
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Current time: 2.0155390000000004
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Solving sample time of type: Continuous
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Requested step size in time 2.0155390000000004: 10.077696000000003
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] A step size was requested, but a known time hit had to be solved before. New proposed time step: 7.984461
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Jacobian needed
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Step solver result done
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Applied step size in time 2.0155390000000004: 7.984461
-[2026-12-13 10:30:13.308] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 2.02 s : 30.0932
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Time hits size: 0
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Looking on continuous sample time...
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Current time: 10
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Solving sample time of type: Continuous
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Requested step size in time 10: 47.906766
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.308] [default_pysyslink] [debug] Jacobian needed
-[2026-12-13 10:30:13.309] [default_pysyslink] [debug] Step solver result done
-[2026-12-13 10:30:13.309] [default_pysyslink] [debug] Looking for events...
-[2026-12-13 10:30:13.309] [default_pysyslink] [debug] Applied step size in time 10: 47.906766
-[2026-12-13 10:30:13.309] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 10.00 s : 78
-[2026-12-13 10:30:13.309] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.309] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
-[2026-12-13 10:30:13.309] [default_pysyslink] [debug] Simulation end
+Parsing port type metadata from string: FullySupportedSignalValue.double
+Parsed a FullySupportedSignalValue port type with signal value type: double
+Parsing port type metadata from string: FullySupportedSignalValue.double
+Parsed a FullySupportedSignalValue port type with signal value type: double
+Parsing port type metadata from string: FullySupportedSignalValue.double
+Parsed a FullySupportedSignalValue port type with signal value type: double
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] Creating basic simulation block cpp...
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] Input ports: 4, Output ports: 1
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] Ports configured...
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] Basic simulation block cpp created
+[2026-12-13 18:14:30.279] [default_pysyslink] [debug] BasicCpp being configured...
+Parsing port type metadata from string: FullySupportedSignalValue.double
+Parsed a FullySupportedSignalValue port type with signal value type: double
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] BasicBlocks/Display class block to create with input type double, output type double
+Parsing port type metadata from string: FullySupportedSignalValue.double
+Parsed a FullySupportedSignalValue port type with signal value type: double
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Creating basic simulation block cpp...
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Input ports: 1, Output ports: 0
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Ports configured...
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Basic simulation block cpp created
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Blocks parsed
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Blocks and links parsed
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Free source blocks found:
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Processing free source block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Starting to find chains for free source block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Finding chains, current block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Finding chains, current block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Direct block chain end reached
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Working with block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Chain start:
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Processing free source block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Starting to find chains for free source block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Finding chains, current block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] 4 connected blocks found for output port index 0 of block DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Direct block chain end reached
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Direct block chain end reached
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Direct block chain end reached
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Direct block chain end reached
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Working with block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Chain start:
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Chain start:
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Chain start:
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Chain start:
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Final chain start:
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Forward sample time propagation start
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Start working with block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.280] [default_pysyslink] [debug] All inputs resolved for block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] All inputs resolved for block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Inherited sample time
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Block V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95 gets sample time Continuous
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] All inputs resolved for block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Inherited sample time
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9 gets sample time Continuous
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] All inputs resolved for block: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Inherited sample time
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Block JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU gets sample time Continuous
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] All inputs resolved for block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] All inputs resolved for block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] All inputs resolved for block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Checking block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] All inputs resolved for block: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start backward propagation of sample time
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start propagating with block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Sample time type: Continuous
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start propagating with block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Sample time type: Constant
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start propagating with block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Sample time type: Continuous
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start propagating with block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Sample time type: Continuous
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Start working with block: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Validation start
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Validation complete
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Free source blocks found:
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Processing free source block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Starting to find chains for free source block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Finding chains, current block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Finding chains, current block: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Direct block chain end reached
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Working with block: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Chain start:
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Processing free source block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Starting to find chains for free source block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Finding chains, current block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] 4 connected blocks found for output port index 0 of block DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Direct block chain end reached
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Direct block chain end reached
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Finding chains, current block: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] 1 connected blocks found for output port index 0 of block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Direct block chain end reached
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Direct block chain end reached
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Working with block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Chain start:
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Chain start:
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Chain start:
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Chain start:
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Final chain start:
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Block zNqva8esrmuL1KRN0xvINCaCoPxH6O1e has sample time Continuous
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Block with continuous sample time: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Inserting onto dict
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Block V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95 has sample time Continuous
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Block with continuous sample time: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Seems to be in dict, push back
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Block DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks has sample time Constant
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Block 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9 has sample time Continuous
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Block with continuous sample time: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Seems to be in dict, push back
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Block JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU has sample time Continuous
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Block with continuous sample time: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Seems to be in dict, push back
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Different discrete sample times: 0
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Blocks with constant sample time: 1
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Different continuous sample times: 1
+[2026-12-13 18:14:30.281] [default_pysyslink] [info] Solver for continuous sample time 1 not found in configuration, using default solver.
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] First time step not found in configuration, using default value: 1e-06
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Activate events not found in configuration, using default value: true
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Event tolerance not found in configuration, using default value: 0.01
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Simulation start
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Processing block: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks at time 0
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] First simulation step with continuous blocks of group 1
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Requested step size in time 0: 1e-06
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Jacobian needed
+[2026-12-13 18:14:30.281] [default_pysyslink] [debug] Step solver result done
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Applied step size in time 0: 1e-06
+[2026-12-13 18:14:30.282] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.00 s : 18
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Main simulation loop start
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Time hits size: 0
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Looking on continuous sample time...
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Current time: 1e-06
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Solving sample time of type: Continuous
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Requested step size in time 1e-06: 6e-06
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Jacobian needed
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Step solver result done
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Applied step size in time 1e-06: 6e-06
+[2026-12-13 18:14:30.282] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.00 s : 18
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Time hits size: 0
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Looking on continuous sample time...
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Current time: 7e-06
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Solving sample time of type: Continuous
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Requested step size in time 7e-06: 3.6e-05
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Jacobian needed
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Step solver result done
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Applied step size in time 7e-06: 3.6e-05
+[2026-12-13 18:14:30.282] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.00 s : 18.0001
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Time hits size: 0
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Looking on continuous sample time...
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Current time: 4.3e-05
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Solving sample time of type: Continuous
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Requested step size in time 4.3e-05: 0.00021600000000000002
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.282] [default_pysyslink] [debug] Jacobian needed
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Step solver result done
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Applied step size in time 4.3e-05: 0.00021600000000000002
+[2026-12-13 18:14:30.283] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.00 s : 18.0005
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Time hits size: 0
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Looking on continuous sample time...
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Current time: 0.000259
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Solving sample time of type: Continuous
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Requested step size in time 0.000259: 0.0012960000000000003
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Jacobian needed
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Step solver result done
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Applied step size in time 0.000259: 0.0012960000000000003
+[2026-12-13 18:14:30.283] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.00 s : 18.0031
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Time hits size: 0
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Looking on continuous sample time...
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Current time: 0.0015550000000000004
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Solving sample time of type: Continuous
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Requested step size in time 0.0015550000000000004: 0.007776000000000002
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Jacobian needed
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Step solver result done
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.283] [default_pysyslink] [debug] Applied step size in time 0.0015550000000000004: 0.007776000000000002
+[2026-12-13 18:14:30.284] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.00 s : 18.0187
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Time hits size: 0
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Looking on continuous sample time...
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Current time: 0.009331000000000002
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Solving sample time of type: Continuous
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Requested step size in time 0.009331000000000002: 0.04665600000000001
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Jacobian needed
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Step solver result done
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Applied step size in time 0.009331000000000002: 0.04665600000000001
+[2026-12-13 18:14:30.284] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.01 s : 18.112
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Time hits size: 0
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Looking on continuous sample time...
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Current time: 0.05598700000000001
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Solving sample time of type: Continuous
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Requested step size in time 0.05598700000000001: 0.2799360000000001
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Jacobian needed
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Step solver result done
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Applied step size in time 0.05598700000000001: 0.2799360000000001
+[2026-12-13 18:14:30.284] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.06 s : 18.6718
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Time hits size: 0
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Looking on continuous sample time...
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Current time: 0.3359230000000001
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Solving sample time of type: Continuous
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Requested step size in time 0.3359230000000001: 1.6796160000000004
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.284] [default_pysyslink] [debug] Jacobian needed
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Step solver result done
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Applied step size in time 0.3359230000000001: 1.6796160000000004
+[2026-12-13 18:14:30.285] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 0.34 s : 22.0311
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Time hits size: 0
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Looking on continuous sample time...
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Current time: 2.0155390000000004
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Solving sample time of type: Continuous
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Requested step size in time 2.0155390000000004: 10.077696000000003
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] A step size was requested, but a known time hit had to be solved before. New proposed time step: 7.984461
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Jacobian needed
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Step solver result done
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Applied step size in time 2.0155390000000004: 7.984461
+[2026-12-13 18:14:30.285] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 2.02 s : 42.1865
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Time hits size: 0
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Looking on continuous sample time...
+[2026-12-13 18:14:30.285] [default_pysyslink] [debug] Current time: 10
+[2026-12-13 18:14:30.286] [default_pysyslink] [debug] Solving sample time of type: Continuous
+[2026-12-13 18:14:30.286] [default_pysyslink] [debug] Requested step size in time 10: 47.906766
+[2026-12-13 18:14:30.286] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.286] [default_pysyslink] [debug] Jacobian needed
+[2026-12-13 18:14:30.286] [default_pysyslink] [debug] Step solver result done
+[2026-12-13 18:14:30.286] [default_pysyslink] [debug] Looking for events...
+[2026-12-13 18:14:30.286] [default_pysyslink] [debug] Applied step size in time 10: 47.906766
+[2026-12-13 18:14:30.286] [default_pysyslink] [info] Value BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU, 10.00 s : 138
+[2026-12-13 18:14:30.286] [default_pysyslink] [debug] Value update event type: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.286] [default_pysyslink] [debug] Display id: BasicCppBlock/JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+[2026-12-13 18:14:30.286] [default_pysyslink] [debug] Simulation end
 Simulation complete, output written to /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/simulation_output.json
