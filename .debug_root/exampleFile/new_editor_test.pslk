@@ -1,5 +1,5 @@
 {
-  "version": 305,
+  "version": 26,
   "blocks": [
     {
       "id": "zNqva8esrmuL1KRN0xvINCaCoPxH6O1e",
@@ -142,7 +142,7 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Gain",
       "label": "Gain",
-      "x": 870,
+      "x": 900,
       "y": 370,
       "rotation": 0,
       "inputPorts": 1,
@@ -172,13 +172,13 @@
         },
         "Gain": {
           "type": "DataType",
-          "value": 1
+          "value": "111111111111"
         }
       },
       "blockRenderInformation": {
         "shape": "triangle",
         "icon": "",
-        "text": "1",
+        "text": "111111111111",
         "show_image_and_text": false,
         "figure": null,
         "default_width": 140,
@@ -209,7 +209,9 @@
         "output_port_labels": [
           null
         ],
-        "additional_properties": {}
+        "additional_properties": {},
+        "width": 120,
+        "height": 60
       }
     },
     {
@@ -276,7 +278,7 @@
         "text": "$\\sum$",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 60,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -489,7 +491,7 @@
       "id": "QbHGzgmuybPMEa6V3E0NWzqEHdwPFyjN",
       "sourceId": "V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95",
       "sourcePort": 0,
-      "sourceX": 1010,
+      "sourceX": 1020,
       "sourceY": 400,
       "targetNodes": {
         "DlltcLPPdUUSIYRLYCzBO5IEeDduujsu": {
@@ -537,7 +539,7 @@
         "a3IR4mfA58eu6IH9VSfKMgOPb4x2jWGg": {
           "targetId": "V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95",
           "port": 0,
-          "x": 870,
+          "x": 900,
           "y": 400
         }
       },

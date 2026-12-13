@@ -334,33 +334,33 @@ body {
 }
 
 .block--triangle {
-    color: var(--pysyslink-block-text);
-    width: 0;
-    height: 0;
-    border-top: 30px solid transparent;
-    border-left: 120px solid var(--pysyslink-block-body);
-    border-bottom: 30px solid transparent;
-    filter: drop-shadow(0 0 1px var(--pysyslink-block-border))
-        drop-shadow(0 0 1px var(--pysyslink-block-border));
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.block--triangle.selected {
-    width: 0;
-    height: 0;
-    border-top: 32px solid transparent;
-    border-left: 124px solid var(--pysyslink-block-selected-border);
-    border-bottom: 32px solid transparent;
-    filter: none;
+.block-triangle-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px var(--pysyslink-block-shadow));
+  pointer-events: none;
 }
 
-.block--triangle.selected::before {
-    content: "";
-    position: absolute;
-    top: -30px;
-    left: -122px;
-    border-top: 30px solid transparent;
-    border-left: 120px solid var(--pysyslink-block-selected-bg);
-    border-bottom: 30px solid transparent;
+.block-triangle-shape path {
+  fill: var(--pysyslink-block-body);
+  stroke: var(--pysyslink-block-border);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.block.selected .block-triangle-shape path {
+  fill: var(--pysyslink-block-selected-bg);
+  stroke: var(--pysyslink-block-selected-border);
+  stroke-dasharray: 5 3;
 }
 
 .subsystem-visual.block--square {

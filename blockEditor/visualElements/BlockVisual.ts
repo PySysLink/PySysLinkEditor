@@ -26,6 +26,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
 
     private blockElement: HTMLElement;
     private blockVisual: HTMLElement;
+    private triangleShape?: SVGSVGElement;
     private labelElement: HTMLInputElement;
     private contentElement: HTMLElement;
     private originalLabel = "";
@@ -70,6 +71,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.blockElement.appendChild(this.contentElement);
         
         this.applyRenderInfo(blockData.blockRenderInformation);
+        this.updateTextOrientation(blockData.rotation);
 
         this.blockElement.appendChild(this.createResizeHandle('r'));
         this.blockElement.appendChild(this.createResizeHandle('l'));
@@ -364,11 +366,16 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         const width = this.blockElement.offsetWidth || Number.parseFloat(this.blockElement.style.width) || 120;
         const height = this.blockElement.offsetHeight || Number.parseFloat(this.blockElement.style.height) || 60;
         const availableWidth = (rotation % 180 === 0 ? width : height) - 8;
+        const isTriangle = this.currentRenderInfo?.shape === "triangle";
+        const textWidth = isTriangle ? Math.min(availableWidth, width * 0.4) : availableWidth;
+        const triangleTextOffset = isTriangle ? -width / 6 : 0;
 
         this.contentElement.querySelectorAll<HTMLElement>(".block-text").forEach(text => {
             text.style.transform = `rotate(${-rotation}deg)`;
             text.style.transformOrigin = "center center";
-            text.style.maxWidth = `${Math.max(0, availableWidth)}px`;
+            text.style.maxWidth = `${Math.max(0, textWidth)}px`;
+            text.style.position = triangleTextOffset ? "relative" : "";
+            text.style.left = triangleTextOffset ? `${triangleTextOffset}px` : "";
         });
     }
 
@@ -492,6 +499,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         }
         else if (renderInfo.shape === "triangle") {
             this.blockVisual.classList.add('block--triangle');
+            this.ensureTriangleShape();
         }
         else {
             this.blockVisual.classList.add('block--square');
@@ -506,6 +514,28 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
             if (renderInfo.output_port_labels.length <= i) { break; }
             this.setPortLabel(this.outputPorts[i], renderInfo.output_port_labels[i] ?? `Out ${i + 1}`);
         }
+    }
+
+    private ensureTriangleShape(): void {
+        if (this.triangleShape) {
+            return;
+        }
+
+        const svgNamespace = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNamespace, "svg");
+        svg.classList.add("block-triangle-shape");
+        svg.setAttribute("viewBox", "0 0 120 60");
+        svg.setAttribute("preserveAspectRatio", "none");
+        svg.setAttribute("aria-hidden", "true");
+
+        const path = document.createElementNS(svgNamespace, "path");
+        path.setAttribute(
+            "d",
+            "M 6 2 L 116 27 Q 122 30 116 33 L 6 58 Q 2 59 2 55 L 2 5 Q 2 1 6 2 Z"
+        );
+        svg.appendChild(path);
+        this.blockVisual.appendChild(svg);
+        this.triangleShape = svg;
     }
 
     public select(): void {
