@@ -91,6 +91,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.labelElement.value = blockData.label;
         this.labelElement.readOnly = true;
         this.labelElement.style.padding = '1px 4px';
+        this.labelElement.style.background = 'transparent';
 
         // Assemble
         this.blockElement.appendChild(this.labelElement);
