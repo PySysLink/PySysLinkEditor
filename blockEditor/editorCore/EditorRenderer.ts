@@ -25,6 +25,11 @@ export class EditorRenderer {
     private readonly systems: EditorSystems;
     private readonly zoomController: ZoomController;
     private hasFittedInitialView = false;
+    private hasRenderedTopControls = false;
+    private renderedSubsystemIds: string[] | undefined;
+    private hasRenderedBlockPalette = false;
+    private hasConfiguredSidebarResizing = false;
+    private readonly fileSelectorInputs = new Map<string, HTMLElement & { value: string }>();
 
     constructor(
         context: EditorContext,
@@ -39,7 +44,7 @@ export class EditorRenderer {
     public render(jsonData: JsonData, subsystemIds: string[]): void {
         this.clearCanvas();
 
-        this.renderTopControls(jsonData, subsystemIds);
+        this.renderTopControls(jsonData);
         this.renderSubsystemNavigation(subsystemIds);
 
         this.renderBlocks();
@@ -49,7 +54,10 @@ export class EditorRenderer {
 
         this.renderBlockPallete();
 
-        configureSidebarResizing();
+        if (!this.hasConfiguredSidebarResizing) {
+            configureSidebarResizing();
+            this.hasConfiguredSidebarResizing = true;
+        }
 
         this.systems.selectableManager.updateSelectablesCallbacks();
         this.systems.linkManager.updateElementCallbacks();
@@ -94,7 +102,14 @@ export class EditorRenderer {
         this.context.canvas.appendChild(svg);
     }
 
-    private renderTopControls(jsonData: JsonData, subsystemIds: string[]): void {
+    private renderTopControls(jsonData: JsonData): void {
+        if (this.hasRenderedTopControls) {
+            this.updateFileSelectorInput('simulation_options_file', jsonData.simulation_configuration);
+            this.updateFileSelectorInput('initialization_script_file', jsonData.initialization_python_script_path);
+            this.updateFileSelectorInput('toolkit_configuration_file', jsonData.toolkit_configuration_path);
+            return;
+        }
+
         this.context.topControls.innerHTML = '';
 
         const btnZoomIn = createIconButton('zoom-in', 'Zoom in');
@@ -174,6 +189,7 @@ export class EditorRenderer {
         updatePaletteControl();
 
         this.context.topControls.replaceChildren(fileSelectors, gridSnappingControl, paletteControl);
+        this.hasRenderedTopControls = true;
     }
 
     private fitViewToContent(): void {
@@ -220,7 +236,14 @@ export class EditorRenderer {
 
 
     private renderSubsystemNavigation(subsystemIds: string[]): void {
-        this.context.subsystemNavigation.innerHTML = '';
+        if (
+            this.renderedSubsystemIds?.length === subsystemIds.length &&
+            this.renderedSubsystemIds.every((id, index) => id === subsystemIds[index])
+        ) {
+            return;
+        }
+        this.renderedSubsystemIds = [...subsystemIds];
+        this.context.subsystemNavigation.replaceChildren();
 
         console.log("Rendering subsystem navigation for IDs:", subsystemIds);
         if (subsystemIds.length === 0) {
@@ -268,7 +291,11 @@ export class EditorRenderer {
     }
 
     private renderBlockPallete(): void {
+        if (this.hasRenderedBlockPalette) {
+            return;
+        }
         this.systems.blockPalette.renderPalette(this.context.blockPaletteContent);
+        this.hasRenderedBlockPalette = true;
     }
 
 
@@ -285,20 +312,14 @@ export class EditorRenderer {
         label.className = 'file-selector-label';
         label.textContent = labelText;
 
-        const input = document.createElement('vscode-textfield') as any;
+        const input = document.createElement('vscode-textfield') as HTMLElement & { value: string };
         input.className = 'file-selector-input';
         input.id = id;
         input.setAttribute('placeholder', 'Select a file...');
         input.setAttribute('readonly', '');
 
-        if (textFieldValue !== '') {
-            const maxDisplayLength = 24;
-            const displayValue = textFieldValue.length > maxDisplayLength
-                ? `...${textFieldValue.slice(-(maxDisplayLength - 3))}`
-                : textFieldValue;
-            input.value = displayValue;
-            input.title = textFieldValue;
-        }
+        this.fileSelectorInputs.set(id, input);
+        this.updateFileSelectorInput(id, textFieldValue);
 
         const browseBtn = createIconButton('folder-opened', `Browse ${labelText}`);
         browseBtn.className = 'file-selector-button';
@@ -309,6 +330,24 @@ export class EditorRenderer {
         container.appendChild(browseBtn);
 
         return container;
+    }
+
+    private updateFileSelectorInput(id: string, textFieldValue: string): void {
+        const input = this.fileSelectorInputs.get(id);
+        if (!input) {
+            throw new Error(`File selector input "${id}" has not been rendered.`);
+        }
+
+        const maxDisplayLength = 24;
+        const displayValue = textFieldValue.length > maxDisplayLength
+            ? `...${textFieldValue.slice(-(maxDisplayLength - 3))}`
+            : textFieldValue;
+        if (input.value !== displayValue) {
+            input.value = displayValue;
+        }
+        if (input.title !== textFieldValue) {
+            input.title = textFieldValue;
+        }
     }
 
     // private renderGenericElements(): void {

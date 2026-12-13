@@ -119,6 +119,10 @@ export class BlockEditorApp {
 
         this.systems.elementManagers.forEach(manager => manager.updateFromJson(json));
 
+        if (this.systems.communicationManager.isDragging) {
+            return;
+        }
+
         this.renderer.render(json, subsystemIds);
     };
 

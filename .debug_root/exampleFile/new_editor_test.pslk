@@ -1,12 +1,12 @@
 {
-  "version": 12,
+  "version": 45,
   "blocks": [
     {
       "id": "zNqva8esrmuL1KRN0xvINCaCoPxH6O1e",
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Integrator",
       "label": "Integrator",
-      "x": 720,
+      "x": 740,
       "y": 370,
       "rotation": 0,
       "inputPorts": 1,
@@ -219,7 +219,7 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Adder",
       "label": "Adder",
-      "x": 1080,
+      "x": 1070,
       "y": 400,
       "rotation": 0,
       "inputPorts": 4,
@@ -334,7 +334,7 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 1220,
+      "x": 1200,
       "y": 400,
       "rotation": 0,
       "inputPorts": 1,
@@ -391,8 +391,8 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Gain",
       "label": "Gain",
-      "x": 900,
-      "y": 300,
+      "x": 1090,
+      "y": 280,
       "rotation": 0,
       "inputPorts": 1,
       "outputPorts": 1,
@@ -598,8 +598,8 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Saturation",
       "label": "Saturation",
-      "x": 860,
-      "y": 120,
+      "x": 940,
+      "y": 280,
       "rotation": 0,
       "inputPorts": 1,
       "outputPorts": 1,
@@ -686,25 +686,25 @@
         "gTsniltR0l3sWzDbw9wIVQ3uyN32jiJD": {
           "targetId": "5I1u5eqbc3KzX1efaQtPpeAh8V3actX9",
           "port": 1,
-          "x": 1080,
+          "x": 1070,
           "y": 420
         },
         "hDYBa27G9v5E3hNDanrnIG1ygRxs7Zn3": {
           "targetId": "5I1u5eqbc3KzX1efaQtPpeAh8V3actX9",
           "port": 2,
-          "x": 1080,
+          "x": 1070,
           "y": 440
         },
         "Xn29bvPPTFnQjNUmbonBIXXA8vxjf6Z3": {
           "targetId": "5I1u5eqbc3KzX1efaQtPpeAh8V3actX9",
           "port": 3,
-          "x": 1080,
+          "x": 1070,
           "y": 460
         },
-        "TC7zNQAvk2mN2OspVY4K5j079kvPXgJf": {
+        "WzLCv3858SVQABj8ewcUoZZDOVCFQTMn": {
           "targetId": "zNqva8esrmuL1KRN0xvINCaCoPxH6O1e",
           "port": 0,
-          "x": 720,
+          "x": 740,
           "y": 400
         }
       },
@@ -767,7 +767,7 @@
             ]
           },
           {
-            "id": "TC7zNQAvk2mN2OspVY4K5j079kvPXgJf",
+            "id": "WzLCv3858SVQABj8ewcUoZZDOVCFQTMn",
             "orientation": "Horizontal",
             "xOrY": 400,
             "children": []
@@ -785,7 +785,7 @@
         "DlltcLPPdUUSIYRLYCzBO5IEeDduujsu": {
           "targetId": "5I1u5eqbc3KzX1efaQtPpeAh8V3actX9",
           "port": 0,
-          "x": 1080,
+          "x": 1070,
           "y": 400
         }
       },
@@ -800,13 +800,13 @@
       "id": "PpPC7X5O5VytFocsRB3imhB5zM09GxLj",
       "sourceId": "5I1u5eqbc3KzX1efaQtPpeAh8V3actX9",
       "sourcePort": 0,
-      "sourceX": 1140,
+      "sourceX": 1130,
       "sourceY": 430,
       "targetNodes": {
         "N8Dh9OY9ZRoTHUOUyFUC9n9cpV5uoipy": {
           "targetId": "JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU",
           "port": 0,
-          "x": 1220,
+          "x": 1200,
           "y": 430
         }
       },
@@ -821,7 +821,7 @@
       "id": "D14Ssn86ly6XWUCWzahZ3KYjidsvbjI1",
       "sourceId": "zNqva8esrmuL1KRN0xvINCaCoPxH6O1e",
       "sourcePort": 0,
-      "sourceX": 780,
+      "sourceX": 800,
       "sourceY": 400,
       "targetNodes": {
         "a3IR4mfA58eu6IH9VSfKMgOPb4x2jWGg": {
@@ -835,6 +835,48 @@
         "id": "a3IR4mfA58eu6IH9VSfKMgOPb4x2jWGg",
         "orientation": "Horizontal",
         "xOrY": 400,
+        "children": []
+      }
+    },
+    {
+      "id": "Eq7uFhWs92DQWQK8b3AseJGC332fJ883",
+      "sourceId": "14yt5J51QGrD45lYpIj5GJQiJlBbmXdN",
+      "sourcePort": 0,
+      "sourceX": 780,
+      "sourceY": 310,
+      "targetNodes": {
+        "kF4b8pwuJaEZykzhDnfaO206Xoz2iY03": {
+          "targetId": "cXOq29R00Ao2Ei4Kn9Cqa2Gz6lhyGafB",
+          "port": 0,
+          "x": 940,
+          "y": 310
+        }
+      },
+      "segmentNode": {
+        "id": "kF4b8pwuJaEZykzhDnfaO206Xoz2iY03",
+        "orientation": "Horizontal",
+        "xOrY": 310,
+        "children": []
+      }
+    },
+    {
+      "id": "e0DQOUvo9Y2CsZw5I1vw8m0q1Sn7VsAA",
+      "sourceId": "cXOq29R00Ao2Ei4Kn9Cqa2Gz6lhyGafB",
+      "sourcePort": 0,
+      "sourceX": 1000,
+      "sourceY": 310,
+      "targetNodes": {
+        "w18BlSVqlXgwTK1k1HSvnr3W2EPXFOjJ": {
+          "targetId": "MMNVa2OP3lUIoQBP4FyDLUZywgwVI4cQ",
+          "port": 0,
+          "x": 1090,
+          "y": 310
+        }
+      },
+      "segmentNode": {
+        "id": "w18BlSVqlXgwTK1k1HSvnr3W2EPXFOjJ",
+        "orientation": "Horizontal",
+        "xOrY": 310,
         "children": []
       }
     }
