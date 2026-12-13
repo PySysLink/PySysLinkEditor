@@ -102,10 +102,10 @@ body {
     height: 200%;
     background-color: var(--pysyslink-background);
     background-image:
-        repeating-linear-gradient(to right, var(--pysyslink-grid-line) 0 1px, transparent 1px 100px),
-        repeating-linear-gradient(to bottom, var(--pysyslink-grid-line) 0 1px, transparent 1px 100px),
-        radial-gradient(circle at 0 0, var(--pysyslink-grid-dot) 1px, transparent 1.25px);
-    background-size: auto, auto, 10px 10px;
+        repeating-linear-gradient(to right, var(--pysyslink-grid-line) 0 var(--canvas-grid-line-width, 1px), transparent var(--canvas-grid-line-width, 1px) 100px),
+        repeating-linear-gradient(to bottom, var(--pysyslink-grid-line) 0 var(--canvas-grid-line-width, 1px), transparent var(--canvas-grid-line-width, 1px) 100px),
+        radial-gradient(circle at 0 0, var(--pysyslink-grid-dot) var(--canvas-grid-dot-radius, 1px), transparent calc(var(--canvas-grid-dot-radius, 1px) + var(--canvas-grid-dot-edge, 0.25px)));
+    background-size: auto, auto, var(--canvas-grid-dot-spacing, 10px) var(--canvas-grid-dot-spacing, 10px);
     border: 1px solid var(--vscode-editorWidget-border);
     z-index: 60;
 }

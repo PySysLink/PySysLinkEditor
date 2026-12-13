@@ -126,6 +126,25 @@ export class ZoomController {
         this.zoomContainer.style.transform =
             `scale(${this.zoomLevel})`;
 
+        const realZoom = this.getRealZoom();
+        const pixelCompensation = 1 / realZoom;
+        this.zoomContainer.style.setProperty(
+            "--canvas-grid-line-width",
+            `${pixelCompensation}px`
+        );
+        this.zoomContainer.style.setProperty(
+            "--canvas-grid-dot-radius",
+            `${pixelCompensation}px`
+        );
+        this.zoomContainer.style.setProperty(
+            "--canvas-grid-dot-edge",
+            `${0.25 / realZoom}px`
+        );
+        this.zoomContainer.style.setProperty(
+            "--canvas-grid-dot-spacing",
+            realZoom <= 0.8 ? "20px" : "10px"
+        );
+
         const scaledWidth = Math.min(
             (this.canvasWidth / 2) * this.zoomLevel,
             this.canvasWidth / 2
