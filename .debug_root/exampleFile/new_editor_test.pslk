@@ -1,5 +1,5 @@
 {
-  "version": 48,
+  "version": 59,
   "blocks": [
     {
       "id": "zNqva8esrmuL1KRN0xvINCaCoPxH6O1e",
@@ -103,16 +103,16 @@
         },
         "Value": {
           "type": "DataType",
-          "value": "6"
+          "value": "66666"
         }
       },
       "blockRenderInformation": {
         "shape": "square",
         "icon": "",
-        "text": "6",
+        "text": "66666",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 80,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -133,7 +133,7 @@
           null
         ],
         "additional_properties": {},
-        "width": 60,
+        "width": 80,
         "height": 60
       }
     },
@@ -181,7 +181,7 @@
         "text": "2",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 80,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -210,7 +210,7 @@
           null
         ],
         "additional_properties": {},
-        "width": 120,
+        "width": 80,
         "height": 60
       }
     },
@@ -385,6 +385,213 @@
         "output_port_labels": [],
         "additional_properties": {}
       }
+    },
+    {
+      "id": "MMNVa2OP3lUIoQBP4FyDLUZywgwVI4cQ",
+      "blockLibrary": "core_BasicBlocks",
+      "blockType": "Gain",
+      "label": "Gain",
+      "x": 900,
+      "y": 300,
+      "rotation": 0,
+      "inputPorts": 1,
+      "outputPorts": 1,
+      "inputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "properties": {
+        "DataTypeCategory": {
+          "type": "enum",
+          "value": "FullySupportedSignalValue"
+        },
+        "DataType": {
+          "type": "enum",
+          "value": "double"
+        },
+        "Gain": {
+          "type": "DataType",
+          "value": 1
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "triangle",
+        "icon": "",
+        "text": "1",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 80,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 1,
+        "output_ports": 1,
+        "input_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "input_port_labels": [
+          null
+        ],
+        "output_port_labels": [
+          null
+        ],
+        "additional_properties": {}
+      }
+    },
+    {
+      "id": "14yt5J51QGrD45lYpIj5GJQiJlBbmXdN",
+      "blockLibrary": "core_BasicBlocks",
+      "blockType": "Integrator",
+      "label": "Integrator",
+      "x": 720,
+      "y": 280,
+      "rotation": 0,
+      "inputPorts": 1,
+      "outputPorts": 1,
+      "inputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "properties": {
+        "InitialValue": {
+          "type": "double",
+          "value": 0
+        },
+        "ContinuousSampleTimeGroup": {
+          "type": "int",
+          "value": 1
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "$\\int \\mathrm{d}t$",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 60,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 1,
+        "output_ports": 1,
+        "input_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "input_port_labels": [
+          null
+        ],
+        "output_port_labels": [
+          null
+        ],
+        "additional_properties": {}
+      }
+    },
+    {
+      "id": "QD3NUNFacdHYY7Cz6yRzVEqvm0czwxXh",
+      "blockLibrary": "core_BasicBlocks",
+      "blockType": "Constant",
+      "label": "Constant",
+      "x": 520,
+      "y": 280,
+      "rotation": 0,
+      "inputPorts": 0,
+      "outputPorts": 1,
+      "inputPortTypes": [],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "properties": {
+        "DataTypeCategory": {
+          "type": "enum",
+          "value": "FullySupportedSignalValue"
+        },
+        "DataType": {
+          "type": "enum",
+          "value": "double"
+        },
+        "Value": {
+          "type": "DataType",
+          "value": 1
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "1",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 80,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 0,
+        "output_ports": 1,
+        "input_port_types": [],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "input_port_labels": [],
+        "output_port_labels": [
+          null
+        ],
+        "additional_properties": {}
+      }
     }
   ],
   "links": [
@@ -392,7 +599,7 @@
       "id": "KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y",
       "sourceId": "DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks",
       "sourcePort": 0,
-      "sourceX": 580,
+      "sourceX": 600,
       "sourceY": 400,
       "targetNodes": {
         "gTsniltR0l3sWzDbw9wIVQ3uyN32jiJD": {
@@ -491,7 +698,7 @@
       "id": "QbHGzgmuybPMEa6V3E0NWzqEHdwPFyjN",
       "sourceId": "V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95",
       "sourcePort": 0,
-      "sourceX": 1020,
+      "sourceX": 980,
       "sourceY": 400,
       "targetNodes": {
         "DlltcLPPdUUSIYRLYCzBO5IEeDduujsu": {

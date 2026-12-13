@@ -143,6 +143,10 @@ body {
   overflow-wrap: anywhere;
 }
 
+.block-text--short {
+  font-size: 1.2em;
+}
+
 .block-text .katex {
   font-size: 1em;
 }
