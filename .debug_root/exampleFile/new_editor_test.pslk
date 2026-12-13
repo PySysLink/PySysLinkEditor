@@ -1,5 +1,5 @@
 {
-  "version": 59,
+  "version": 12,
   "blocks": [
     {
       "id": "zNqva8esrmuL1KRN0xvINCaCoPxH6O1e",
@@ -41,7 +41,7 @@
         "text": "$\\int \\mathrm{d}t$",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 60,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -591,6 +591,87 @@
           null
         ],
         "additional_properties": {}
+      }
+    },
+    {
+      "id": "cXOq29R00Ao2Ei4Kn9Cqa2Gz6lhyGafB",
+      "blockLibrary": "core_BasicBlocks",
+      "blockType": "Saturation",
+      "label": "Saturation",
+      "x": 860,
+      "y": 120,
+      "rotation": 0,
+      "inputPorts": 1,
+      "outputPorts": 1,
+      "inputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "properties": {
+        "DataTypeCategory": {
+          "type": "enum",
+          "value": "FullySupportedSignalValue"
+        },
+        "DataType": {
+          "type": "enum",
+          "value": "double"
+        },
+        "UpperSaturation": {
+          "type": "DataType",
+          "value": 1
+        },
+        "LowerSaturation": {
+          "type": "DataType",
+          "value": 1
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "$\\sat$",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 140,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 1,
+        "output_ports": 1,
+        "input_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "input_port_labels": [
+          null
+        ],
+        "output_port_labels": [
+          null
+        ],
+        "additional_properties": {},
+        "width": 60,
+        "height": 60
       }
     }
   ],

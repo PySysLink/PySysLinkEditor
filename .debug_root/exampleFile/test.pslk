@@ -1,5 +1,5 @@
 {
-  "version": 31,
+  "version": 35,
   "simulation_configuration": "lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -9,8 +9,8 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Constant",
       "label": "Constant",
-      "x": 730,
-      "y": 490,
+      "x": 790,
+      "y": 480,
       "rotation": 0,
       "inputPorts": 0,
       "outputPorts": 1,
@@ -39,10 +39,10 @@
       "blockRenderInformation": {
         "shape": "square",
         "icon": "",
-        "text": "Constant",
+        "text": "1",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 80,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -70,7 +70,7 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 1700,
+      "x": 1720,
       "y": 520,
       "rotation": 0,
       "inputPorts": 1,
@@ -173,10 +173,10 @@
       "blockRenderInformation": {
         "shape": "circle",
         "icon": "",
-        "text": "Adder",
+        "text": "$\\sum$",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 60,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -252,10 +252,10 @@
       "blockRenderInformation": {
         "shape": "square",
         "icon": "",
-        "text": "Integrator",
+        "text": "$\\int \\mathrm{d}t$",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 60,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -580,8 +580,8 @@
       "blockLibrary": "core_BasicBlocksFMU",
       "blockType": "BasicFMU",
       "label": "BasicFMU",
-      "x": 1200,
-      "y": 770,
+      "x": 1170,
+      "y": 750,
       "rotation": 0,
       "inputPorts": 0,
       "outputPorts": 2,
@@ -918,7 +918,7 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Constant",
       "label": "K1",
-      "x": 800,
+      "x": 850,
       "y": 370,
       "rotation": 0,
       "inputPorts": 0,
@@ -948,10 +948,10 @@
       "blockRenderInformation": {
         "shape": "square",
         "icon": "",
-        "text": "Constant",
+        "text": "1",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 80,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -979,7 +979,7 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "b",
-      "x": 1070,
+      "x": 1080,
       "y": 370,
       "rotation": 0,
       "inputPorts": 1,
@@ -1036,8 +1036,8 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Gain",
       "label": "Gain",
-      "x": 680,
-      "y": 620,
+      "x": 830,
+      "y": 650,
       "rotation": 0,
       "inputPorts": 1,
       "outputPorts": 1,
@@ -1072,10 +1072,10 @@
       "blockRenderInformation": {
         "shape": "triangle",
         "icon": "",
-        "text": "Gain",
+        "text": "1",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 80,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -1141,10 +1141,10 @@
       "blockRenderInformation": {
         "shape": "square",
         "icon": "",
-        "text": "Constant",
+        "text": "5",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 80,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -1174,7 +1174,7 @@
       "sourceId": "d0rz2HVFiJdzk0tsyGmTWz03pVNS5RaS",
       "sourcePort": 0,
       "sourceX": 870,
-      "sourceY": 520,
+      "sourceY": 510,
       "targetNodes": {
         "L63gxAGmVW0CavDlCyw9vSi7FlOSF8Tc": {
           "targetId": "pC2On552HsmCN5OuDsuYRe6AUlnuxQu4",
@@ -1186,7 +1186,7 @@
       "segmentNode": {
         "id": "MHOGjVlBlfZ0qovXpOk3GBkkdme0CCbT",
         "orientation": "Horizontal",
-        "xOrY": 520,
+        "xOrY": 510,
         "children": [
           {
             "id": "O7lIPhLnFlOHGuQox9qF61Ll5Rl83Buh",
@@ -1229,7 +1229,7 @@
       "id": "akzRtA93sK4SOhpjlxdrGvGhMr9ysXUO",
       "sourceId": "O19mv8voJujjSWUzQc7URgT4zVXsZXS2",
       "sourcePort": 0,
-      "sourceX": 1500,
+      "sourceX": 1420,
       "sourceY": 560,
       "targetNodes": {
         "LNYLocGZiU9ESRJNQCcFdBiVPCRq3BCs": {
@@ -1238,17 +1238,17 @@
           "x": 1130,
           "y": 570
         },
-        "zs5Ho9DBq8mt1zsv1iJt2R3a8GOb3Au8": {
+        "AzB7dxzDLcpX0jnjKjfoUhpAu9yFlBPf": {
           "targetId": "BsIu6PsOX7Kw1n6FXxXhMgcDDm8hvHJj",
           "port": 0,
-          "x": 1700,
+          "x": 1720,
           "y": 560
         }
       },
       "segmentNode": {
         "id": "D617DnP4tDb62bVbh2oLap1V4IZVnKlL",
         "orientation": "Vertical",
-        "xOrY": 1500,
+        "xOrY": 1420,
         "children": [
           {
             "id": "kHYQOpZV0v6rE3AX7YWSHtdfkhhRZyhI",
@@ -1283,7 +1283,7 @@
                 ]
               },
               {
-                "id": "zs5Ho9DBq8mt1zsv1iJt2R3a8GOb3Au8",
+                "id": "AzB7dxzDLcpX0jnjKjfoUhpAu9yFlBPf",
                 "orientation": "Horizontal",
                 "xOrY": 560,
                 "children": []
@@ -1297,8 +1297,8 @@
       "id": "2b5SeXygV9eT31VCsles9c3qvshCSM3F",
       "sourceId": "s6vEKoTrkOjAASrsxBwyHBb978FmPBzO",
       "sourcePort": 0,
-      "sourceX": 1340,
-      "sourceY": 790,
+      "sourceX": 1310,
+      "sourceY": 770,
       "targetNodes": {
         "P2DhgIODs19PTV4Tp4y0tu9PvPrwgDHq": {
           "targetId": "vrgxT2SY5kH4Qd7fBsQts9a2ZcFXKYRa",
@@ -1310,7 +1310,7 @@
       "segmentNode": {
         "id": "h5iXmLAiXU8jRNBeavwnwQY6HsoE8Wfn",
         "orientation": "Horizontal",
-        "xOrY": 790,
+        "xOrY": 770,
         "children": [
           {
             "id": "CKiyjHUHMcCdEbeU7bnxCY5irJj1YNFY",
@@ -1339,8 +1339,8 @@
       "id": "a9gP7etI1jiUwzFIof9wrAEobQGHlevQ",
       "sourceId": "s6vEKoTrkOjAASrsxBwyHBb978FmPBzO",
       "sourcePort": 1,
-      "sourceX": 1340,
-      "sourceY": 810,
+      "sourceX": 1310,
+      "sourceY": 790,
       "targetNodes": {
         "qQw55QjRJlkZBShH9oS5SEPl3w9VjufA": {
           "targetId": "YCx5A3i2xVLljdK8nRLYD0FogToLqOO8",
@@ -1352,7 +1352,7 @@
       "segmentNode": {
         "id": "1E9oSwblvH1tP9EVaxbHmbe2ynitVHmN",
         "orientation": "Horizontal",
-        "xOrY": 810,
+        "xOrY": 790,
         "children": [
           {
             "id": "kO1hcHMUks5fPl5cIE44xW2p6rzuWZEa",
@@ -1575,13 +1575,13 @@
       "id": "q4jMMBtWPlx4gxnBPDlBQDjDLs9G4xky",
       "sourceId": "4xoOJMCEt4SXXW1z5vZGg10QZ9rfzaf3",
       "sourcePort": 0,
-      "sourceX": 940,
+      "sourceX": 930,
       "sourceY": 400,
       "targetNodes": {
         "dWCqynMPNuBoU8Je8evLQm7iPCZOp39D": {
           "targetId": "2XO5aO9qrb1IgpXKsb8nNIZKReRujzKN",
           "port": 0,
-          "x": 1070,
+          "x": 1080,
           "y": 400
         }
       },
@@ -1605,7 +1605,7 @@
       "inputPortTypes": [],
       "outputPortTypes": [],
       "jsonData": {
-        "version": 30,
+        "version": 34,
         "simulation_configuration": "",
         "initialization_python_script_path": "",
         "toolkit_configuration_path": "",

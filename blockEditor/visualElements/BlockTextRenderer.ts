@@ -1,5 +1,15 @@
 import renderMathInElement from 'katex/contrib/auto-render';
 
+const BLOCK_TEXT_MACROS = {
+    '\\sat': [
+        String.raw`\mathrel{\mathchoice`,
+        String.raw`{\rule[-0.25em]{0.25em}{0.09ex}\kern-0.065em/\kern-0.075em\rule[0.711em]{0.25em}{0.09ex}}`,
+        String.raw`{\rule[-0.25em]{0.25em}{0.09ex}\kern-0.065em/\kern-0.075em\rule[0.711em]{0.25em}{0.09ex}}`,
+        String.raw`{\rule[-0.25em]{0.2em}{0.08ex}\kern-0.085em/\kern-0.085em\rule[0.716em]{0.2em}{0.08ex}}`,
+        String.raw`{\rule[-0.25em]{0.15em}{0.07ex}\kern-0.095em/\kern-0.095em\rule[0.72em]{0.15em}{0.07ex}}}`,
+    ].join(''),
+};
+
 function getVisibleCharacterCount(text: string): number {
     const visibleText = text
         .replace(/\$\$?|\\(?:\(|\)|\[|\])/g, '')
@@ -33,6 +43,7 @@ export function renderBlockText(element: HTMLElement, text: string): void {
             { left: '\\[', right: '\\]', display: true },
             { left: '\\(', right: '\\)', display: false },
         ],
+        macros: { ...BLOCK_TEXT_MACROS },
         throwOnError: false,
     });
 }
