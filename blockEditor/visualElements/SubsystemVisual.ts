@@ -432,8 +432,8 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         const subsystemData = json.subsystems?.find((subsystem: SubsystemData) => subsystem.id === this.id);
         if (subsystemData) {
             this.labelElement.textContent = subsystemData.label;
-            this.subsystemElement.style.left = `calc(50% + ${subsystemData.x}px)`;
-            this.subsystemElement.style.top = `calc(50% + ${subsystemData.y}px)`;
+            this.subsystemElement.style.left = `calc(var(--canvas-origin-x, 50%) + ${subsystemData.x}px)`;
+            this.subsystemElement.style.top = `calc(var(--canvas-origin-y, 50%) + ${subsystemData.y}px)`;
             this.subsystemElement.style.transform = `rotate(${subsystemData.rotation}deg)`;
             this.subsystemElement.style.transformOrigin = "center center";
             const normalizedRotation = ((subsystemData.rotation % 360) + 360) % 360;

@@ -1,6 +1,7 @@
 export interface CanvasPanningOptions {
     mouseButton?: number;
     panningClassName?: string;
+    onPan?: (deltaX: number, deltaY: number) => void;
 }
 
 export class CanvasPanning {
@@ -10,6 +11,7 @@ export class CanvasPanning {
 
     private readonly mouseButton: number;
     private readonly panningClassName: string;
+    private readonly onPan?: (deltaX: number, deltaY: number) => void;
 
     constructor(
         private readonly canvasContainer: HTMLElement,
@@ -18,6 +20,7 @@ export class CanvasPanning {
         this.mouseButton = options.mouseButton ?? 1; // middle mouse
         this.panningClassName =
             options.panningClassName ?? 'panning';
+        this.onPan = options.onPan;
 
         this.canvasContainer.addEventListener(
             'mousedown',
@@ -109,6 +112,7 @@ export class CanvasPanning {
 
         this.canvasContainer.scrollLeft -= deltaX;
         this.canvasContainer.scrollTop -= deltaY;
+        this.onPan?.(deltaX, deltaY);
 
         this.panStartX = e.clientX;
         this.panStartY = e.clientY;

@@ -634,8 +634,8 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
             if (!this.isEditingLabel) {
                 this.labelElement.value = blockData.label;
             }
-            this.blockElement.style.left = `calc(50% + ${blockData.x}px)`;
-            this.blockElement.style.top = `calc(50% + ${blockData.y}px)`;
+            this.blockElement.style.left = `calc(var(--canvas-origin-x, 50%) + ${blockData.x}px)`;
+            this.blockElement.style.top = `calc(var(--canvas-origin-y, 50%) + ${blockData.y}px)`;
             this.blockElement.style.transform = `rotate(${blockData.rotation}deg)`;
             this.blockElement.style.transformOrigin = "center center";
             const normalizedRotation = ((blockData.rotation % 360) + 360) % 360;

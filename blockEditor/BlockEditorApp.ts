@@ -61,7 +61,11 @@ export class BlockEditorApp {
         // this.scheduler = new UpdateScheduler();
 
         this.canvasPanning = new CanvasPanning(
-            this.context.canvasContainer
+            this.context.canvasContainer,
+            {
+                onPan: (deltaX, deltaY) =>
+                    this.zoomController.updateCanvasAfterPan(deltaX, deltaY)
+            }
         );
 
         this.dropHandler = new CanvasDropHandler(

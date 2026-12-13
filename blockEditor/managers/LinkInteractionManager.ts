@@ -10,6 +10,7 @@ import { CanvasElement } from '../interfaces/CanvasElement';
 import { RotationDirection } from '../interfaces/Rotatable';
 import { ElementManager } from '../interfaces/ElementManager';
 import { SubsystemInteractionManager } from './SubsystemInteractionManager';
+import { getCanvasOrigin } from '../../shared/util';
 
 export class LinkInteractionManager extends ElementManager {
     public links: LinkVisual[] = [];
@@ -35,8 +36,9 @@ export class LinkInteractionManager extends ElementManager {
         this.canvas = canvas;
         this.blockInteractionManager = blockInteractionManager;
         this.getZoomLevelReal = getZoomLevelReal;
-        this.canvasResizeObserver = new ResizeObserver(() => this.updateLinksSvgViewport());
+        this.canvasResizeObserver = new ResizeObserver(this.updateLinksSvgViewport);
         this.canvasResizeObserver.observe(this.canvas);
+        this.canvas.addEventListener("canvasboundschange", this.updateLinksSvgViewport);
         this.blockInteractionManager.registerOnMouseDownOnPortCallback(this.onMouseDownOnPort);
         this.subsystemInteractionManager.registerOnMouseDownOnPortCallback(this.onMouseDownOnPort);
     }
@@ -215,7 +217,7 @@ export class LinkInteractionManager extends ElementManager {
         this.highlightNodesNearPorts();
     }
 
-    private updateLinksSvgViewport(): void {
+    private updateLinksSvgViewport = (): void => {
         if (!this.linksSvg) {
             return;
         }
@@ -224,11 +226,13 @@ export class LinkInteractionManager extends ElementManager {
         const height = this.canvas.clientHeight;
         this.linksSvg.style.width = `${width}px`;
         this.linksSvg.style.height = `${height}px`;
+        const worldMinX = Number.parseFloat(this.canvas.dataset.worldMinX ?? "");
+        const worldMinY = Number.parseFloat(this.canvas.dataset.worldMinY ?? "");
         this.linksSvg.setAttribute(
             "viewBox",
-            `${-width / 2} ${-height / 2} ${width} ${height}`
+            `${Number.isFinite(worldMinX) ? worldMinX : -width / 2} ${Number.isFinite(worldMinY) ? worldMinY : -height / 2} ${width} ${height}`
         );
-    }
+    };
 
     public getLinksSvg(): SVGSVGElement {
         if (!this.linksSvg) {
@@ -238,6 +242,7 @@ export class LinkInteractionManager extends ElementManager {
                 this.linksSvg.classList.add('links');
             }
         }
+        this.updateLinksSvgViewport();
         return this.linksSvg;
     }
 
@@ -394,8 +399,8 @@ export class LinkInteractionManager extends ElementManager {
             const canvasRect = this.canvas.getBoundingClientRect();
 
             const zoom = this.getZoomLevelReal();
-            const adjustedX = (e.clientX - canvasRect.left) / zoom - this.canvas.clientLeft - this.canvas.clientWidth / 2;
-            const adjustedY = (e.clientY - canvasRect.top) / zoom - this.canvas.clientTop - this.canvas.clientHeight / 2;
+            const adjustedX = (e.clientX - canvasRect.left) / zoom - this.canvas.clientLeft - getCanvasOrigin(this.canvas, "x");
+            const adjustedY = (e.clientY - canvasRect.top) / zoom - this.canvas.clientTop - getCanvasOrigin(this.canvas, "y");
 
             e.stopPropagation();
             let link = this.links.find(l => l.id === segment.linkId);

@@ -9,6 +9,7 @@ import { CommunicationManager } from "./CommunicationManager";
 import { SelectableManager } from "./SelectableManager";
 import { CanvasBounds, ZoomController } from "./ZoomController";
 import { configureSidebarResizing } from "./SidebarResizing";
+import { getCanvasOrigin } from "../../shared/util";
 
 function createIconButton(icon: string, label: string): HTMLElement {
     const button = document.createElement('vscode-button');
@@ -49,6 +50,10 @@ export class EditorRenderer {
 
         this.renderBlocks();
         this.renderSubsystems();
+        this.zoomController.setCanvasBounds(
+            this.getContentBounds(),
+            this.context.canvas
+        );
         this.renderLinks();
         // this.renderGenericElements();
 
@@ -203,8 +208,8 @@ export class EditorRenderer {
         const canvasRect = this.context.canvas.getBoundingClientRect();
         const contentLeft = canvasRect.left + this.context.canvas.clientLeft * zoom;
         const contentTop = canvasRect.top + this.context.canvas.clientTop * zoom;
-        const originX = this.context.canvas.clientWidth / 2;
-        const originY = this.context.canvas.clientHeight / 2;
+        const originX = getCanvasOrigin(this.context.canvas, "x");
+        const originY = getCanvasOrigin(this.context.canvas, "y");
         const bounds: CanvasBounds = {
             minX: Number.POSITIVE_INFINITY,
             minY: Number.POSITIVE_INFINITY,

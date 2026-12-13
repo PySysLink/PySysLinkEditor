@@ -5,7 +5,7 @@ import { CommunicationManager } from "./CommunicationManager";
 import { BlockRenderInformation, IdType, JsonData } from "../../shared/JsonTypes";
 import { isRotatable, RotationDirection } from "../interfaces/Rotatable";
 import { Copiable } from "../interfaces/Copiable";
-import { getNonce } from "../../shared/util";
+import { getCanvasOrigin, getNonce } from "../../shared/util";
 import { ElementManager } from "../interfaces/ElementManager";
 import { collectIdsInLinkData } from "../../shared/Link";
 import { LinkInteractionManager } from "../managers/LinkInteractionManager";
@@ -297,8 +297,8 @@ export class SelectableManager extends ElementManager {
         this.dragStartX = adjustedX;
         this.dragStartY = adjustedY;
     
-        this.selectionBox.style.left = `${this.canvas.clientWidth / 2 + this.dragStartX}px`;
-        this.selectionBox.style.top = `${this.canvas.clientHeight / 2 + this.dragStartY}px`;
+        this.selectionBox.style.left = `${getCanvasOrigin(this.canvas, "x") + this.dragStartX}px`;
+        this.selectionBox.style.top = `${getCanvasOrigin(this.canvas, "y") + this.dragStartY}px`;
     
         document.addEventListener('mousemove', this.onMouseMoveSelectionBox);
         document.addEventListener('mouseup', this.onMouseUpSelectionBox);
@@ -338,8 +338,8 @@ export class SelectableManager extends ElementManager {
             const scaledWidth = (adjustedX - this.dragStartX);
             const scaledHeight = (adjustedY - this.dragStartY);
 
-            this.selectionBox.style.left = `${this.canvas.clientWidth / 2 + Math.min(this.dragStartX, adjustedX)}px`;
-            this.selectionBox.style.top = `${this.canvas.clientHeight / 2 + Math.min(this.dragStartY, adjustedY)}px`;
+            this.selectionBox.style.left = `${getCanvasOrigin(this.canvas, "x") + Math.min(this.dragStartX, adjustedX)}px`;
+            this.selectionBox.style.top = `${getCanvasOrigin(this.canvas, "y") + Math.min(this.dragStartY, adjustedY)}px`;
             this.selectionBox.style.width = `${Math.abs(scaledWidth)}px`;
             this.selectionBox.style.height = `${Math.abs(scaledHeight)}px`;
     
@@ -804,8 +804,8 @@ export class SelectableManager extends ElementManager {
             this.getZoomLevelReal();
 
         return {
-            x: (x - rect.left) / zoom - this.canvas.clientLeft - this.canvas.clientWidth / 2,
-            y: (y - rect.top) / zoom - this.canvas.clientTop - this.canvas.clientHeight / 2
+            x: (x - rect.left) / zoom - this.canvas.clientLeft - getCanvasOrigin(this.canvas, "x"),
+            y: (y - rect.top) / zoom - this.canvas.clientTop - getCanvasOrigin(this.canvas, "y")
         };
     }
 

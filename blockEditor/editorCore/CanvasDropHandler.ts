@@ -1,5 +1,6 @@
 import { CommunicationManager } from "./CommunicationManager";
 import { ZoomController } from "./ZoomController";
+import { getCanvasOrigin } from "../../shared/util";
 
 interface DroppedBlockMeta {
     library: string;
@@ -160,8 +161,8 @@ export class CanvasDropHandler {
             this.zoomController.getRealZoom();
 
         return {
-            x: (e.clientX - rect.left) / zoom - this.canvas.clientLeft - this.canvas.clientWidth / 2,
-            y: (e.clientY - rect.top) / zoom - this.canvas.clientTop - this.canvas.clientHeight / 2
+            x: (e.clientX - rect.left) / zoom - this.canvas.clientLeft - getCanvasOrigin(this.canvas, "x"),
+            y: (e.clientY - rect.top) / zoom - this.canvas.clientTop - getCanvasOrigin(this.canvas, "y")
         };
     }
 }
