@@ -88,6 +88,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.labelElement.classList.add('block-label');
         this.labelElement.value = blockData.label;
         this.labelElement.readOnly = true;
+        this.labelElement.style.padding = '1px 4px';
 
         // Assemble
         this.blockElement.appendChild(this.labelElement);
@@ -386,12 +387,12 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.labelElement.style.left = `${(width - labelWidth) / 2}px`;
         this.labelElement.style.textAlign = isVertical ? "right" : "center";
         this.labelElement.style.top = normalizedRotation === 180
-            ? "-26px"
+            ? "-20px"
             : normalizedRotation === 270
                 ? `-${sideOffset}px`
                 : "auto";
         this.labelElement.style.bottom = normalizedRotation === 0
-            ? "-26px"
+            ? "-20px"
             : normalizedRotation === 90
                 ? `-${sideOffset}px`
                 : "auto";

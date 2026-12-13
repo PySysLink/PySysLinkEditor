@@ -13,9 +13,9 @@ Blocks:
   - FullySupportedSignalValue.double
 - DataTypeCategory[string]: FullySupportedSignalValue
   DataType[string]: double
-  Value[double]: 1.0
+  Value[double]: 6.0
   Id[string]: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-  Name[string]: Constant
+  Name[string]: K
   BlockType[string]: BasicCpp
   BlockClass[string]: BasicBlocks/Constant
   InputPortNumber[int]: 0
@@ -41,12 +41,16 @@ Blocks:
   Gains[vector<double>]:
   - 1.0
   - 1.0
+  - 1.0
+  - 1.0
   Id[string]: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
   Name[string]: Adder
   BlockType[string]: BasicCpp
   BlockClass[string]: BasicBlocks/Adder
-  InputPortNumber[int]: 2
+  InputPortNumber[int]: 4
   InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  - FullySupportedSignalValue.double
   - FullySupportedSignalValue.double
   - FullySupportedSignalValue.double
   OutputPortNumber[int]: 1
@@ -62,24 +66,30 @@ Blocks:
   OutputPortNumber[int]: 0
   OutputPortTypes[vector<string>]: []
 Links:
-- Id[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_NwYlqY8STnUFTMoOHPwoEaLHYvX8JWWT
-  Name[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_NwYlqY8STnUFTMoOHPwoEaLHYvX8JWWT
-  SourceBlockId[string]: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
-  SourcePortIdx[int]: 0
-  DestinationBlockId[string]: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
-  DestinationPortIdx[int]: 0
 - Id[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_gTsniltR0l3sWzDbw9wIVQ3uyN32jiJD
   Name[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_gTsniltR0l3sWzDbw9wIVQ3uyN32jiJD
   SourceBlockId[string]: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
   DestinationPortIdx[int]: 1
-- Id[string]: HG6iQjRCagRymzjiEzlVaHMxegYXRAWG_1JsRpLKon2h6oKjgM4URTvIjI57TIms3
-  Name[string]: HG6iQjRCagRymzjiEzlVaHMxegYXRAWG_1JsRpLKon2h6oKjgM4URTvIjI57TIms3
-  SourceBlockId[string]: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+- Id[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_NwYlqY8STnUFTMoOHPwoEaLHYvX8JWWT
+  Name[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_NwYlqY8STnUFTMoOHPwoEaLHYvX8JWWT
+  SourceBlockId[string]: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
   SourcePortIdx[int]: 0
-  DestinationBlockId[string]: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+  DestinationBlockId[string]: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
   DestinationPortIdx[int]: 0
+- Id[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_hDYBa27G9v5E3hNDanrnIG1ygRxs7Zn3
+  Name[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_hDYBa27G9v5E3hNDanrnIG1ygRxs7Zn3
+  SourceBlockId[string]: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+  DestinationPortIdx[int]: 2
+- Id[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_Xn29bvPPTFnQjNUmbonBIXXA8vxjf6Z3
+  Name[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_Xn29bvPPTFnQjNUmbonBIXXA8vxjf6Z3
+  SourceBlockId[string]: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
+  DestinationPortIdx[int]: 3
 - Id[string]: QbHGzgmuybPMEa6V3E0NWzqEHdwPFyjN_DlltcLPPdUUSIYRLYCzBO5IEeDduujsu
   Name[string]: QbHGzgmuybPMEa6V3E0NWzqEHdwPFyjN_DlltcLPPdUUSIYRLYCzBO5IEeDduujsu
   SourceBlockId[string]: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
@@ -91,4 +101,10 @@ Links:
   SourceBlockId[string]: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU
+  DestinationPortIdx[int]: 0
+- Id[string]: D14Ssn86ly6XWUCWzahZ3KYjidsvbjI1_a3IR4mfA58eu6IH9VSfKMgOPb4x2jWGg
+  Name[string]: D14Ssn86ly6XWUCWzahZ3KYjidsvbjI1_a3IR4mfA58eu6IH9VSfKMgOPb4x2jWGg
+  SourceBlockId[string]: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
   DestinationPortIdx[int]: 0
