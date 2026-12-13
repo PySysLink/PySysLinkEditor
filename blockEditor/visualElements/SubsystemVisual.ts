@@ -87,6 +87,10 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         this.subsystemElement.appendChild(this.labelElement);
 
         this.subsystemElement.addEventListener('dblclick', (e: MouseEvent) => {
+            if (e.button !== 0) {
+                return;
+            }
+
             this.onDoubleClickCallbacks.forEach(cb => cb(e, this));
         });
 

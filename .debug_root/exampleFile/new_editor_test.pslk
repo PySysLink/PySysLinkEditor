@@ -1,5 +1,5 @@
 {
-  "version": 48,
+  "version": 20,
   "blocks": [
     {
       "id": "zNqva8esrmuL1KRN0xvINCaCoPxH6O1e",
@@ -681,8 +681,8 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Adder",
       "label": "Wololo",
-      "x": 850,
-      "y": 170,
+      "x": 870,
+      "y": 180,
       "rotation": 0,
       "inputPorts": 2,
       "outputPorts": 1,
@@ -762,7 +762,9 @@
         "output_port_labels": [
           null
         ],
-        "additional_properties": {}
+        "additional_properties": {},
+        "width": 60,
+        "height": 60
       }
     }
   ],

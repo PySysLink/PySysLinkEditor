@@ -197,7 +197,7 @@ export class SelectableManager extends ElementManager {
             this.communicationManager.print(`[link log]: Ctrl + Left Click ignored`);
             return;
         }
-        if (e.button !== 1) {
+        if (e.button === 0) {
             this.communicationManager.print(`button not 1`);
             let wasSelectableSelected = selectable.isSelected();
             if (!selectable.isSelected()) {
@@ -274,13 +274,15 @@ export class SelectableManager extends ElementManager {
     };
 
     private onMouseDownInCanvas = (e: MouseEvent): void => {
-        this.onMouseUpSelectionBox(); // To clear badly remobed boxes
-        if (e.button !== 1) {
-            if (e.target !== this.canvas) {
-                return; // Ignore clicks on child elements
-            }
-            this.startBoxSelection(e);
+        if (e.button !== 0) {
+            return;
         }
+
+        this.onMouseUpSelectionBox(); // To clear badly remobed boxes
+        if (e.target !== this.canvas) {
+            return; // Ignore clicks on child elements
+        }
+        this.startBoxSelection(e);
     };
 
     private startBoxSelection(e: MouseEvent): void {
@@ -537,6 +539,10 @@ export class SelectableManager extends ElementManager {
 
 
     public startResize = (resizeableId: IdType, e: MouseEvent, mode: ResizeMode): void => {
+        if (e.button !== 0) {
+            return;
+        }
+
         e.preventDefault();
         e.stopPropagation();
 

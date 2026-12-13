@@ -6,6 +6,10 @@ export function configureSidebarResizing() {
     let dragging = false;
 
     resizer.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) {
+            return;
+        }
+
         e.preventDefault();
         e.stopPropagation();
         dragging = true;

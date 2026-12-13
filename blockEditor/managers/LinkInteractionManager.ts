@@ -117,6 +117,10 @@ export class LinkInteractionManager extends ElementManager {
     }
 
     private onMouseDownOnPort = (elementId: IdType, e: any, portType: "input" | "output", portIndex: number): void => {
+        if (e.button !== 0) {
+            return;
+        }
+
         let isLinkOnNode = false;
         this.communicationManager.print(`[link log] Checking if block already have connection`);
 

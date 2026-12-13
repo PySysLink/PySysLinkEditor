@@ -180,6 +180,10 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
             e.stopPropagation();
         });
         this.labelElement.addEventListener('dblclick', (e: MouseEvent) => {
+            if (e.button !== 0) {
+                return;
+            }
+
             e.preventDefault();
             e.stopPropagation();
             this.beginLabelEdit();
@@ -203,6 +207,10 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         });
 
         this.blockElement.addEventListener('dblclick', (e: MouseEvent) => {
+            if (e.button !== 0) {
+                return;
+            }
+
             this.onDoubleClickCallbacks.forEach(cb => cb(e, this));
         });
 
