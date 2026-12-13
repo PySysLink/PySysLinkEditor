@@ -1,5 +1,5 @@
 import asyncio
-import dataclasses
+
 from enum import Enum
 import json
 import os
@@ -170,9 +170,10 @@ class EnumEncoder(json.JSONEncoder):
 
 async def get_libraries(pslkPath: str):
     print("get_libraries on pysyslink_server called")
-    libraries = get_toolkit().get_available_block_libraries(get_toolkit_config_path(pslkPath))
-    # Return only essential information
-    return json.dumps([dataclasses.asdict(library) for library in libraries], cls=EnumEncoder)
+    libraries = get_toolkit().get_available_block_libraries_with_previews(
+        get_toolkit_config_path(pslkPath)
+    )
+    return json.dumps(libraries, cls=EnumEncoder)
 
 async def get_block_render_information(block: str, pslkPath: str):
     render_information = get_toolkit().get_block_render_information(get_toolkit_config_path(pslkPath), block, pslkPath)

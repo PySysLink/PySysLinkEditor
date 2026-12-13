@@ -8,6 +8,83 @@ import { Rotatable } from "../interfaces/Rotatable";
 import { Selectable } from "../interfaces/Selectable";
 import { renderBlockText } from "./BlockTextRenderer";
 
+function createTriangleShapeElement(): SVGSVGElement {
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNamespace, "svg");
+    svg.classList.add("block-triangle-shape");
+    svg.setAttribute("viewBox", "0 0 120 60");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+
+    const path = document.createElementNS(svgNamespace, "path");
+    path.setAttribute(
+        "d",
+        "M 6 2 L 116 27 Q 122 30 116 33 L 6 58 Q 2 59 2 55 L 2 5 Q 2 1 6 2 Z"
+    );
+    svg.appendChild(path);
+    return svg;
+}
+
+function renderBlockAppearance(
+    blockVisual: HTMLElement,
+    contentElement: HTMLElement,
+    renderInfo: BlockRenderInformation,
+    ensureTriangleShape: () => void
+): void {
+    blockVisual.classList.add(`block--${renderInfo.shape}`);
+    blockVisual.style.width = "100%";
+    blockVisual.style.height = "100%";
+    contentElement.innerHTML = "";
+
+    if (renderInfo.icon) {
+        const img = document.createElement("img");
+        img.src = renderInfo.icon;
+        img.classList.add("block-icon");
+        contentElement.appendChild(img);
+    }
+    if (renderInfo.show_image_and_text && renderInfo.icon && renderInfo.text) {
+        const text = document.createElement("div");
+        text.classList.add("block-text");
+        renderBlockText(text, renderInfo.text);
+        contentElement.appendChild(text);
+    } else if (!renderInfo.icon && renderInfo.text) {
+        const text = document.createElement("div");
+        text.classList.add("block-text");
+        renderBlockText(text, renderInfo.text);
+        contentElement.appendChild(text);
+    }
+
+    if (renderInfo.shape === "triangle") {
+        ensureTriangleShape();
+    }
+}
+
+export function createBlockPalettePreview(renderInfo: BlockRenderInformation): HTMLElement {
+    const width = renderInfo.width ?? renderInfo.default_width;
+    const height = renderInfo.height ?? renderInfo.default_height;
+    const preview = document.createElement("div");
+    preview.classList.add("block", "block-palette-preview-block");
+    preview.style.width = `${width}px`;
+    preview.style.height = `${height}px`;
+
+    const blockVisual = document.createElement("div");
+    blockVisual.classList.add("block-visual");
+    const contentElement = document.createElement("div");
+    contentElement.classList.add("block-content");
+    preview.append(blockVisual, contentElement);
+
+    renderBlockAppearance(
+        blockVisual,
+        contentElement,
+        renderInfo,
+        () => blockVisual.appendChild(createTriangleShapeElement())
+    );
+
+    const scale = Math.min(1, 60 / width, 40 / height);
+    preview.style.setProperty("--block-palette-preview-scale", String(scale));
+    return preview;
+}
+
 export class BlockVisual extends Copiable implements Movable, Rotatable, Resizeable {
     id: string;
     _isSelected: boolean = false;
@@ -454,8 +531,6 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
     private applyRenderInfo(renderInfo?: BlockRenderInformation | null) {
         this.currentRenderInfo = renderInfo;
         if (!renderInfo) {return;}
-        // Shape classes: square, circle, triangle
-        this.blockVisual.classList.add(`block--${renderInfo.shape}`);
 
         // Size constraints
         if (renderInfo.width) {
@@ -472,39 +547,12 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.blockElement.style.minHeight = `${renderInfo.min_height}px`;
         this.blockElement.style.maxWidth = `${renderInfo.max_width}px`;
         this.blockElement.style.maxHeight = `${renderInfo.max_height}px`;
-        this.blockVisual.style.width = '100%';
-        this.blockVisual.style.height = '100%';
-
-        // Content: icon, text, both
-        this.contentElement.innerHTML = '';
-        if (renderInfo.icon) {
-            const img = document.createElement('img');
-            img.src = renderInfo.icon;
-            img.classList.add('block-icon');
-            this.contentElement.appendChild(img);
-        }
-        if (renderInfo.show_image_and_text && renderInfo.icon && renderInfo.text) {
-            const txt = document.createElement('div');
-            txt.classList.add('block-text');
-            renderBlockText(txt, renderInfo.text);
-            this.contentElement.appendChild(txt);
-        } else if (!renderInfo.icon && renderInfo.text) {
-            const txt = document.createElement('div');
-            txt.classList.add('block-text');
-            renderBlockText(txt, renderInfo.text);
-            this.contentElement.appendChild(txt);
-        }
-
-        if (renderInfo.shape === "circle") {
-            this.blockVisual.classList.add('block--circle');
-        }
-        else if (renderInfo.shape === "triangle") {
-            this.blockVisual.classList.add('block--triangle');
-            this.ensureTriangleShape();
-        }
-        else {
-            this.blockVisual.classList.add('block--square');
-        }
+        renderBlockAppearance(
+            this.blockVisual,
+            this.contentElement,
+            renderInfo,
+            () => this.ensureTriangleShape()
+        );
 
         for (let i = 0; i < this.inputPorts.length; i++) {
             if (renderInfo.input_port_labels.length <= i) { break; }
@@ -522,21 +570,8 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
             return;
         }
 
-        const svgNamespace = "http://www.w3.org/2000/svg";
-        const svg = document.createElementNS(svgNamespace, "svg");
-        svg.classList.add("block-triangle-shape");
-        svg.setAttribute("viewBox", "0 0 120 60");
-        svg.setAttribute("preserveAspectRatio", "none");
-        svg.setAttribute("aria-hidden", "true");
-
-        const path = document.createElementNS(svgNamespace, "path");
-        path.setAttribute(
-            "d",
-            "M 6 2 L 116 27 Q 122 30 116 33 L 6 58 Q 2 59 2 55 L 2 5 Q 2 1 6 2 Z"
-        );
-        svg.appendChild(path);
-        this.blockVisual.appendChild(svg);
-        this.triangleShape = svg;
+        this.triangleShape = createTriangleShapeElement();
+        this.blockVisual.appendChild(this.triangleShape);
     }
 
     public select(): void {

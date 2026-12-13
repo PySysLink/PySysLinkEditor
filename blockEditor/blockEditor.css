@@ -652,3 +652,65 @@ body {
   overflow-y: auto;
   padding: 8px;
 }
+
+.block-palette-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.block-palette-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px;
+  font: inherit;
+  color: var(--vscode-foreground);
+  background: var(--vscode-button-secondaryBackground, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
+  cursor: grab;
+  user-select: none;
+}
+
+.block-palette-item:hover {
+  background: var(--vscode-button-secondaryHoverBackground, var(--vscode-button-secondaryBackground));
+  border-color: var(--vscode-focusBorder);
+}
+
+.block-palette-item:active {
+  cursor: grabbing;
+}
+
+.block-palette-item:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+.block-palette-preview-stage {
+  position: relative;
+  width: 100%;
+  height: 54px;
+  pointer-events: none;
+}
+
+.block-palette-preview-block {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--block-palette-preview-scale));
+  transform-origin: center;
+  cursor: inherit;
+}
+
+.block-palette-item-label {
+  width: 100%;
+  color: var(--vscode-foreground);
+  font-size: 0.9em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

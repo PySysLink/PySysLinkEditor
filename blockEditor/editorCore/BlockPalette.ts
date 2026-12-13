@@ -2,6 +2,7 @@
 
 import { Library } from "../../shared/BlockPalette";
 import { CommunicationManager } from "./CommunicationManager";
+import { createBlockPalettePreview } from "../visualElements/BlockVisual";
 
 
 
@@ -100,18 +101,25 @@ export class BlockPalette {
 
         // Container for the blocks
         const content = document.createElement('div');
-        content.style.display = 'flex';
-        content.style.flexWrap = 'wrap';
-        content.style.gap = '0.5rem';
-        content.style.padding = '0.75rem';
+        content.className = 'block-palette-items';
 
         lib.blockTypes.forEach((block) => {
 
-            const blockBtn = document.createElement('vscode-button');
-            blockBtn.setAttribute('appearance', 'outline');
-            blockBtn.textContent = block.name;
-
+            const blockBtn = document.createElement('button');
+            blockBtn.type = 'button';
+            blockBtn.className = 'block-palette-item';
             blockBtn.setAttribute('draggable', 'true');
+            blockBtn.setAttribute('aria-label', `Add ${block.name} block`);
+
+            const previewStage = document.createElement('div');
+            previewStage.className = 'block-palette-preview-stage';
+            previewStage.appendChild(createBlockPalettePreview(block.previewRenderInformation));
+
+            const blockLabel = document.createElement('span');
+            blockLabel.className = 'block-palette-item-label';
+            blockLabel.textContent = block.name;
+
+            blockBtn.append(previewStage, blockLabel);
 
             blockBtn.addEventListener('dragstart', (e: DragEvent) => {
 
