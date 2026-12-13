@@ -6,6 +6,7 @@ import { Resizeable, ResizeMode } from "../interfaces/Resizeable";
 import { Rotatable } from "../interfaces/Rotatable";
 import { Selectable } from "../interfaces/Selectable";
 import { BlockVisual } from "./BlockVisual";
+import { renderBlockText } from "./BlockTextRenderer";
 
 export class SubsystemVisual extends Copiable implements Movable, Rotatable, Resizeable {
     id: string;
@@ -356,7 +357,7 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         if (renderInfo.text) {
             const txt = document.createElement('div');
             txt.classList.add('block-text');
-            txt.textContent = renderInfo.text;
+            renderBlockText(txt, renderInfo.text);
             // Clear childs
             if (this.contentElement.lastChild) {
                 this.contentElement.removeChild(this.contentElement.lastChild);

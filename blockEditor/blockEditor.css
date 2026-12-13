@@ -143,6 +143,10 @@ body {
   overflow-wrap: anywhere;
 }
 
+.block-text .katex {
+  font-size: 1em;
+}
+
 .block-label {
   position: absolute;
   bottom: -26px;

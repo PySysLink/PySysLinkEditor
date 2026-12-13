@@ -6,6 +6,7 @@ import { Movable } from "../interfaces/Movable";
 import { Resizeable, ResizeMode } from "../interfaces/Resizeable";
 import { Rotatable } from "../interfaces/Rotatable";
 import { Selectable } from "../interfaces/Selectable";
+import { renderBlockText } from "./BlockTextRenderer";
 
 export class BlockVisual extends Copiable implements Movable, Rotatable, Resizeable {
     id: string;
@@ -476,12 +477,12 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         if (renderInfo.show_image_and_text && renderInfo.icon && renderInfo.text) {
             const txt = document.createElement('div');
             txt.classList.add('block-text');
-            txt.textContent = renderInfo.text;
+            renderBlockText(txt, renderInfo.text);
             this.contentElement.appendChild(txt);
         } else if (!renderInfo.icon && renderInfo.text) {
             const txt = document.createElement('div');
             txt.classList.add('block-text');
-            txt.textContent = renderInfo.text;
+            renderBlockText(txt, renderInfo.text);
             this.contentElement.appendChild(txt);
         }
 

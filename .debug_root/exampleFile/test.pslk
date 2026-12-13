@@ -1,5 +1,5 @@
 {
-  "version": 38,
+  "version": 31,
   "simulation_configuration": "lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -9,7 +9,7 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Constant",
       "label": "Constant",
-      "x": 750,
+      "x": 730,
       "y": 490,
       "rotation": 0,
       "inputPorts": 0,
@@ -979,7 +979,7 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "b",
-      "x": 1040,
+      "x": 1070,
       "y": 370,
       "rotation": 0,
       "inputPorts": 1,
@@ -1030,6 +1030,142 @@
         "output_port_labels": [],
         "additional_properties": {}
       }
+    },
+    {
+      "id": "J5dnIBE8jmgviJYxJspq44DR0RWxSzg2",
+      "blockLibrary": "core_BasicBlocks",
+      "blockType": "Gain",
+      "label": "Gain",
+      "x": 680,
+      "y": 620,
+      "rotation": 0,
+      "inputPorts": 1,
+      "outputPorts": 1,
+      "inputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "properties": {
+        "DataTypeCategory": {
+          "type": "enum",
+          "value": "FullySupportedSignalValue"
+        },
+        "DataType": {
+          "type": "enum",
+          "value": "double"
+        },
+        "Gain": {
+          "type": "DataType",
+          "value": 1
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "triangle",
+        "icon": "",
+        "text": "Gain",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 140,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 1,
+        "output_ports": 1,
+        "input_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "input_port_labels": [
+          null
+        ],
+        "output_port_labels": [
+          null
+        ],
+        "additional_properties": {}
+      }
+    },
+    {
+      "id": "I2J05XU1rWLmoTMdLGVxtSvwos7elXDN",
+      "blockLibrary": "core_BasicBlocks",
+      "blockType": "Constant",
+      "label": "Constant",
+      "x": 783.5504132231399,
+      "y": 780.8661157024799,
+      "rotation": 0,
+      "inputPorts": 0,
+      "outputPorts": 1,
+      "inputPortTypes": [],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "properties": {
+        "DataTypeCategory": {
+          "type": "enum",
+          "value": "FullySupportedSignalValue"
+        },
+        "DataType": {
+          "type": "enum",
+          "value": "double"
+        },
+        "Value": {
+          "type": "DataType",
+          "value": "5"
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "Constant",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 140,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 0,
+        "output_ports": 1,
+        "input_port_types": [],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "input_port_labels": [],
+        "output_port_labels": [
+          null
+        ],
+        "additional_properties": {}
+      }
     }
   ],
   "links": [
@@ -1037,7 +1173,7 @@
       "id": "RwSqjpBuq5DriTWVdH1gQLTd4fuRqHHx",
       "sourceId": "d0rz2HVFiJdzk0tsyGmTWz03pVNS5RaS",
       "sourcePort": 0,
-      "sourceX": 890,
+      "sourceX": 870,
       "sourceY": 520,
       "targetNodes": {
         "L63gxAGmVW0CavDlCyw9vSi7FlOSF8Tc": {
@@ -1445,7 +1581,7 @@
         "dWCqynMPNuBoU8Je8evLQm7iPCZOp39D": {
           "targetId": "2XO5aO9qrb1IgpXKsb8nNIZKReRujzKN",
           "port": 0,
-          "x": 1040,
+          "x": 1070,
           "y": 400
         }
       },
@@ -1469,7 +1605,7 @@
       "inputPortTypes": [],
       "outputPortTypes": [],
       "jsonData": {
-        "version": 37,
+        "version": 30,
         "simulation_configuration": "",
         "initialization_python_script_path": "",
         "toolkit_configuration_path": "",

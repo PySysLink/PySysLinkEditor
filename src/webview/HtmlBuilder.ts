@@ -30,6 +30,14 @@ export class HtmlBuilder {
             'blockEditor.css'
         ));
 
+        const katexStyleUri = webview.asWebviewUri(vscode.Uri.joinPath(
+            this.context.extensionUri,
+            'node_modules',
+            'katex',
+            'dist',
+            'katex.min.css'
+        ));
+
         const codiconsUri = webview.asWebviewUri(vscode.Uri.joinPath(
             this.context.extensionUri,
             'node_modules',
@@ -46,11 +54,12 @@ export class HtmlBuilder {
             <html lang="en">
             <head>
                 <meta charset="UTF-8">
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource}; font-src ${webview.cspSource}; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource}; font-src ${webview.cspSource}; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <link href="${styleResetUri}" rel="stylesheet" />
                 <link href="${styleVSCodeUri}" rel="stylesheet" />
                 <link href="${styleMainUri}" rel="stylesheet" />
+                <link href="${katexStyleUri}" rel="stylesheet" />
                 <link id="vscode-codicon-stylesheet" href="${codiconsUri}" rel="stylesheet" />
                 <title>PySysLink</title>
             </head>
