@@ -145,11 +145,18 @@ body {
 
 .block-label {
   position: absolute;
-  bottom: -20px;            /* Position below the block */
+  bottom: -26px;
   left: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  appearance: none;
+  font: inherit;
   font-size: 0.9em;
   text-align: center;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: text;
   opacity: 0.5;                /* Semi-transparent by default */
   width: 100%;             /* Match parent width */
   max-width: 100%;           /* Allow more horizontal room */
@@ -160,6 +167,12 @@ body {
   color: var(--pysyslink-block-text);
   box-sizing: border-box;
   line-height: 1.2;
+}
+
+.block-label:focus {
+  outline: 1px solid var(--vscode-focusBorder);
+  background: transparent;
+  opacity: 1;
 }
 
 .block.selected + .block-label {

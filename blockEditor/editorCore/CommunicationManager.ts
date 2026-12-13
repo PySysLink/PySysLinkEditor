@@ -13,7 +13,8 @@ import { addBlockToJson, addLinkToJson, updatePortAttachment, attachLinkToPort,
     addSubsystemToJson,
     addNewJsonToJson,
     resizeBlock,
-    resizeSubsystem} from "../../shared/JsonManager";
+    resizeSubsystem,
+    updateBlockParameters} from "../../shared/JsonManager";
 import { BlockData, IdType, JsonData, Rotation, SubsystemData } from "../../shared/JsonTypes";
 import { getNonce } from "../../shared/util";
 import { Library } from "../../shared/BlockPalette";
@@ -451,6 +452,14 @@ export class CommunicationManager {
         if (json) {
             let newJson = resizeSubsystem(json, subsystemId, width, height);
             this.setLocalJson(newJson);
+        }
+    };
+
+    public updateBlockLabel = (blockId: IdType, label: string): void => {
+        const json = this.getLocalJson();
+        const block = json?.blocks?.find(candidate => candidate.id === blockId);
+        if (json && block) {
+            this.setLocalJson(updateBlockParameters(json, { ...block, label }));
         }
     };
 

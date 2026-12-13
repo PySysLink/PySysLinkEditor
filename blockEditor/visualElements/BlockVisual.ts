@@ -25,8 +25,10 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
 
     private blockElement: HTMLElement;
     private blockVisual: HTMLElement;
-    private labelElement: HTMLElement;
+    private labelElement: HTMLInputElement;
     private contentElement: HTMLElement;
+    private originalLabel = "";
+    private isEditingLabel = false;
 
 
     inputPortNumber: number;
@@ -80,12 +82,43 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.blockElement.classList.toggle('resize-cursor-rotated', normalizedRotation === 90 || normalizedRotation === 270);
         
         // Create external label
-        this.labelElement = document.createElement('div');
+        this.labelElement = document.createElement('input');
+        this.labelElement.type = 'text';
         this.labelElement.classList.add('block-label');
-        this.labelElement.textContent = blockData.label;
+        this.labelElement.value = blockData.label;
+        this.labelElement.readOnly = true;
 
         // Assemble
         this.blockElement.appendChild(this.labelElement);
+
+        this.labelElement.addEventListener('mousedown', (e: MouseEvent) => {
+            e.stopPropagation();
+        });
+        this.labelElement.addEventListener('click', (e: MouseEvent) => {
+            e.stopPropagation();
+        });
+        this.labelElement.addEventListener('dblclick', (e: MouseEvent) => {
+            e.preventDefault();
+            e.stopPropagation();
+            this.beginLabelEdit();
+        });
+        this.labelElement.addEventListener('keydown', (e: KeyboardEvent) => {
+            if (!this.isEditingLabel) {
+                return;
+            }
+            e.stopPropagation();
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                this.labelElement.blur();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                this.labelElement.value = this.originalLabel;
+                this.labelElement.blur();
+            }
+        });
+        this.labelElement.addEventListener('blur', () => {
+            this.finishLabelEdit(communicationManager);
+        });
 
         this.blockElement.addEventListener('dblclick', (e: MouseEvent) => {
             this.onDoubleClickCallbacks.forEach(cb => cb(e, this));
@@ -344,7 +377,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         const isVertical = normalizedRotation === 90 || normalizedRotation === 270;
         const labelWidth = isVertical ? height : width;
         const labelHeight = this.labelElement.offsetHeight || 16;
-        const margin = 6;
+        const margin = 10;
         const sideOffset = margin + labelWidth / 2 + labelHeight / 2;
 
         this.labelElement.style.width = `${labelWidth}px`;
@@ -352,12 +385,12 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.labelElement.style.left = `${(width - labelWidth) / 2}px`;
         this.labelElement.style.textAlign = isVertical ? "right" : "center";
         this.labelElement.style.top = normalizedRotation === 180
-            ? "-20px"
+            ? "-26px"
             : normalizedRotation === 270
                 ? `-${sideOffset}px`
                 : "auto";
         this.labelElement.style.bottom = normalizedRotation === 0
-            ? "-20px"
+            ? "-26px"
             : normalizedRotation === 90
                 ? `-${sideOffset}px`
                 : "auto";
@@ -376,6 +409,36 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
                 label.style.transformOrigin = "center center";
             }
         });
+    }
+
+    private beginLabelEdit(): void {
+        if (this.isEditingLabel) {
+            return;
+        }
+        this.isEditingLabel = true;
+        this.originalLabel = this.labelElement.value;
+        this.labelElement.readOnly = false;
+        document.addEventListener('mousedown', this.onOutsideLabelMouseDown);
+        this.labelElement.focus();
+        this.labelElement.select();
+    }
+
+    private onOutsideLabelMouseDown = (e: MouseEvent): void => {
+        if (e.target instanceof Node && !this.labelElement.contains(e.target)) {
+            this.labelElement.blur();
+        }
+    };
+
+    private finishLabelEdit(communicationManager: CommunicationManager): void {
+        if (!this.isEditingLabel) {
+            return;
+        }
+        this.isEditingLabel = false;
+        document.removeEventListener('mousedown', this.onOutsideLabelMouseDown);
+        this.labelElement.readOnly = true;
+        if (this.labelElement.value !== this.originalLabel) {
+            communicationManager.updateBlockLabel(this.id, this.labelElement.value);
+        }
     }
 
     private applyRenderInfo(renderInfo?: BlockRenderInformation | null) {
@@ -492,7 +555,9 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
     public updateFromJson(json: JsonData, communicationManager: CommunicationManager): void {
         const blockData = json.blocks?.find((block: BlockData) => block.id === this.id);
         if (blockData) {
-            this.labelElement.textContent = blockData.label;
+            if (!this.isEditingLabel) {
+                this.labelElement.value = blockData.label;
+            }
             this.blockElement.style.left = `calc(50% + ${blockData.x}px)`;
             this.blockElement.style.top = `calc(50% + ${blockData.y}px)`;
             this.blockElement.style.transform = `rotate(${blockData.rotation}deg)`;
