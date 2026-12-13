@@ -112,22 +112,20 @@ export class EditorRenderer {
 
         this.context.topControls.innerHTML = '';
 
-        const btnZoomIn = createIconButton('zoom-in', 'Zoom in');
-        const btnZoomOut = createIconButton('zoom-out', 'Zoom out');
+        const btnZoomArea = createIconButton('zoom-in', 'Zoom to area');
         const btnResetZoom = createIconButton('refresh', 'Reset zoom');
         const btnToggleBlockPalette = createIconButton('layout-sidebar-right', 'Toggle block palette');
         const btnActivateGridSnapping: any = document.createElement('vscode-checkbox');
         btnActivateGridSnapping.setAttribute('aria-label', 'Grid Snapping');
         btnActivateGridSnapping.checked = this.systems.selectableManager.isGridSnappingActive();
 
-        btnZoomIn.addEventListener('click', () => this.zoomController.zoomIn());
-        btnZoomOut.addEventListener('click', () => this.zoomController.zoomOut());
+        btnZoomArea.addEventListener('click', () => this.zoomController.toggleAreaZoom());
         btnResetZoom.addEventListener('click', () => this.fitViewToContent());
         btnActivateGridSnapping.addEventListener('change', () => {
             this.systems.selectableManager.toggleGridSnapping(btnActivateGridSnapping.checked);
         });
 
-        this.context.canvasControls.replaceChildren(btnZoomIn, btnZoomOut, btnResetZoom);
+        this.context.canvasControls.replaceChildren(btnZoomArea, btnResetZoom);
 
         const fileSelectors = document.createElement('div');
         fileSelectors.className = 'toolbar-file-selectors';

@@ -94,6 +94,25 @@ body {
     cursor: grab;
 }
 
+.canvas-container.zoom-area-mode,
+.canvas-container.zoom-area-mode * {
+    cursor: zoom-in !important;
+}
+
+.canvas-container.zoom-area-selecting,
+.canvas-container.zoom-area-selecting * {
+    cursor: crosshair !important;
+}
+
+.zoom-area-selection {
+    position: fixed;
+    z-index: 1000;
+    box-sizing: border-box;
+    border: 1px solid var(--vscode-focusBorder);
+    background: var(--pysyslink-selection-fill);
+    pointer-events: none;
+}
+
 .canvas {
     position: relative;
     scale: 0.5;

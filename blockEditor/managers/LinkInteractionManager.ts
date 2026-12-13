@@ -18,6 +18,7 @@ export class LinkInteractionManager extends ElementManager {
     private getZoomLevelReal: () => number;
 
     private canvas: HTMLElement;
+    private readonly canvasResizeObserver: ResizeObserver;
     private communicationManager: CommunicationManager;
 
     private blockInteractionManager: BlockInteractionManager;
@@ -34,6 +35,8 @@ export class LinkInteractionManager extends ElementManager {
         this.canvas = canvas;
         this.blockInteractionManager = blockInteractionManager;
         this.getZoomLevelReal = getZoomLevelReal;
+        this.canvasResizeObserver = new ResizeObserver(() => this.updateLinksSvgViewport());
+        this.canvasResizeObserver.observe(this.canvas);
         this.blockInteractionManager.registerOnMouseDownOnPortCallback(this.onMouseDownOnPort);
         this.subsystemInteractionManager.registerOnMouseDownOnPortCallback(this.onMouseDownOnPort);
     }
@@ -183,12 +186,7 @@ export class LinkInteractionManager extends ElementManager {
             this.linksSvg.removeChild(this.linksSvg.firstChild);
         }
 
-        this.linksSvg.style.width = `${this.canvas.clientWidth}px`;
-        this.linksSvg.style.height = `${this.canvas.clientHeight}px`;
-        this.linksSvg.setAttribute(
-            "viewBox",
-            `${-this.canvas.clientWidth / 2} ${-this.canvas.clientHeight / 2} ${this.canvas.clientWidth} ${this.canvas.clientHeight}`
-        );
+        this.updateLinksSvgViewport();
         this.linksSvg.style.transform = this.canvas.style.transform; // Match the canvas transform (e.g., scale)
 
         json.links?.forEach(linkData => {
@@ -211,6 +209,21 @@ export class LinkInteractionManager extends ElementManager {
         this.links.forEach(link => link.addToSvg(this.linksSvg));
 
         this.highlightNodesNearPorts();
+    }
+
+    private updateLinksSvgViewport(): void {
+        if (!this.linksSvg) {
+            return;
+        }
+
+        const width = this.canvas.clientWidth;
+        const height = this.canvas.clientHeight;
+        this.linksSvg.style.width = `${width}px`;
+        this.linksSvg.style.height = `${height}px`;
+        this.linksSvg.setAttribute(
+            "viewBox",
+            `${-width / 2} ${-height / 2} ${width} ${height}`
+        );
     }
 
     public getLinksSvg(): SVGSVGElement {

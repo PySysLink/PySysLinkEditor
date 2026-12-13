@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 48,
   "blocks": [
     {
       "id": "zNqva8esrmuL1KRN0xvINCaCoPxH6O1e",
@@ -334,7 +334,7 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 1200,
+      "x": 1240,
       "y": 400,
       "rotation": 0,
       "inputPorts": 1,
@@ -383,7 +383,9 @@
           null
         ],
         "output_port_labels": [],
-        "additional_properties": {}
+        "additional_properties": {},
+        "width": 100,
+        "height": 60
       }
     },
     {
@@ -391,7 +393,7 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Gain",
       "label": "Gain",
-      "x": 1090,
+      "x": 1140,
       "y": 280,
       "rotation": 0,
       "inputPorts": 1,
@@ -466,7 +468,7 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Integrator",
       "label": "Integrator",
-      "x": 720,
+      "x": 730,
       "y": 280,
       "rotation": 0,
       "inputPorts": 1,
@@ -895,7 +897,7 @@
         "N8Dh9OY9ZRoTHUOUyFUC9n9cpV5uoipy": {
           "targetId": "JOYwrKXFLDfwqPNBIMawspCFLb4Z6COU",
           "port": 0,
-          "x": 1200,
+          "x": 1240,
           "y": 430
         }
       },
@@ -931,7 +933,7 @@
       "id": "Eq7uFhWs92DQWQK8b3AseJGC332fJ883",
       "sourceId": "14yt5J51QGrD45lYpIj5GJQiJlBbmXdN",
       "sourcePort": 0,
-      "sourceX": 780,
+      "sourceX": 790,
       "sourceY": 310,
       "targetNodes": {
         "kF4b8pwuJaEZykzhDnfaO206Xoz2iY03": {
@@ -958,12 +960,33 @@
         "w18BlSVqlXgwTK1k1HSvnr3W2EPXFOjJ": {
           "targetId": "MMNVa2OP3lUIoQBP4FyDLUZywgwVI4cQ",
           "port": 0,
-          "x": 1090,
+          "x": 1140,
           "y": 310
         }
       },
       "segmentNode": {
         "id": "w18BlSVqlXgwTK1k1HSvnr3W2EPXFOjJ",
+        "orientation": "Horizontal",
+        "xOrY": 310,
+        "children": []
+      }
+    },
+    {
+      "id": "1Oonun7iIDN7lFB5aJk3cMefvDhyF1DE",
+      "sourceId": "QD3NUNFacdHYY7Cz6yRzVEqvm0czwxXh",
+      "sourcePort": 0,
+      "sourceX": 600,
+      "sourceY": 310,
+      "targetNodes": {
+        "0MJa8NhIywikFR5K9BpKmwu8AVivT4lJ": {
+          "targetId": "14yt5J51QGrD45lYpIj5GJQiJlBbmXdN",
+          "port": 0,
+          "x": 730,
+          "y": 310
+        }
+      },
+      "segmentNode": {
+        "id": "0MJa8NhIywikFR5K9BpKmwu8AVivT4lJ",
         "orientation": "Horizontal",
         "xOrY": 310,
         "children": []
