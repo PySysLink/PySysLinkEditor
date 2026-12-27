@@ -362,6 +362,9 @@ export function mountCodeEditors(root: HTMLElement, onChange?: () => void): void
             language: languageSelect.value,
             theme: 'vs-dark',
             automaticLayout: true,
+            // VS Code pastes in webviews with document.execCommand('paste'), which only works
+            // if the editor takes its input from a text area.
+            editContext: false,
             minimap: {
                 enabled: false
             },

@@ -13,7 +13,7 @@ Blocks:
   - FullySupportedSignalValue.double
 - DataTypeCategory[string]: FullySupportedSignalValue
   DataType[string]: double
-  Value[double]: 6.0
+  Value[double]: 66666.0
   Id[string]: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
   Name[string]: K
   BlockType[string]: BasicCpp
@@ -65,6 +65,56 @@ Blocks:
   - FullySupportedSignalValue.double
   OutputPortNumber[int]: 0
   OutputPortTypes[vector<string>]: []
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: double
+  Value[double]: 1.0
+  Id[string]: QD3NUNFacdHYY7Cz6yRzVEqvm0czwxXh
+  Name[string]: Constant
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Constant
+  InputPortNumber[int]: 0
+  InputPortTypes[vector<string>]: []
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+- PythonFilePath[string]: /home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/build/python/new_editor_test-611af1f01e75/ec31255ea51c/embedded_block.py
+  EntryPoint[string]: compute_outputs
+  Parameters[string]: '{}'
+  PythonVersion[string]: '3.11'
+  PythonEnvironment[string]: ''
+  SampleTime[double]: -1.0
+  Id[string]: YA31Am8XVeuoSp2ErWzeKZyLscWwbRkh
+  Name[string]: PythonBlockEmbedded
+  BlockType[string]: BasicPython
+  BlockClass[string]: BasicBlocksPython/BasicPython
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+- Id[string]: wnsVSOKX119GXNWv7y2zgaHFH9xVWNix
+  Name[string]: Scope scope Display 1
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Display
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 0
+  OutputPortTypes[vector<string>]: []
+- InitialValue[double]: 0.0
+  ContinuousSampleTimeGroup[int]: 1
+  ZeroCrossingDetection[bool]: true
+  Id[string]: AjZikGzNwLGkyi4pQnK4VQed7hIjoNdJ
+  Name[string]: Integrator
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Integrator
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
 Links:
 - Id[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_gTsniltR0l3sWzDbw9wIVQ3uyN32jiJD
   Name[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_gTsniltR0l3sWzDbw9wIVQ3uyN32jiJD
@@ -84,8 +134,8 @@ Links:
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: 5I1u5eqbc3KzX1efaQtPpeAh8V3actX9
   DestinationPortIdx[int]: 3
-- Id[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_TC7zNQAvk2mN2OspVY4K5j079kvPXgJf
-  Name[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_TC7zNQAvk2mN2OspVY4K5j079kvPXgJf
+- Id[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_WzLCv3858SVQABj8ewcUoZZDOVCFQTMn
+  Name[string]: KEPeJmLPSFdfZpzLZuXwcRq8gLL5bA1y_WzLCv3858SVQABj8ewcUoZZDOVCFQTMn
   SourceBlockId[string]: DHdzkcQV0PRuaIeQbm2rpMfDV7h6j8ks
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
@@ -107,4 +157,22 @@ Links:
   SourceBlockId[string]: zNqva8esrmuL1KRN0xvINCaCoPxH6O1e
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: V0yRLWQAyq2oQHV2MZXDsKqjUMiAPn95
+  DestinationPortIdx[int]: 0
+- Id[string]: Eq7uFhWs92DQWQK8b3AseJGC332fJ883_DreU7GfjLyDGTpFR0QI6vKLVlV56bdjR
+  Name[string]: Eq7uFhWs92DQWQK8b3AseJGC332fJ883_DreU7GfjLyDGTpFR0QI6vKLVlV56bdjR
+  SourceBlockId[string]: AjZikGzNwLGkyi4pQnK4VQed7hIjoNdJ
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: YA31Am8XVeuoSp2ErWzeKZyLscWwbRkh
+  DestinationPortIdx[int]: 0
+- Id[string]: 1Oonun7iIDN7lFB5aJk3cMefvDhyF1DE_0MJa8NhIywikFR5K9BpKmwu8AVivT4lJ
+  Name[string]: 1Oonun7iIDN7lFB5aJk3cMefvDhyF1DE_0MJa8NhIywikFR5K9BpKmwu8AVivT4lJ
+  SourceBlockId[string]: QD3NUNFacdHYY7Cz6yRzVEqvm0czwxXh
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: AjZikGzNwLGkyi4pQnK4VQed7hIjoNdJ
+  DestinationPortIdx[int]: 0
+- Id[string]: AWD5dg4dIJQMUp9vwf35EJ6vHu9Olwx5_XqpfWNA3Ajv7eEe6NUuiWyTpDWKeWXQu
+  Name[string]: AWD5dg4dIJQMUp9vwf35EJ6vHu9Olwx5_XqpfWNA3Ajv7eEe6NUuiWyTpDWKeWXQu
+  SourceBlockId[string]: YA31Am8XVeuoSp2ErWzeKZyLscWwbRkh
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: wnsVSOKX119GXNWv7y2zgaHFH9xVWNix
   DestinationPortIdx[int]: 0
