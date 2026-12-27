@@ -1,0 +1,419 @@
+{
+  "version": 512,
+  "blocks": [
+    {
+      "id": "Veeyc2Pulv0jJmCrXQ3bf6R6Uo1xCdFA",
+      "blockLibrary": "core_BasicBlocks",
+      "blockType": "Constant",
+      "label": "Constant",
+      "x": 990,
+      "y": 510,
+      "rotation": 0,
+      "inputPorts": 0,
+      "outputPorts": 1,
+      "inputPortTypes": [],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "properties": {
+        "DataTypeCategory": {
+          "type": "enum",
+          "value": "FullySupportedSignalValue",
+          "metadata": {
+            "options": [
+              "Inherited",
+              "FullySupportedSignalValue"
+            ]
+          }
+        },
+        "DataType": {
+          "type": "enum",
+          "value": "double",
+          "metadata": {
+            "options": [
+              "int",
+              "double",
+              "bool",
+              "complex_double",
+              "string",
+              "matrix<int>",
+              "matrix<double>",
+              "matrix<bool>",
+              "matrix<complex_double>"
+            ]
+          }
+        },
+        "Value": {
+          "type": "DataType",
+          "value": 1
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "1",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 80,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 0,
+        "output_ports": 1,
+        "input_port_types": [],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "input_port_labels": [],
+        "output_port_labels": [
+          null
+        ],
+        "additional_properties": {}
+      }
+    },
+    {
+      "id": "v5LwMOlROhA3N3ZVFysrgKcnautEXBi1",
+      "blockLibrary": "scope_library",
+      "blockType": "scope",
+      "label": "scope",
+      "x": 1550,
+      "y": 510,
+      "rotation": 0,
+      "inputPorts": 1,
+      "outputPorts": 0,
+      "inputPortTypes": [
+        {
+          "port_category": "Inherited",
+          "inheritance_group": 0,
+          "supported_port_types_for_inheritance": [
+            "FullySupportedSignalValueType.Any"
+          ]
+        }
+      ],
+      "outputPortTypes": [],
+      "properties": {
+        "InputPortNumber": {
+          "type": "int",
+          "value": 1
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "static",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": true,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, '-*', label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n\nplt.grid()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          },
+          "language": "python"
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "scope",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 140,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 1,
+        "output_ports": 0,
+        "input_port_types": [
+          {
+            "port_category": "Inherited",
+            "inheritance_group": 0,
+            "supported_port_types_for_inheritance": [
+              "FullySupportedSignalValueType.Any"
+            ]
+          }
+        ],
+        "output_port_types": [],
+        "input_port_labels": [
+          null
+        ],
+        "output_port_labels": [],
+        "additional_properties": {}
+      }
+    },
+    {
+      "id": "trWTE8Sua7OquHUyzdL95DrLQy5TWlDY",
+      "blockLibrary": "core_BasicBlocks",
+      "blockType": "Accumulator",
+      "label": "Accumulator",
+      "x": 1130,
+      "y": 510,
+      "rotation": 0,
+      "inputPorts": 1,
+      "outputPorts": 1,
+      "inputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "properties": {
+        "DataTypeCategory": {
+          "type": "enum",
+          "value": "FullySupportedSignalValue",
+          "metadata": {
+            "options": [
+              "Inherited",
+              "FullySupportedSignalValue"
+            ]
+          }
+        },
+        "DataType": {
+          "type": "enum",
+          "value": "double",
+          "metadata": {
+            "options": [
+              "int",
+              "double",
+              "bool",
+              "complex_double",
+              "string",
+              "matrix<int>",
+              "matrix<double>",
+              "matrix<bool>",
+              "matrix<complex_double>"
+            ]
+          }
+        },
+        "InitialValue": {
+          "type": "DataType",
+          "value": "0"
+        },
+        "SampleTime": {
+          "type": "DataType",
+          "value": "1"
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "Accumulator",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 140,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 1,
+        "output_ports": 1,
+        "input_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "input_port_labels": [
+          null
+        ],
+        "output_port_labels": [
+          null
+        ],
+        "additional_properties": {}
+      }
+    },
+    {
+      "id": "6pOSLCTTiugW4GbzLWLPjH1FoWNjQu45",
+      "blockLibrary": "core_BasicBlocks",
+      "blockType": "Integrator",
+      "label": "Integrator",
+      "x": 1350,
+      "y": 510,
+      "rotation": 0,
+      "inputPorts": 1,
+      "outputPorts": 1,
+      "inputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "properties": {
+        "InitialValue": {
+          "type": "double",
+          "value": 0
+        },
+        "ContinuousSampleTimeGroup": {
+          "type": "int",
+          "value": 1
+        },
+        "ZeroCrossingDetection": {
+          "type": "bool",
+          "value": true,
+          "metadata": {
+            "description": "Make the solver step exactly when the integrator value crosses zero"
+          }
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "$\\int \\mathrm{d}t$",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 60,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 1,
+        "output_ports": 1,
+        "input_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "input_port_labels": [
+          null
+        ],
+        "output_port_labels": [
+          null
+        ],
+        "additional_properties": {}
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "74FujxacQetJ6nX8pYTslSvftLJ7Qxjk",
+      "sourceId": "Veeyc2Pulv0jJmCrXQ3bf6R6Uo1xCdFA",
+      "sourcePort": 0,
+      "sourceX": 1070,
+      "sourceY": 540,
+      "targetNodes": {
+        "rwTWSIw9AdHq3EZQmde2J5IXLe4sSRu3": {
+          "targetId": "trWTE8Sua7OquHUyzdL95DrLQy5TWlDY",
+          "port": 0,
+          "x": 1130,
+          "y": 540
+        }
+      },
+      "segmentNode": {
+        "id": "rwTWSIw9AdHq3EZQmde2J5IXLe4sSRu3",
+        "orientation": "Horizontal",
+        "xOrY": 540,
+        "children": []
+      }
+    },
+    {
+      "id": "vS5KxPOxdkKCqiNcMJLddwBZJ3JX7CKO",
+      "sourceId": "trWTE8Sua7OquHUyzdL95DrLQy5TWlDY",
+      "sourcePort": 0,
+      "sourceX": 1270,
+      "sourceY": 540,
+      "targetNodes": {
+        "RtT5K3nXgMwj7GnuEZQIz9TEvLzrZiKQ": {
+          "targetId": "6pOSLCTTiugW4GbzLWLPjH1FoWNjQu45",
+          "port": 0,
+          "x": 1350,
+          "y": 540
+        }
+      },
+      "segmentNode": {
+        "id": "RtT5K3nXgMwj7GnuEZQIz9TEvLzrZiKQ",
+        "orientation": "Horizontal",
+        "xOrY": 540,
+        "children": []
+      }
+    },
+    {
+      "id": "KImNi4UCaZkyGf78tWWiPgKo7u47dLgw",
+      "sourceId": "6pOSLCTTiugW4GbzLWLPjH1FoWNjQu45",
+      "sourcePort": 0,
+      "sourceX": 1410,
+      "sourceY": 540,
+      "targetNodes": {
+        "VwHGKLqKlhAbAOLymZN0ICUZ19SbSa3H": {
+          "targetId": "v5LwMOlROhA3N3ZVFysrgKcnautEXBi1",
+          "port": 0,
+          "x": 1550,
+          "y": 540
+        }
+      },
+      "segmentNode": {
+        "id": "VwHGKLqKlhAbAOLymZN0ICUZ19SbSa3H",
+        "orientation": "Horizontal",
+        "xOrY": 540,
+        "children": []
+      }
+    }
+  ],
+  "subsystems": [],
+  "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
+  "initialization_python_script_path": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/initParam.py",
+  "toolkit_configuration_path": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/toolkit_config.yaml"
+}

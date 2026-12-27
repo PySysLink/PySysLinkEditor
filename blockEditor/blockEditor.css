@@ -677,8 +677,63 @@ body {
 
 #block-palette-content {
   flex: 1;
-  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 8px;
+}
+
+.block-palette-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.block-palette-header h2 {
+  margin: 0;
+}
+
+.block-palette-show-hidden {
+  margin-bottom: 0.5rem;
+}
+
+.block-palette-show-hidden[hidden] {
+  display: none;
+}
+
+.block-palette-sections {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.block-palette-category {
+  margin-bottom: 0.75rem;
+  padding: 0.25rem 0;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
+}
+
+.block-palette-category > summary {
+  padding: 0.5rem 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+}
+
+.block-palette-subcategory {
+  border-top: 1px solid var(--vscode-panel-border);
+}
+
+.block-palette-subcategory > summary {
+  padding: 0.4rem 0.75rem 0.4rem 1.5rem;
+  cursor: pointer;
+  user-select: none;
+  overflow-wrap: anywhere;
 }
 
 .block-palette-items {
@@ -704,6 +759,10 @@ body {
   border-radius: 4px;
   cursor: grab;
   user-select: none;
+}
+
+.block-palette-item--hidden {
+  border-style: dashed;
 }
 
 .block-palette-item:hover {

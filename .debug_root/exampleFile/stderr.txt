@@ -1,0 +1,1 @@
+Error: Incompatible sample times: Continuous and discrete types cannot mix.

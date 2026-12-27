@@ -1,5 +1,5 @@
 {
-  "version": 55,
+  "version": 7,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -9,7 +9,7 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Constant",
       "label": "Constant",
-      "x": 70,
+      "x": 40,
       "y": 280,
       "rotation": 0,
       "inputPorts": 0,
@@ -39,10 +39,10 @@
       "blockRenderInformation": {
         "shape": "square",
         "icon": "",
-        "text": "Constant",
+        "text": "-1000",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 80,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -96,6 +96,37 @@
         "InputPortNumber": {
           "type": "int",
           "value": "2"
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": false,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -161,6 +192,37 @@
         "InputPortNumber": {
           "type": "int",
           "value": 1
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": false,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -199,7 +261,7 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Integrator",
       "label": "Integrator",
-      "x": 260,
+      "x": 200,
       "y": 280,
       "rotation": 0,
       "inputPorts": 1,
@@ -221,20 +283,59 @@
       "properties": {
         "InitialValue": {
           "type": "double",
-          "value": "5"
+          "value": 5
         },
         "ContinuousSampleTimeGroup": {
           "type": "int",
-          "value": "1"
+          "value": 1
+        },
+        "DataType": {
+          "type": "enum",
+          "value": "double",
+          "metadata": {
+            "options": [
+              "double",
+              "matrix<double>"
+            ]
+          }
+        },
+        "LimitOutput": {
+          "type": "bool",
+          "value": false
+        },
+        "UpperLimit": {
+          "type": "double",
+          "value": 1,
+          "metadata": {
+            "visibleWhen": {
+              "LimitOutput": true
+            }
+          }
+        },
+        "LowerLimit": {
+          "type": "double",
+          "value": -1,
+          "metadata": {
+            "visibleWhen": {
+              "LimitOutput": true
+            }
+          }
+        },
+        "ZeroCrossingDetection": {
+          "type": "bool",
+          "value": true,
+          "metadata": {
+            "description": "Make the solver step exactly when the integrator value crosses zero, or reaches or leaves its limits"
+          }
         }
       },
       "blockRenderInformation": {
         "shape": "square",
         "icon": "",
-        "text": "Integrator",
+        "text": "$\\int \\mathrm{d}t$",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 60,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -262,7 +363,9 @@
         "output_port_labels": [
           null
         ],
-        "additional_properties": {}
+        "additional_properties": {},
+        "width": 140,
+        "height": 60
       }
     },
     {
@@ -368,6 +471,37 @@
         "InputPortNumber": {
           "type": "int",
           "value": 1
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": false,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -425,6 +559,37 @@
         "InputPortNumber": {
           "type": "int",
           "value": 1
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": false,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -463,7 +628,7 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Constant",
       "label": "Constant",
-      "x": 160,
+      "x": 120,
       "y": 540,
       "rotation": 0,
       "inputPorts": 0,
@@ -493,10 +658,10 @@
       "blockRenderInformation": {
         "shape": "square",
         "icon": "",
-        "text": "Constant",
+        "text": "6",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 80,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -546,20 +711,59 @@
       "properties": {
         "InitialValue": {
           "type": "double",
-          "value": "5"
+          "value": 5
         },
         "ContinuousSampleTimeGroup": {
           "type": "int",
-          "value": "1"
+          "value": 1
+        },
+        "DataType": {
+          "type": "enum",
+          "value": "double",
+          "metadata": {
+            "options": [
+              "double",
+              "matrix<double>"
+            ]
+          }
+        },
+        "LimitOutput": {
+          "type": "bool",
+          "value": false
+        },
+        "UpperLimit": {
+          "type": "double",
+          "value": 1,
+          "metadata": {
+            "visibleWhen": {
+              "LimitOutput": true
+            }
+          }
+        },
+        "LowerLimit": {
+          "type": "double",
+          "value": -1,
+          "metadata": {
+            "visibleWhen": {
+              "LimitOutput": true
+            }
+          }
+        },
+        "ZeroCrossingDetection": {
+          "type": "bool",
+          "value": true,
+          "metadata": {
+            "description": "Make the solver step exactly when the integrator value crosses zero, or reaches or leaves its limits"
+          }
         }
       },
       "blockRenderInformation": {
         "shape": "square",
         "icon": "",
-        "text": "Integrator",
+        "text": "$\\int \\mathrm{d}t$",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 60,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -911,13 +1115,13 @@
       "id": "eE515Dsi4dSV3YUsmgDZNFPg4a1e9lbN",
       "sourceId": "oElDNmH0gogHAMPOq2WRW3Yq3Qpy1r7K",
       "sourcePort": 0,
-      "sourceX": 210,
+      "sourceX": 120,
       "sourceY": 310,
       "targetNodes": {
         "2XHuJh04yHew7uv7rdha6KMc20rqsNjg": {
           "targetId": "wJLRYrS5we57l7Rrhm7eB2SsqrSzhEf6",
           "port": 0,
-          "x": 260,
+          "x": 200,
           "y": 310
         }
       },
@@ -953,7 +1157,7 @@
       "id": "eipnoEFOc6sHey68fov8x7729ZNeqNH1",
       "sourceId": "wJLRYrS5we57l7Rrhm7eB2SsqrSzhEf6",
       "sourcePort": 0,
-      "sourceX": 400,
+      "sourceX": 340,
       "sourceY": 310,
       "targetNodes": {
         "976fl89gmkQwElWmnBUlISv5A9kp04Zk": {
@@ -1070,7 +1274,7 @@
       "id": "udU3npCvbKGleLGAvjQDq4C7SohRYYhz",
       "sourceId": "UeVj4pema1PLT8Gfq9x8nWcx6iG2f264",
       "sourcePort": 0,
-      "sourceX": 300,
+      "sourceX": 200,
       "sourceY": 570,
       "targetNodes": {
         "SbfHljE9n5QbPiV8ZoqNXIzz1wzfBkaM": {
@@ -1091,7 +1295,7 @@
       "id": "WdUFj4Sq2wasZuUz4ssLm8Hw41QbxoTr",
       "sourceId": "13cmLTAOb4WZ1UCeuHzNZdsnPdms6dyQ",
       "sourcePort": 0,
-      "sourceX": 490,
+      "sourceX": 410,
       "sourceY": 570,
       "targetNodes": {
         "QyvQyoF7PtwnVi5PoQ4ygsxV9WJNintl": {

@@ -170,10 +170,23 @@ class EnumEncoder(json.JSONEncoder):
 
 async def get_libraries(pslkPath: str):
     print("get_libraries on pysyslink_server called")
-    libraries = get_toolkit().get_available_block_libraries_with_previews(
-        get_toolkit_config_path(pslkPath)
+    toolkit = get_toolkit()
+    toolkit_config_path = get_toolkit_config_path(pslkPath)
+    libraries = toolkit.get_available_block_libraries_with_previews(toolkit_config_path)
+
+    palette = None
+    palette_error = None
+    # Older versions of the toolkit do not have this function
+    if hasattr(toolkit, "get_block_palette"):
+        try:
+            palette = toolkit.get_block_palette(toolkit_config_path, libraries)
+        except Exception as e:
+            # The blocks can still be used without being organized
+            palette_error = str(e)
+
+    return json.dumps(
+        { "libraries": libraries, "palette": palette, "paletteError": palette_error }, cls=EnumEncoder
     )
-    return json.dumps(libraries, cls=EnumEncoder)
 
 async def get_block_render_information(block: str, pslkPath: str):
     render_information = get_toolkit().get_block_render_information(get_toolkit_config_path(pslkPath), block, pslkPath)

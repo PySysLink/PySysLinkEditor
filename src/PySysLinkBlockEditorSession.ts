@@ -168,11 +168,17 @@ export class PySysLinkBlockEditorSession {
                 }
             }, 10000);
 
-            const libraries = typeof result === 'string' ? JSON.parse(result) : result;
+            const { libraries, palette, paletteError } = typeof result === 'string' ? JSON.parse(result) : result;
             this.webviewPanel.webview.postMessage({
                 type: 'setBlockLibraries',
-                model: libraries
+                model: libraries,
+                palette: palette
             });
+            if (paletteError) {
+                vscode.window.showErrorMessage(
+                    `Could not load the block palette, showing the blocks by library: ${paletteError}`
+                );
+            }
         } catch (error: any) {
             console.error('Error loading block libraries:', error);
             vscode.window.showErrorMessage(`Could not load block libraries: ${error}`);

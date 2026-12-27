@@ -1,52 +1,35 @@
 // blockPalette.ts
 
-import { Library } from "../../shared/BlockPalette";
+import { BlockType, Library, Palette, PaletteBlock, PaletteCategory } from "../../shared/BlockPalette";
 import { CommunicationManager } from "./CommunicationManager";
 import { createBlockPalettePreview } from "../visualElements/BlockVisual";
 
-
-
-// Keep track of the current libraries data
-
 export class BlockPalette {
   public libraries: Library[] = [];
+  private palette: Palette | null = null;
   private communicationManager: CommunicationManager;
-  private lastContainer: HTMLElement | undefined = undefined;
+  private sectionsContainer: HTMLElement | undefined = undefined;
+  private showHiddenCheckbox: any = undefined;
 
   constructor(communicationManager: CommunicationManager) {
-        this.communicationManager = communicationManager;
-    }
+    this.communicationManager = communicationManager;
+  }
 
-  public updateLibraries = (libraries: Library[]): void => {
+  public updateLibraries = (libraries: Library[], palette: Palette | null): void => {
     this.libraries = libraries;
-    if (this.lastContainer) {
-      this.renderPalette(this.lastContainer);
-    }
+    this.palette = palette;
+    this.renderSections();
   };
 
   /**
-   * Renders the block libraries into the webview.
+   * Renders the block palette into the webview.
    */
-  public renderPalette(paletteContainer: HTMLElement) : void {
-    this.lastContainer = paletteContainer;
-    // Clear any existing content
-    paletteContainer.innerHTML = '';
-
-    paletteContainer.style.display = 'flex';
-    paletteContainer.style.flexDirection = 'column';
-    paletteContainer.style.height = '100%';
-    paletteContainer.style.overflow = 'hidden';
-
-    // Create a header with a Refresh button
+  public renderPalette(paletteContainer: HTMLElement): void {
     const header = document.createElement('div');
-    header.style.display = 'flex';
-    header.style.justifyContent = 'space-between';
-    header.style.alignItems = 'center';
-    header.style.marginBottom = '1rem';
+    header.className = 'block-palette-header';
 
     const titleEl = document.createElement('h2');
     titleEl.textContent = 'Block Palette';
-    titleEl.style.margin = '0';
 
     const refreshBtn = document.createElement('vscode-button');
     refreshBtn.setAttribute('appearance', 'secondary');
@@ -57,93 +40,181 @@ export class BlockPalette {
     refreshBtn.addEventListener('click', () => {
       this.communicationManager.requestUpdatePalette();
     });
+    header.append(titleEl, refreshBtn);
 
-    header.appendChild(titleEl);
-    header.appendChild(refreshBtn);
-    paletteContainer.appendChild(header);
+    this.showHiddenCheckbox = this.createShowHiddenCheckbox();
 
-    const scrollContainer = document.createElement('div');
-    scrollContainer.style.flex = '1';
-    scrollContainer.style.overflowY = 'auto';
-    scrollContainer.style.overflowX = 'hidden';
-    scrollContainer.style.paddingRight = '4px';
+    this.sectionsContainer = document.createElement('div');
+    this.sectionsContainer.className = 'block-palette-sections';
 
-    paletteContainer.appendChild(scrollContainer);
+    paletteContainer.replaceChildren(header, this.showHiddenCheckbox, this.sectionsContainer);
+    this.renderSections();
+  }
 
-    // If there are no libraries, show a placeholder
+  private createShowHiddenCheckbox(): HTMLElement {
+    const checkbox: any = document.createElement('vscode-checkbox');
+    checkbox.className = 'block-palette-show-hidden';
+    checkbox.setAttribute('label', 'Show hidden blocks');
+    checkbox.title = 'Show also the blocks hidden by the palette file, like the low level versions of other blocks';
+    checkbox.checked = this.communicationManager.getPaletteViewState().showHidden ?? false;
+    checkbox.addEventListener('change', () => {
+      this.communicationManager.setPaletteViewState({
+        ...this.communicationManager.getPaletteViewState(),
+        showHidden: checkbox.checked
+      });
+      this.renderSections();
+    });
+    return checkbox;
+  }
+
+  private renderSections(): void {
+    if (!this.sectionsContainer) {
+      return;
+    }
+
+    const categories = this.getCategories();
+    this.showHiddenCheckbox.hidden = !categories.some(category => this.hasHiddenBlocks(category));
+
     if (this.libraries.length === 0) {
       const emptyEl = document.createElement('p');
       emptyEl.textContent = 'No libraries available.';
       emptyEl.style.fontStyle = 'italic';
-      scrollContainer.appendChild(emptyEl);
+      this.sectionsContainer.replaceChildren(emptyEl);
       return;
     }
 
-    // Render each library as a collapsible section
-    this.libraries.forEach((lib) => {
-        const details = document.createElement('details');
-        details.open = true;
-        details.style.marginBottom = '0.75rem';
-        details.style.border = '1px solid var(--vscode-panel-border)';
-        details.style.borderRadius = '4px';
-        details.style.padding = '0.25rem 0';
+    this.sectionsContainer.replaceChildren(
+      ...categories
+        .map(category => this.createSection(category))
+        .filter(section => section !== null)
+    );
+  }
 
-        // Header
-        const summary = document.createElement('summary');
-        summary.style.cursor = 'pointer';
-        summary.style.fontWeight = 'bold';
-        summary.style.padding = '0.5rem 0.75rem';
-        summary.style.userSelect = 'none';
+  /**
+   * The categories given by the toolkit, or one for each library if it does not give them.
+   */
+  private getCategories(): PaletteCategory[] {
+    if (this.palette) {
+      return this.palette.categories;
+    }
+    return this.libraries.map(library => ({
+      name: library.name,
+      uncategorized: false,
+      blocks: library.blockTypes.map(block => ({ library: library.name, blockType: block.name, hidden: false })),
+      subcategories: []
+    }));
+  }
 
-        summary.textContent = `${lib.name} (${lib.blockTypes.length})`;
+  private hasHiddenBlocks(category: PaletteCategory): boolean {
+    return category.blocks.some(block => block.hidden)
+      || category.subcategories.some(subcategory => this.hasHiddenBlocks(subcategory));
+  }
 
-        details.appendChild(summary);
+  private countVisibleBlocks(category: PaletteCategory): number {
+    return category.blocks.filter(this.isVisible).length
+      + category.subcategories.reduce((count, subcategory) => count + this.countVisibleBlocks(subcategory), 0);
+  }
 
-        // Container for the blocks
-        const content = document.createElement('div');
-        content.className = 'block-palette-items';
+  private isVisible = (block: PaletteBlock): boolean => {
+    return !block.hidden || this.showHiddenCheckbox.checked;
+  };
 
-        lib.blockTypes.forEach((block) => {
+  /**
+   * Creates the collapsible section of a category, or of a subcategory if it has a parent.
+   * Returns null if it has no blocks to show.
+   */
+  private createSection(category: PaletteCategory, parent?: PaletteCategory): HTMLElement | null {
+    const blockCount = this.countVisibleBlocks(category);
+    if (blockCount === 0) {
+      return null;
+    }
 
-            const blockBtn = document.createElement('button');
-            blockBtn.type = 'button';
-            blockBtn.className = 'block-palette-item';
-            blockBtn.setAttribute('draggable', 'true');
-            blockBtn.setAttribute('aria-label', `Add ${block.name} block`);
+    const details = document.createElement('details');
+    details.className = parent ? 'block-palette-subcategory' : 'block-palette-category';
 
-            const previewStage = document.createElement('div');
-            previewStage.className = 'block-palette-preview-stage';
-            previewStage.appendChild(createBlockPalettePreview(block.previewRenderInformation));
-
-            const blockLabel = document.createElement('span');
-            blockLabel.className = 'block-palette-item-label';
-            blockLabel.textContent = block.name;
-
-            blockBtn.append(previewStage, blockLabel);
-
-            blockBtn.addEventListener('dragstart', (e: DragEvent) => {
-
-                console.log(`Dragging block: ${block.name} from library: ${lib.name}`);
-
-                const payload = JSON.stringify({
-                    library: lib.name,
-                    blockType: block.name,
-                    pluginType: lib.pluginType
-                });
-
-                e.dataTransfer?.setData(
-                    'application/vnd.codeblock',
-                    payload
-                );
-            });
-
-            content.appendChild(blockBtn);
+    // Categories start open and subcategories closed, so all the available sections can be seen
+    const key = JSON.stringify(parent ? [parent.name, category.name] : [category.name]);
+    const isOpen = (): boolean =>
+      this.communicationManager.getPaletteViewState().sections?.[key] ?? (!parent && !category.uncategorized);
+    details.open = isOpen();
+    details.addEventListener('toggle', () => {
+      if (details.isConnected && details.open !== isOpen()) {
+        const state = this.communicationManager.getPaletteViewState();
+        this.communicationManager.setPaletteViewState({
+          ...state,
+          sections: { ...state.sections, [key]: details.open }
         });
-
-        details.appendChild(content);
-
-        scrollContainer.appendChild(details);
+      }
     });
+
+    const summary = document.createElement('summary');
+    summary.textContent = `${category.name} (${blockCount})`;
+    details.appendChild(summary);
+
+    const blocks = category.blocks.filter(this.isVisible);
+    if (blocks.length > 0) {
+      const content = document.createElement('div');
+      content.className = 'block-palette-items';
+      content.append(...blocks.map(block => this.createItem(block)).filter(item => item !== null));
+      details.appendChild(content);
+    }
+
+    details.append(
+      ...category.subcategories
+        .map(subcategory => this.createSection(subcategory, category))
+        .filter(section => section !== null)
+    );
+    return details;
+  }
+
+  private findBlock(block: PaletteBlock): { library: Library, blockType: BlockType } | null {
+    // The same library can be installed more than once
+    for (const library of this.libraries.filter(l => l.name === block.library)) {
+      const blockType = library.blockTypes.find(b => b.name === block.blockType);
+      if (blockType) {
+        return { library, blockType };
+      }
+    }
+    return null;
+  }
+
+  private createItem(block: PaletteBlock): HTMLElement | null {
+    const found = this.findBlock(block);
+    if (!found) {
+      return null;
+    }
+    const { library, blockType } = found;
+
+    const blockBtn = document.createElement('button');
+    blockBtn.type = 'button';
+    blockBtn.className = 'block-palette-item';
+    blockBtn.classList.toggle('block-palette-item--hidden', block.hidden);
+    blockBtn.setAttribute('draggable', 'true');
+    blockBtn.setAttribute('aria-label', `Add ${blockType.name} block`);
+    // As it has to be written on the palette file
+    blockBtn.title = `${library.name}/${blockType.name}`;
+
+    const previewStage = document.createElement('div');
+    previewStage.className = 'block-palette-preview-stage';
+    previewStage.appendChild(createBlockPalettePreview(blockType.previewRenderInformation));
+
+    const blockLabel = document.createElement('span');
+    blockLabel.className = 'block-palette-item-label';
+    blockLabel.textContent = blockType.name;
+
+    blockBtn.append(previewStage, blockLabel);
+
+    blockBtn.addEventListener('dragstart', (e: DragEvent) => {
+      console.log(`Dragging block: ${blockType.name} from library: ${library.name}`);
+      e.dataTransfer?.setData(
+        'application/vnd.codeblock',
+        JSON.stringify({
+          library: library.name,
+          blockType: blockType.name,
+          pluginType: library.pluginType
+        })
+      );
+    });
+    return blockBtn;
   }
 }
-

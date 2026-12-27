@@ -11,7 +11,7 @@ import { EditorRenderer } from "./editorCore/EditorRenderer";
 // import { NoteInteractionManager } from "./managers/NoteInteractionManager";
 import { SelectableManager } from "./editorCore/SelectableManager";
 import { ZoomController } from "./editorCore/ZoomController";
-import { Library } from "../shared/BlockPalette";
+import { Library, Palette } from "../shared/BlockPalette";
 import { JsonData } from "../shared/JsonTypes";
 import { LinkVisual } from "./visualElements/LinkVisual";
 
@@ -79,7 +79,7 @@ export class BlockEditorApp {
 
         // Restore state if reloaded
         const state = vscode.getState();
-        if (state) {
+        if (state?.text) {
             this.systems.communicationManager.print(`Restoring state: ${state.text}, Subsystem IDs: ${state.subsystemIds}`);
             this.systems.communicationManager.newJsonFromServer(JSON.parse(state.text), state.subsystemIds);
         }
@@ -90,7 +90,7 @@ export class BlockEditorApp {
         }else if (e.data.type === 'colorThemeKindChanged') {
             this.applyThemeClass(e.data.kind);
         } else if (e.data.type === 'setBlockLibraries') {
-            this.systems.communicationManager.setBlockLibraries(e.data.model as Library[]);
+            this.systems.communicationManager.setBlockLibraries(e.data.model as Library[], e.data.palette as Palette | null);
         }
     });
 

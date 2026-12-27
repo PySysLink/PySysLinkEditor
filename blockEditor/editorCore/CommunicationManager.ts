@@ -17,7 +17,7 @@ import { addBlockToJson, addLinkToJson, updatePortAttachment, attachLinkToPort,
     updateBlockParameters} from "../../shared/JsonManager";
 import { BlockData, IdType, JsonData, Rotation, SubsystemData } from "../../shared/JsonTypes";
 import { getNonce } from "../../shared/util";
-import { Library } from "../../shared/BlockPalette";
+import { Library, Palette, PaletteViewState } from "../../shared/BlockPalette";
 import { SegmentNode, LinkJson, TargetNodeInfo, Link, collectIdsInLinkData } from "../../shared/Link";
 import { Selectable } from "../interfaces/Selectable";
 
@@ -39,7 +39,7 @@ export class CommunicationManager {
     private subsystemIds: IdType[] = [];
 
     libraries: Library[] = [];
-    librariesChangedCallbacks: ((json: Library[]) => void)[] = [];
+    librariesChangedCallbacks: ((libraries: Library[], palette: Palette | null) => void)[] = [];
 
     constructor(vscode: any) {
         this.vscode = vscode;
@@ -57,7 +57,7 @@ export class CommunicationManager {
         this.localJsonChangedCallbacks.push(callback);
     }
 
-    public registerLibrariesChangedCallback(callback: (libraries: Library[]) => void) {
+    public registerLibrariesChangedCallback(callback: (libraries: Library[], palette: Palette | null) => void) {
         this.librariesChangedCallbacks.push(callback);
     }
 
@@ -160,11 +160,11 @@ export class CommunicationManager {
         console.log(`Subsystem IDs being set: ${subsystemIds ? subsystemIds.join(', ') : 'undefined'}`);
         
         if (subsystemIds) {
-            this.vscode.setState({ text: JSON.stringify(this.localJson), subsystemIds: subsystemIds });
+            this.vscode.setState({ ...this.vscode.getState(), text: JSON.stringify(this.localJson), subsystemIds: subsystemIds });
             this.subsystemIds = subsystemIds;
         }
         else {
-            this.vscode.setState({ text: JSON.stringify(this.localJson), subsystemIds: this.subsystemIds });
+            this.vscode.setState({ ...this.vscode.getState(), text: JSON.stringify(this.localJson), subsystemIds: this.subsystemIds });
         }
         if (!this.freezed && sendToServer) {
             this.sendJsonToServer(this.localJson);
@@ -504,10 +504,18 @@ export class CommunicationManager {
         this.vscode.postMessage({ type: 'updateBlockPalette' });
     }
 
-    public setBlockLibraries(libraries: Library[]) {
+    public getPaletteViewState(): PaletteViewState {
+        return this.vscode.getState()?.palette ?? {};
+    }
+
+    public setPaletteViewState(palette: PaletteViewState) {
+        this.vscode.setState({ ...this.vscode.getState(), palette: palette });
+    }
+
+    public setBlockLibraries(libraries: Library[], palette: Palette | null) {
         this.print(`Libraries are: ${JSON.stringify(libraries)}`);
         this.libraries = libraries;
-        this.librariesChangedCallbacks.forEach(callback => callback(this.libraries));
+        this.librariesChangedCallbacks.forEach(callback => callback(this.libraries, palette));
     }
 
     public createSubsystem = (x: number, y: number) => {
@@ -592,7 +600,7 @@ export class CommunicationManager {
 
     public createBlockOfType(library: string, blockType: string, x: number, y: number) {
         // Find the block definition from the libraries
-        const lib = this.libraries.find(l => l.name === library);
+        const lib = this.libraries.find(l => l.name === library && l.blockTypes.some(b => b.name === blockType));
         const blockDef = lib?.blockTypes.find(b => b.name === blockType);
 
         if (!lib || !blockDef) {
