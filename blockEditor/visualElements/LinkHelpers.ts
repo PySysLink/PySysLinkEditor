@@ -5,6 +5,9 @@ import { isMovable, Movable } from '../interfaces/Movable';
 import { CommunicationManager } from '../editorCore/CommunicationManager';
 import { Copiable } from '../interfaces/Copiable';
 import { collectIdsInLinkData } from '../../shared/Link';
+import { getLogger } from '../../shared/Log';
+
+const log = getLogger('links');
 
 export class LinkNode extends Copiable implements Movable {
     id: string;
@@ -83,7 +86,7 @@ export class LinkNode extends Copiable implements Movable {
         const selectedSelectableIds: IdType[] = selectables.filter(selectable => selectable.isSelected()).map(selectable => selectable.getId());
         const neighboringSegments = this.getNeighboringSegmentsToNode(this.id);
         if (neighboringSegments === undefined) {
-            console.error(`Cannot move link node ${this.id} because neighboring segments are undefined.`);
+            log.error(`Cannot move link node ${this.id} because neighboring segments are undefined.`);
             return;
         }
         communicationManager.moveLinkNode(this.linkId, neighboringSegments.before.id, neighboringSegments.after.id, x, y, selectedSelectableIds);
@@ -116,7 +119,7 @@ export class LinkNode extends Copiable implements Movable {
 
     public highlight(): void {
         this.isHighlighted = true;
-        console.log("Highlighted!");
+        log.debug("Highlighted!");
         if (this.nodeElement) {
             this.nodeElement.classList.add('highlighted');
         }
@@ -193,7 +196,7 @@ export class SourceNode extends LinkNode implements Movable {
     }
 
     moveTo(x: number, y: number, communicationManager: CommunicationManager, selectables: Selectable[]): void {
-        communicationManager.print(`Source node with id: ${this.getId()} moving to ${x}, ${y}`);
+        log.debug(() => `Source node with id: ${this.getId()} moving to ${x}, ${y}`);
 
         const selectedSelectableIds: IdType[] = selectables.filter(selectable => selectable.isSelected()).map(selectable => selectable.getId());
         communicationManager.moveSourceNode(this.linkId, x, y, selectedSelectableIds);
@@ -230,10 +233,10 @@ export class TargetNode extends LinkNode implements Movable {
     private setArrowDirection(direction: string): void {
         const poly = this.nodeElement as SVGPolygonElement;
         if (!poly || poly.tagName !== 'polygon') {
-            console.warn("Not a polygon, can't set arrow");
+            log.warn("Not a polygon, can't set arrow");
             return;
         }
-        console.log(`Setting arrow direction to: ${direction} on arrow polygon: ${poly}`);
+        log.debug(() => `Setting arrow direction to: ${direction} on arrow polygon: ${poly}`);
         switch (direction) {
             case 'up':
                 poly.setAttribute("points", "0,1 4,13 -4,13");
@@ -248,7 +251,7 @@ export class TargetNode extends LinkNode implements Movable {
                 poly.setAttribute("points", "-1,0 -13,4 -13,-4");
                 break;
             default:
-                console.warn(`Unknown direction: ${direction}. Using default right-pointing arrow.`);
+                log.warn(`Unknown direction: ${direction}. Using default right-pointing arrow.`);
                 poly.setAttribute("points", "-1,0 -13,4 -13,-4");
                 break;
         }
@@ -286,9 +289,9 @@ export class TargetNode extends LinkNode implements Movable {
 
     public updateFromJson(json: JsonData, communicationManager: CommunicationManager): void {
         // Find the segment node that corresponds to this target
-        communicationManager.print(`Updating target node ${this.getId()} from JSON`);
+        log.debug(() => `Updating target node ${this.getId()} from JSON`);
         const segmentNode = communicationManager.findSegmentNodeById(this.linkId, this.segmentId);
-        communicationManager.print(`Found segment node: ${JSON.stringify(segmentNode)}`);
+        log.debug(() => `Found segment node: ${JSON.stringify(segmentNode)}`);
         if (!segmentNode) {return;}
 
         const position = this.getPosition(communicationManager);
@@ -335,7 +338,7 @@ export class TargetNode extends LinkNode implements Movable {
     }
 
     moveTo(x: number, y: number, communicationManager: CommunicationManager, selectables: Selectable[]): void {
-        communicationManager.print(`Target node with id: ${this.getId()} moving to ${x}, ${y}`);
+        log.debug(() => `Target node with id: ${this.getId()} moving to ${x}, ${y}`);
         
         const selectedSelectableIds: IdType[] = selectables.filter(selectable => selectable.isSelected()).map(selectable => selectable.getId());
         communicationManager.moveTargetNode(this.linkId, this.segmentId, x, y, selectedSelectableIds);
@@ -353,8 +356,8 @@ export class TargetNode extends LinkNode implements Movable {
     getPosition(communicationManager: CommunicationManager): { x: number; y: number; } | undefined {
         let linkData = communicationManager.getLocalJson()?.links?.find(link => link.id === this.linkId);
         if (linkData && linkData.targetNodes[this.segmentId]) {
-            console.log(`Getting position for target node ${this.id}: ${JSON.stringify(linkData.targetNodes[this.segmentId])}`);
-            console.log(`X: ${linkData.targetNodes[this.segmentId].x}, Y: ${linkData.targetNodes[this.segmentId].y}`);
+            log.debug(() => `Getting position for target node ${this.id}: ${JSON.stringify(linkData.targetNodes[this.segmentId])}`);
+            log.debug(() => `X: ${linkData.targetNodes[this.segmentId].x}, Y: ${linkData.targetNodes[this.segmentId].y}`);
             return { x: linkData.targetNodes[this.segmentId].x, y: linkData.targetNodes[this.segmentId].y };
         }
         return undefined;

@@ -9,6 +9,9 @@ import {
     PathKind,
     PropertyDefinition,
 } from './propertyTypes';
+import { getLogger } from '../shared/Log';
+
+const log = getLogger('rendering');
 
 const codeEditors = new Map<string, monaco.editor.IStandaloneCodeEditor>();
 const codeLanguages = ['python', 'javascript', 'typescript', 'json', 'html', 'css', 'yaml', 'sql', 'shell', 'cpp', 'plaintext'];
@@ -465,7 +468,7 @@ export function mountCodeEditors(root: HTMLElement, onBlur?: () => void): void {
             editor.layout();
         });
 
-        console.log(`Monaco editor initialized: ${key}`);
+        log.debug(() => `Monaco editor initialized: ${key}`);
     });
 }
 

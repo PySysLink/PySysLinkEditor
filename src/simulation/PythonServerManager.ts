@@ -3,6 +3,10 @@ import { spawn, ChildProcess } from 'child_process';
 import * as path from 'path';
 import * as readline from 'readline';
 import { PythonExtension } from '@vscode/python-extension';
+import { LogSettings, getLogger } from '../../shared/Log';
+import { appendProgramOutput, getLogSettings, onDidChangeLogSettings } from '../logging';
+
+const log = getLogger('server');
 
 type PythonMessage = any;
 type PythonMessageListener = (msg: PythonMessage) => void;
@@ -52,7 +56,7 @@ export class PythonServerManager {
       try {
         listener(msg);
       } catch (e) {
-        console.error('[PythonServerManager] Listener error:', e);
+        log.error('Error in a listener of the messages of the server:', e);
       }
     }
   }
@@ -63,11 +67,20 @@ export class PythonServerManager {
     // Subscribe to environment changes
     const environments = this.pythonApi.environments;
     this.context.subscriptions.push(
+      onDidChangeLogSettings(settings => this.sendLogSettings(settings)),
       environments.onDidChangeActiveEnvironmentPath(() => {
         vscode.window.showInformationMessage('Python environment variables changed. Restarting simulation server...');
         this.restartServer();
       })
     );
+  }
+
+  private sendLogSettings(settings: LogSettings) {
+    if (this.isRunning()) {
+      this.sendRequestAsync({ method: 'setLogSettings', params: settings }).catch(error => {
+        log.debug('The server could not change its log settings:', error);
+      });
+    }
   }
 
   public async startServer() {
@@ -79,7 +92,7 @@ export class PythonServerManager {
       const environmentPath = this.pythonApi.environments.getActiveEnvironmentPath();
       const environment = await this.pythonApi.environments.resolveEnvironment(environmentPath);
       if (environment) {
-        console.log(`Path to env: ${environment.path}`);
+        log.debug(() => `Path to env: ${environment.path}`);
       } else {
         vscode.window.showErrorMessage(
             'No environment selected, please run [Python: select interpreter] first.'
@@ -88,10 +101,14 @@ export class PythonServerManager {
       }
     
 
-        this.pythonProc = spawn(environment.path, [scriptPath], {
+        const proc = spawn(environment.path, [scriptPath], {
         cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
         stdio: ['pipe', 'pipe', 'pipe']
         });
+
+        this.pythonProc = proc;
+        // Before any other request, that can be sent from now on
+        this.sendLogSettings(getLogSettings());
 
         this.pythonProc.once('spawn', () => {
           this.serverStartedListeners.forEach(listener => listener());
@@ -101,9 +118,20 @@ export class PythonServerManager {
         vscode.window.showErrorMessage(`Failed to start Python process: ${err.message}`);
         });
 
-        this.pythonProc.stderr?.on('data', (chunk: Buffer) => {
-        console.error('[Python stderr]', chunk.toString());
+        this.pythonProc.on('exit', (code, signal) => {
+        const text = `The server ended with ${signal ?? `exit code ${code}`}`;
+        // stopServer clears pythonProc, so here nobody asked for it
+        if (this.pythonProc === proc) {
+            log.warn(text);
+        } else {
+            log.debug(text);
+        }
         });
+
+        // The messages of the toolkit, that are already filtered, and what the scripts of the user print
+        if (this.pythonProc.stderr) {
+        readline.createInterface({ input: this.pythonProc.stderr, terminal: false }).on('line', appendProgramOutput);
+        }
 
         if (this.pythonProc.stdout) {
         const rl = readline.createInterface({
@@ -117,10 +145,16 @@ export class PythonServerManager {
             }
             try {
             const msg = JSON.parse(line);
-            console.log('[Python JSON-RPC]', msg);
-            this.notifyListeners(msg); 
+            if (msg.type === 'log') {
+                log.warn(msg.message);
+                return;
+            }
+            if (msg.type !== 'heartbeat') {
+                log.debug('Message from the server:', msg);
+            }
+            this.notifyListeners(msg);
             } catch (e) {
-            console.error('[Protocol error] Invalid JSON:', line);
+            log.warn('Invalid message from the server:', line);
             }
         });
         }
@@ -144,6 +178,7 @@ export class PythonServerManager {
 
   public sendRequest(request: any) {
     if (this.pythonProc?.stdin) {
+      log.debug('Message to the server:', request);
       this.pythonProc.stdin.write(JSON.stringify(request) + '\n');
     }
   }

@@ -3,6 +3,9 @@ import * as path from 'path';
 import { PythonServerManager } from './simulation/PythonServerManager';
 import * as fs from 'fs';
 import * as yaml from 'js-yaml';
+import { getLogger } from '../shared/Log';
+
+const log = getLogger('document');
 
 export class SimulationManager {
     private currentSimulationOptionsFileChangedHandler: ((newPath: string) => void)[] = [];
@@ -56,7 +59,7 @@ export class SimulationManager {
 
       vscode.window.showOpenDialog(options).then(fileUri => {
           if (fileUri && fileUri[0]) {
-              console.log('Selected file: ' + fileUri[0].fsPath);
+              log.debug(() => 'Selected file: ' + fileUri[0].fsPath);
               let selectedPath = fileUri[0].fsPath;
               const baseDir = path.dirname(this.currentPslkPath);
               selectedPath = path.relative(baseDir, selectedPath);
@@ -80,7 +83,7 @@ export class SimulationManager {
 
       vscode.window.showOpenDialog(options).then(fileUri => {
           if (fileUri && fileUri[0]) {
-              console.log('Selected file: ' + fileUri[0].fsPath);
+              log.debug(() => 'Selected file: ' + fileUri[0].fsPath);
               let selectedPath = fileUri[0].fsPath;
               const baseDir = path.dirname(this.currentPslkPath);
               selectedPath = path.relative(baseDir, selectedPath);
@@ -103,7 +106,7 @@ export class SimulationManager {
 
       vscode.window.showOpenDialog(options).then(fileUri => {
           if (fileUri && fileUri[0]) {
-              console.log('Selected file: ' + fileUri[0].fsPath);
+              log.debug(() => 'Selected file: ' + fileUri[0].fsPath);
               let selectedPath = fileUri[0].fsPath;
               const baseDir = path.dirname(this.currentPslkPath);
               selectedPath = path.relative(baseDir, selectedPath);

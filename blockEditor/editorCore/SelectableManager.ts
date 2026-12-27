@@ -10,6 +10,9 @@ import { ElementManager } from "../interfaces/ElementManager";
 import { collectIdsInLinkData } from "../../shared/Link";
 import { LinkInteractionManager } from "../managers/LinkInteractionManager";
 import { isResizeable, Resizeable, ResizeMode } from "../interfaces/Resizeable";
+import { getLogger } from '../../shared/Log';
+
+const log = getLogger('selection');
 
 
 type ClipboardPayload = {
@@ -82,11 +85,11 @@ export class SelectableManager extends ElementManager {
 
     private onKeyDown = (e: KeyboardEvent): void => {
         if (e.key === 'Delete') {
-            this.communicationManager.print(`Delete called`);
+            log.debug(`Delete called`);
             const selectedSelectables = this.getSelectedSelectables();
             this.communicationManager.freeze();
             selectedSelectables.forEach(selectable => {
-                this.communicationManager.print(`Delete selectable`);
+                log.debug(`Delete selectable`);
                 selectable.delete(this.communicationManager);
             });
             this.communicationManager.unfreeze();
@@ -183,7 +186,7 @@ export class SelectableManager extends ElementManager {
     }
 
     private onMouseDownInSelectable = (canvasElement: CanvasElement, e: MouseEvent): void => {
-        this.communicationManager.print(`[link log]: Mouse down event happened`);
+        log.debug(`[link log]: Mouse down event happened`);
         let selectable: Selectable;
         if (!(canvasElement instanceof Selectable)) {
             return;
@@ -194,28 +197,28 @@ export class SelectableManager extends ElementManager {
         
         // Ignore Ctrl + Left Click
         if (e.button === 0 && (e.ctrlKey || e.metaKey)) {
-            this.communicationManager.print(`[link log]: Ctrl + Left Click ignored`);
+            log.debug(`[link log]: Ctrl + Left Click ignored`);
             return;
         }
         if (e.button === 0) {
-            this.communicationManager.print(`button not 1`);
+            log.debug(`button not 1`);
             let wasSelectableSelected = selectable.isSelected();
             if (!selectable.isSelected()) {
                 if (e.shiftKey) {
                     // Toggle selection if Shift is pressed
-                    this.communicationManager.print(`Toggle` );
+                    log.debug(`Toggle`);
 
                     selectable.select();
                 } else {
                     // Clear selection and select only this block
-                    this.communicationManager.print(`Select only selectable: ${selectable}`);
+                    log.debug(() => `Select only selectable: ${selectable}`);
 
                     this.unselectAll();
                     selectable.select();
                 }
             }
 
-            this.communicationManager.print(`Selectable selected: ${selectable.isSelected()}`);
+            log.debug(() => `Selectable selected: ${selectable.isSelected()}`);
 
 
             // Store the initial mouse position
@@ -232,7 +235,7 @@ export class SelectableManager extends ElementManager {
                     // Exceeded drag threshold, start dragging
                     this.setDragging(true);
                     this.communicationManager.freeze();
-                    this.communicationManager.print(`Drag started`);
+                    log.debug(`Drag started`);
 
                     document.removeEventListener('mousemove', onMouseMoveThreshold);
         
@@ -266,7 +269,7 @@ export class SelectableManager extends ElementManager {
                         selectable.select();
                     }
                 }
-                this.communicationManager.print(`Selectable selected 2: ${selectable.isSelected()}`);
+                log.debug(() => `Selectable selected 2: ${selectable.isSelected()}`);
             };
         
             document.addEventListener('mouseup', onMouseUpThreshold);
@@ -306,7 +309,7 @@ export class SelectableManager extends ElementManager {
 
 
     public onMouseUpDrag = (): void => {
-        console.log(`Drag ended, mouse up`);
+        log.debug(`Drag ended, mouse up`);
 
         document.removeEventListener('mousemove', this.onMouseMoveDrag);
         document.removeEventListener('mouseup', this.onMouseUpDrag);
@@ -336,7 +339,7 @@ export class SelectableManager extends ElementManager {
             return;
         }
 
-        this.communicationManager.print(`Mouse move selection box` );
+        log.debug(`Mouse move selection box`);
         if (this.selectionBox) {
             // Update selection box size
             const { x: adjustedX, y: adjustedY } = this.screenToCanvas(e.clientX, e.clientY);
@@ -389,7 +392,7 @@ export class SelectableManager extends ElementManager {
     }
 
     public onMouseMoveDrag = (e: MouseEvent): void => {        
-        this.communicationManager.print(`Drag move`);
+        log.debug(`Drag move`);
 
         const scaledDeltaX = (e.clientX - this.dragStartX) / this.getZoomLevelReal();
         const scaledDeltaY = (e.clientY - this.dragStartY) / this.getZoomLevelReal();
@@ -439,7 +442,7 @@ export class SelectableManager extends ElementManager {
                         const expectedPositionRoundedY = Math.round(expectedPosition.y / this.GRID_SIZE) * this.GRID_SIZE;
 
                         selectable.moveTo(expectedPositionRoundedX, expectedPositionRoundedY, this.communicationManager, selectedSelectables);
-                        this.communicationManager.print(`Expected position during snap move: ${expectedPosition.x}, ${expectedPosition.y}`);
+                        log.debug(() => `Expected position during snap move: ${expectedPosition.x}, ${expectedPosition.y}`);
                     }
                 }
             });
@@ -455,7 +458,7 @@ export class SelectableManager extends ElementManager {
             let centerPosition = { x: 0, y: 0 };
             let count = 0;
 
-            this.communicationManager.print(`Rotate selectables`);
+            log.debug(`Rotate selectables`);
             const selectedSelectables = this.getSelectedSelectables();
 
             this.communicationManager.freezeLinkUpdates();
@@ -482,7 +485,7 @@ export class SelectableManager extends ElementManager {
                 centerPosition.x /= count;
                 centerPosition.y /= count;
 
-                console.log(`Center position for rotation: ${centerPosition.x}, ${centerPosition.y}`);
+                log.debug(() => `Center position for rotation: ${centerPosition.x}, ${centerPosition.y}`);
 
                 selectedSelectables.forEach(selectable => {
                     if (isMovable(selectable)) {
@@ -522,7 +525,7 @@ export class SelectableManager extends ElementManager {
 
     public toggleGridSnapping(checked: boolean): void {
         this.snappingToGrid = checked;
-        console.log(`Grid snapping set to: ${this.snappingToGrid}`);
+        log.debug(() => `Grid snapping set to: ${this.snappingToGrid}`);
     }
 
     public isGridSnappingActive(): boolean {
@@ -788,9 +791,9 @@ export class SelectableManager extends ElementManager {
         this.movementDeltaForSelectablesX = canvasPosition.x - payload.center.x;
         this.movementDeltaForSelectablesY = canvasPosition.y - payload.center.y;
 
-        console.log(`currentMousePositionX: ${this.currentMousePositionX }`);
-        console.log(`this.getZoomLevelReal(): ${this.getZoomLevelReal()}`);
-        console.log(`movementDeltaForSelectablesX: ${this.movementDeltaForSelectablesX}`);
+        log.debug(() => `currentMousePositionX: ${this.currentMousePositionX }`);
+        log.debug(() => `this.getZoomLevelReal(): ${this.getZoomLevelReal()}`);
+        log.debug(() => `movementDeltaForSelectablesX: ${this.movementDeltaForSelectablesX}`);
         this.unselectAll();
 
         this.communicationManager.freeze();
@@ -826,8 +829,8 @@ export class SelectableManager extends ElementManager {
                 }
             });
 
-            console.log(`idsToSelectAndMove: ${this.idsToSelectAndMove}`);
-            console.log(`link id-s available: ${this.linkInteractionManager?.links.map(link => link.id)}`);
+            log.debug(() => `idsToSelectAndMove: ${this.idsToSelectAndMove}`);
+            log.debug(() => `link id-s available: ${this.linkInteractionManager?.links.map(link => link.id)}`);
             
             this.linkInteractionManager?.links.forEach(link => {
                 if (this.idsToSelectAndMove?.includes(link.id)) {
@@ -838,7 +841,7 @@ export class SelectableManager extends ElementManager {
             this.idsToSelectAndMove = undefined;
 
             let selectedSelectables = this.getSelectedSelectables();
-            console.log(`Selected selectables after paste: ${selectedSelectables.map(selectable => selectable.getId())}`);
+            log.debug(() => `Selected selectables after paste: ${selectedSelectables.map(selectable => selectable.getId())}`);
             selectedSelectables.forEach(selectable =>
             {
                 if (isMovable(selectable)) {
@@ -853,7 +856,7 @@ export class SelectableManager extends ElementManager {
                 } 
             });
 
-            console.log(`Selected selectables now: ${this.getSelectedSelectables().map(selectable => selectable.getId())}`);
+            log.debug(() => `Selected selectables now: ${this.getSelectedSelectables().map(selectable => selectable.getId())}`);
 
         }
     }

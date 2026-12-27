@@ -20,6 +20,9 @@ import { getNonce } from "../../shared/util";
 import { Library, Palette, PaletteViewState } from "../../shared/BlockPalette";
 import { SegmentNode, LinkJson, TargetNodeInfo, Link, collectIdsInLinkData } from "../../shared/Link";
 import { Selectable } from "../interfaces/Selectable";
+import { getLogger } from '../../shared/Log';
+
+const log = getLogger('document');
 
 
 export class CommunicationManager {
@@ -45,14 +48,6 @@ export class CommunicationManager {
         this.vscode = vscode;
     }
 
-    print(text: string) {
-        console.log(text);
-        // this.vscode.postMessage({
-        //     type: 'print',
-        //     text: text
-        // });
-    }
-
     public registerLocalJsonChangedCallback(callback: (json: JsonData, subsystemIds: string[]) => void) {
         this.localJsonChangedCallbacks.push(callback);
     }
@@ -62,7 +57,7 @@ export class CommunicationManager {
     }
 
     public freeze() {
-        this.print("Freeze called");
+        log.debug("Freeze called");
         if (!this.freezed) {
             this.freezed = true;
             this.serverJsonBeforeFreeze = this.localJson;
@@ -70,32 +65,32 @@ export class CommunicationManager {
     }
 
     public freezeLocalJsonCallback() {
-        this.print("Freeze local json callbacks");
+        log.debug("Freeze local json callbacks");
         if (!this.freezedLocalJsonCallback) {
             this.freezedLocalJsonCallback = true;
         }
     }
 
     public freezeLinkUpdates() {
-        this.print("Freeze link updates");
+        log.debug("Freeze link updates");
         if (!this.freezedLinkUpdates) {
             this.freezedLinkUpdates = true;
         }
     }
 
     public unfreeze() {
-        this.print("Unfreeze called");
+        log.debug("Unfreeze called");
         if (this.freezed) {
             this.freezed = false;
             let mergedJson: JsonData | undefined = undefined;
             if (this.serverJson && this.serverJsonBeforeFreeze && this.localJson) {
-                this.print("All ready to send freezed json");
+                log.debug("All ready to send freezed json");
                 mergedJson = MergeJsons(this.serverJsonBeforeFreeze, this.localJson, this.serverJson);
             } else if (this.serverJsonBeforeFreeze && this.localJson) {
                 mergedJson = MergeJsons(this.serverJsonBeforeFreeze, this.localJson, this.localJson);
             }
             if (mergedJson) {
-                this.print("set merged json");
+                log.debug("set merged json");
                 this.setLocalJson(mergedJson, true, undefined, true);
                 this.serverJson = undefined;
                 this.serverJsonBeforeFreeze = undefined;
@@ -104,7 +99,7 @@ export class CommunicationManager {
     }
 
     public unfreezeLocalJsonCallback() {
-        this.print("Unfreeze local json callback called");
+        log.debug("Unfreeze local json callback called");
         if (this.freezedLocalJsonCallback) {
             this.freezedLocalJsonCallback = false;
             this.localJsonChangedCallbacks.forEach(callback => {
@@ -116,7 +111,7 @@ export class CommunicationManager {
     }
 
     public unfreezeLinkUpdates(removeColinear: boolean = true) {
-        this.print("Unfreeze link updates called");
+        log.debug("Unfreeze link updates called");
         if (this.freezedLinkUpdates) {
             this.freezedLinkUpdates = false;
         }
@@ -129,7 +124,7 @@ export class CommunicationManager {
     private printJsonDiff(obj1: any, obj2: any, path: string = ''): void {
         if (typeof obj1 !== 'object' || typeof obj2 !== 'object') {
             if (obj1 !== obj2) {
-                this.print(`Value mismatch at ${path}: ${obj1} !== ${obj2}`);
+                log.debug(() => `Value mismatch at ${path}: ${obj1} !== ${obj2}`);
             }
             return;
         }
@@ -144,20 +139,19 @@ export class CommunicationManager {
 
     public setLocalJson(json: JsonData, sendToServer: boolean = true, subsystemIds: IdType[] | undefined = undefined, forceUpdate: boolean = false) {
 
-        console.log(`Current json: ${JSON.stringify(this.localJson)}`);
-        console.log(`New json: ${JSON.stringify(json)}`);
+        log.debug(() => `Current json: ${JSON.stringify(this.localJson)}`);
+        log.debug(() => `New json: ${JSON.stringify(json)}`);
 
         // TODO: Check calls to see if needed to send subsystemIds
         if (!forceUpdate && JSON.stringify(json) === JSON.stringify(this.localJson)) {
             return;
         } else {
-            // this.print('JSON changed:');
             // this.printJsonDiff(this.localJson, json);
         }
 
         this.localJson = json;
 
-        console.log(`Subsystem IDs being set: ${subsystemIds ? subsystemIds.join(', ') : 'undefined'}`);
+        log.debug(() => `Subsystem IDs being set: ${subsystemIds ? subsystemIds.join(', ') : 'undefined'}`);
         
         if (subsystemIds) {
             this.vscode.setState({ ...this.vscode.getState(), text: JSON.stringify(this.localJson), subsystemIds: subsystemIds });
@@ -170,7 +164,7 @@ export class CommunicationManager {
             this.sendJsonToServer(this.localJson);
         } 
         else if (this.freezed && sendToServer) {
-            this.print("JSON changed while freezed, storing for later");
+            log.debug("JSON changed while freezed, storing for later");
         }
         if (!this.freezedLocalJsonCallback) {
             this.localJsonChangedCallbacks.forEach(callback => {
@@ -205,10 +199,10 @@ export class CommunicationManager {
         else {
             let localJson = this.getLocalJson();
             if (localJson === undefined) {
-                this.print('No local JSON, setting new JSON from server');
+                log.debug('No local JSON, setting new JSON from server');
                 this.setLocalJson(json, false, subsystemIds);
             } else {
-                this.print('Setting local JSON with server JSON');
+                log.debug('Setting local JSON with server JSON');
                 this.setLocalJson(json, false, subsystemIds);
             }
         }
@@ -229,7 +223,7 @@ export class CommunicationManager {
     public deleteBlock = (blockId: IdType) => {
         let json = this.getLocalJson();
         if (json) {
-            this.print(`Delete block: ${blockId}`);
+            log.debug(() => `Delete block: ${blockId}`);
             let newJson = deleteBlockFromJson(json, blockId);
             this.setLocalJson(newJson, true);
         }
@@ -270,7 +264,7 @@ export class CommunicationManager {
         let json = this.getLocalJson();
         if (json) {
             let newJson = updateLinkInJson(json, link);
-            this.print(`Update link: ${link.id}`);
+            log.debug(() => `Update link: ${link.id}`);
             this.setLocalJson(newJson, true);
         }
     };
@@ -324,7 +318,7 @@ export class CommunicationManager {
             };
 
             let newJson = addLinkToJson(json, newLink);
-            this.print(`Create new link from port: ${JSON.stringify(newLink)}`);
+            log.debug(() => `Create new link from port: ${JSON.stringify(newLink)}`);
             this.setLocalJson(newJson, true);
             return newLink;
         }
@@ -423,7 +417,7 @@ export class CommunicationManager {
         let json = this.getLocalJson();
         if (json) {
             let newJson = moveBlockInJson(json, blockId, x, y, selectedSelectableIds, !this.isDragging);
-            this.print(`Move block: ${blockId} to position (${x}, ${y})`);
+            log.debug(() => `Move block: ${blockId} to position (${x}, ${y})`);
             this.setLocalJson(newJson, true);
         }
     };
@@ -432,13 +426,13 @@ export class CommunicationManager {
         let json = this.getLocalJson();
         if (json) {
             let newJson = rotateBlock(json, blockId, rotation, !this.freezedLinkUpdates);
-            this.print(`Rotate block: ${blockId} to rotation ${rotation}`);
+            log.debug(() => `Rotate block: ${blockId} to rotation ${rotation}`);
             this.setLocalJson(newJson, true);
         }
     };
 
     public resizeBlock = (blockId: IdType, width: number, height: number, selectedSelectableIds: IdType[]) => {
-        this.print(`Resize block: ${blockId} to ${width}px × ${height}px`);
+        log.debug(() => `Resize block: ${blockId} to ${width}px × ${height}px`);
         let json = this.getLocalJson();
         if (json) {
             let newJson = resizeBlock(json, blockId, width, height);
@@ -447,7 +441,7 @@ export class CommunicationManager {
     };
 
     public resizeSubsystem = (subsystemId: IdType, width: number, height: number, selectedSelectableIds: IdType[]) => {
-        this.print(`Resize subsystem: ${subsystemId} to ${width}px × ${height}px`);
+        log.debug(() => `Resize subsystem: ${subsystemId} to ${width}px × ${height}px`);
         let json = this.getLocalJson();
         if (json) {
             let newJson = resizeSubsystem(json, subsystemId, width, height);
@@ -476,7 +470,6 @@ export class CommunicationManager {
         let json = this.getLocalJson();
         if (json) {
             let newJson = moveLinkDelta(json, linkId, deltaX, deltaY);
-            // this.print(`Move link: ${linkId} by delta (${deltaX}, ${deltaY})`);
             this.setLocalJson(newJson, true);
         }
     };
@@ -486,7 +479,6 @@ export class CommunicationManager {
         let json = this.getLocalJson();
         if (json) {
             let newJson = moveSourceNode(json, linkId, x, y, selectedSelectableIds, !this.isDragging, !this.isDragging);
-            // this.print(`Move source node of link: ${linkId} to position (${x}, ${y})`);
             this.setLocalJson(newJson, true);
         }
     };
@@ -495,7 +487,6 @@ export class CommunicationManager {
         let json = this.getLocalJson();
         if (json) {
             let newJson = moveTargetNode(json, linkId, segmentIdOfNode, x, y, selectedSelectableIds, !this.isDragging, !this.isDragging);
-            // this.print(`Move target node of link: ${linkId} to position (${x}, ${y})`);
             this.setLocalJson(newJson, true);
         }
     };
@@ -513,7 +504,7 @@ export class CommunicationManager {
     }
 
     public setBlockLibraries(libraries: Library[], palette: Palette | null) {
-        this.print(`Libraries are: ${JSON.stringify(libraries)}`);
+        log.debug(() => `Libraries are: ${JSON.stringify(libraries)}`);
         this.libraries = libraries;
         this.librariesChangedCallbacks.forEach(callback => callback(this.libraries, palette));
     }
@@ -604,7 +595,7 @@ export class CommunicationManager {
         const blockDef = lib?.blockTypes.find(b => b.name === blockType);
 
         if (!lib || !blockDef) {
-            this.print(`Block type ${blockType} not found in library ${library}`);
+            log.debug(() => `Block type ${blockType} not found in library ${library}`);
             return;
         }
 
@@ -622,7 +613,7 @@ export class CommunicationManager {
             }
         }
 
-        this.print(`Properties are: ${JSON.stringify(properties)}, from configuration values: ${JSON.stringify(blockDef.configurationValues)}`);
+        log.debug(() => `Properties are: ${JSON.stringify(properties)}, from configuration values: ${JSON.stringify(blockDef.configurationValues)}`);
 
         // Create the BlockData object
         const newBlock: BlockData = {
@@ -646,10 +637,10 @@ export class CommunicationManager {
     pasteJson(pastedJson: JsonData) {
         let json = this.getLocalJson();
         if (json) {
-            console.log(`Json before pasting: ${JSON.stringify(json)}`);
-            console.log(`Json to paste: ${JSON.stringify(pastedJson)}`);
+            log.debug(() => `Json before pasting: ${JSON.stringify(json)}`);
+            log.debug(() => `Json to paste: ${JSON.stringify(pastedJson)}`);
             let newJson = addNewJsonToJson(json, pastedJson);
-            console.log(`Json after pasting: ${JSON.stringify(newJson)}`);
+            log.debug(() => `Json after pasting: ${JSON.stringify(newJson)}`);
 
             this.setLocalJson(newJson, true);
         }
@@ -663,7 +654,7 @@ export class CommunicationManager {
         
         let json = this.getLocalJson();
         if (json) {
-            this.print(`Move link segment ${segmentId} at position (${targetPositionX}, ${targetPositionY})`);
+            log.debug(() => `Move link segment ${segmentId} at position (${targetPositionX}, ${targetPositionY})`);
             let newJson = moveLinkSegment(json, linkId, segmentId, targetPositionX, targetPositionY, selectedSelectableIds, !this.isDragging);
             this.setLocalJson(newJson, true);
         }
@@ -678,7 +669,7 @@ export class CommunicationManager {
     ) {
         let json = this.getLocalJson();
         if (json) {
-            this.print(`Move link node ${beforeId}-${afterId} at position (${targetPositionX}, ${targetPositionY})`);
+            log.debug(() => `Move link node ${beforeId}-${afterId} at position (${targetPositionX}, ${targetPositionY})`);
             let newJson = moveLinkNode(json, linkId, beforeId, afterId, targetPositionX, targetPositionY, selectedSelectableIds, !this.isDragging);
             this.setLocalJson(newJson, true);
         }
@@ -752,7 +743,7 @@ export class CommunicationManager {
         let json = this.getLocalJson();
         if (json) {
             let newJson = rotateSubsystem(json, subsystemId, rotation, !this.freezedLinkUpdates);
-            this.print(`Rotate subsystem: ${subsystemId} to rotation ${rotation}`);
+            log.debug(() => `Rotate subsystem: ${subsystemId} to rotation ${rotation}`);
             this.setLocalJson(newJson, true);
         }
     };
@@ -761,7 +752,7 @@ export class CommunicationManager {
         let json = this.getLocalJson();
         if (json) {
             let newJson = moveSubsystemInJson(json, subsystemId, x, y, selectedSelectableIds, !this.isDragging);
-            this.print(`Move subsystem: ${subsystemId} to position (${x}, ${y})`);
+            log.debug(() => `Move subsystem: ${subsystemId} to position (${x}, ${y})`);
             this.setLocalJson(newJson, true);
         }
     };
@@ -769,7 +760,7 @@ export class CommunicationManager {
     public deleteSubsystem = (subsystemId: IdType) => {
         let json = this.getLocalJson();
         if (json) {
-            this.print(`Delete subsystem: ${subsystemId}`);
+            log.debug(() => `Delete subsystem: ${subsystemId}`);
             let newJson = deleteSubsystemFromJson(json, subsystemId);
             this.setLocalJson(newJson, true);
         }

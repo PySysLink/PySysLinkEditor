@@ -1,3 +1,6 @@
+import { getLogger } from '../../shared/Log';
+
+const log = getLogger('rendering');
 
 export function configureSidebarResizing() {
     const sidebar = document.querySelector('.block-palette-sidebar') as HTMLElement;
@@ -35,7 +38,7 @@ export function configureSidebarResizing() {
         const rect = editorLayout.getBoundingClientRect();
 
         const newWidth = rect.right - e.clientX;        
-        console.log(`Resizing sidebar to ${newWidth}`);
+        log.debug(() => `Resizing sidebar to ${newWidth}`);
 
         sidebar.style.width = `${newWidth}px`;
     });

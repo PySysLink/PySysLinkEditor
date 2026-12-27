@@ -3,6 +3,9 @@ import { ElementManager } from '../interfaces/ElementManager';
 import { BlockVisual } from '../visualElements/BlockVisual';
 import { CommunicationManager } from '../editorCore/CommunicationManager';
 import { ResizeMode } from '../interfaces/Resizeable';
+import { getLogger } from '../../shared/Log';
+
+const log = getLogger('selection');
 
 export class BlockInteractionManager extends ElementManager {
     public blocks: BlockVisual[] = [];
@@ -39,8 +42,8 @@ export class BlockInteractionManager extends ElementManager {
     }
 
     public updateFromJson(json: JsonData): void {
-        console.log('Updating blocks from JSON:', json.blocks);
-        console.log('Current blocks:', this.blocks.map(b => b.id));
+        log.debug('Updating blocks from JSON:', json.blocks);
+        log.debug('Current blocks:', this.blocks.map(b => b.id));
         json.blocks?.forEach(blockData => {
             var block = this.blocks.find(b => b.id === blockData.id);
             if (!block) {
@@ -58,17 +61,16 @@ export class BlockInteractionManager extends ElementManager {
 
         this.blocks.forEach(block => block.updateFromJson(json, this.communicationManager));
 
-        console.log('Updated blocks:', this.blocks.map(b => b.id));
+        log.debug('Updated blocks:', this.blocks.map(b => b.id));
     }
 
     private onBlockSelected(block: BlockVisual, selected: boolean): void {
-        this.communicationManager.print(`Block ${block.id} selected: ${selected}`);
-        console.trace();
+        log.debug(() => `Block ${block.id} selected: ${selected}`);
         this.communicationManager.notifyBlockSelected(block.id, selected);
     }
 
     private onMouseDownOnPort(block: BlockVisual, e: any, portType: "input" | "output", portIndex: number): void {
-        this.communicationManager.print( `Mouse down on ${portType} port ${portIndex} of block ${block.id}` );
+        log.debug(() => `Mouse down on ${portType} port ${portIndex} of block ${block.id}`);
         this.onMouseDownOnPortCallbacks.forEach(callback => {
             callback(block.id, e, portType, portIndex);
         });

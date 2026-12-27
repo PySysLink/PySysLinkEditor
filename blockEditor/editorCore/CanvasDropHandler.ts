@@ -1,6 +1,9 @@
 import { CommunicationManager } from "./CommunicationManager";
 import { ZoomController } from "./ZoomController";
 import { getCanvasOrigin } from "../../shared/util";
+import { getLogger } from '../../shared/Log';
+
+const log = getLogger('selection');
 
 interface DroppedBlockMeta {
     library: string;
@@ -44,7 +47,7 @@ export class CanvasDropHandler {
         e: DragEvent
     ): void => {
         e.preventDefault();
-        console.log('Drag over event received');
+        log.debug('Drag over event received');
     };
 
     private onDrop = (
@@ -52,17 +55,13 @@ export class CanvasDropHandler {
     ): void => {
         e.preventDefault();
 
-        this.communicationManager.print(
-            'Drop event received'
-        );
+        log.debug('Drop event received');
 
         const meta = this.extractBlockMeta(e);
 
-        this.communicationManager.print(
-            `Drop event: Extracted meta: ${JSON.stringify(
+        log.debug(() => `Drop event: Extracted meta: ${JSON.stringify(
                 meta
-            )}`
-        );
+            )}`);
 
         if (!meta) {
             return;
@@ -71,9 +70,7 @@ export class CanvasDropHandler {
         const { x, y } =
             this.computeDropPosition(e);
 
-        this.communicationManager.print(
-            `Drop event: ${meta.blockType}, x: ${x}, y: ${y}`
-        );
+        log.debug(() => `Drop event: ${meta.blockType}, x: ${x}, y: ${y}`);
 
         if (meta.pluginType === 'systemLibrary') {
             if (meta.blockType === 'subsystem') {
@@ -117,9 +114,7 @@ export class CanvasDropHandler {
             const parsed = JSON.parse(data);
 
             if (!this.isValidBlockMeta(parsed)) {
-                this.communicationManager.print(
-                    'Drop event: Invalid meta object'
-                );
+                log.debug('Drop event: Invalid meta object');
 
                 return null;
             }
@@ -130,9 +125,7 @@ export class CanvasDropHandler {
                 pluginType: parsed.pluginType
             };
         } catch {
-            this.communicationManager.print(
-                'Drop event: Failed to parse meta'
-            );
+            log.debug('Drop event: Failed to parse meta');
 
             return null;
         }

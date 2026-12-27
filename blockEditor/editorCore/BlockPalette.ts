@@ -3,6 +3,9 @@
 import { BlockType, Library, Palette, PaletteBlock, PaletteCategory } from "../../shared/BlockPalette";
 import { CommunicationManager } from "./CommunicationManager";
 import { createBlockPalettePreview } from "../visualElements/BlockVisual";
+import { getLogger } from '../../shared/Log';
+
+const log = getLogger('selection');
 
 export class BlockPalette {
   public libraries: Library[] = [];
@@ -205,7 +208,7 @@ export class BlockPalette {
     blockBtn.append(previewStage, blockLabel);
 
     blockBtn.addEventListener('dragstart', (e: DragEvent) => {
-      console.log(`Dragging block: ${blockType.name} from library: ${library.name}`);
+      log.debug(() => `Dragging block: ${blockType.name} from library: ${library.name}`);
       e.dataTransfer?.setData(
         'application/vnd.codeblock',
         JSON.stringify({

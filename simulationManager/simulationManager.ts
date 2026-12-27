@@ -1,5 +1,8 @@
 // simulationView.ts
 import '@vscode-elements/elements/dist/bundled.js';
+import { LOG_SETTINGS_MESSAGE_TYPE, getLogger, sendLogsToExtension } from '../shared/Log';
+
+const log = getLogger('document');
 
 declare const acquireVsCodeApi: any;
 
@@ -17,6 +20,7 @@ interface ResultMessage { result: any; }
 interface ErrorMessage { error: string; }
 
 const vscode = acquireVsCodeApi();
+sendLogsToExtension(vscode);
 let isRunning = false;
 
 /**
@@ -295,7 +299,11 @@ window.addEventListener('message', (event) => {
     return;
   }
 
-  console.warn('Unknown message:', msg);
+  if (msg.type === LOG_SETTINGS_MESSAGE_TYPE) {
+    return; // Handled by sendLogsToExtension
+  }
+
+  log.warn('Unknown message:', msg);
 });
 
 // Build UI on load

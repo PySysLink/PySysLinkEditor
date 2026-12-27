@@ -11,6 +11,9 @@ import { RotationDirection } from '../interfaces/Rotatable';
 import { ElementManager } from '../interfaces/ElementManager';
 import { SubsystemInteractionManager } from './SubsystemInteractionManager';
 import { getCanvasOrigin } from '../../shared/util';
+import { getLogger } from '../../shared/Log';
+
+const log = getLogger('links');
 
 export class LinkInteractionManager extends ElementManager {
     public links: LinkVisual[] = [];
@@ -54,7 +57,7 @@ export class LinkInteractionManager extends ElementManager {
                     result.push(segment);
                 }
                 else {
-                    this.communicationManager.print(`Duplicate segment found: ${segment.getId()}`);
+                    log.debug(() => `Duplicate segment found: ${segment.getId()}`);
                 }
             });
         });
@@ -73,7 +76,7 @@ export class LinkInteractionManager extends ElementManager {
                     result.push(node);
                 }
                 else {
-                    this.communicationManager.print(`Duplicate node found: ${node.getId()}`);
+                    log.debug(() => `Duplicate node found: ${node.getId()}`);
                 }
                 
             });
@@ -82,7 +85,7 @@ export class LinkInteractionManager extends ElementManager {
                 result.push(link.sourceNode);
             }
             else {
-                this.communicationManager.print(`Duplicate source node found: ${link.sourceNode.getId()}`);
+                log.debug(() => `Duplicate source node found: ${link.sourceNode.getId()}`);
             }
             link.targetNodes.forEach(targetNode => {
                 if (!seenIds.has(targetNode.getId())) {
@@ -90,7 +93,7 @@ export class LinkInteractionManager extends ElementManager {
                     result.push(targetNode);
                 }
                 else {
-                    this.communicationManager.print(`Duplicate target node found: ${targetNode.getId()}`);
+                    log.debug(() => `Duplicate target node found: ${targetNode.getId()}`);
                 }
             });
         });
@@ -98,9 +101,9 @@ export class LinkInteractionManager extends ElementManager {
     }
 
     public createLinkVisual(linkData: LinkJson): LinkVisual {
-        this.communicationManager.print(`Creating link visual for link: ${linkData.id}`);
+        log.debug(() => `Creating link visual for link: ${linkData.id}`);
         if (this.links.find(link => link.id === linkData.id)) {
-            this.communicationManager.print(`Link visual with id ${linkData.id} already exists, skipping creation.`);
+            log.debug(() => `Link visual with id ${linkData.id} already exists, skipping creation.`);
             return this.links.find(link => link.id === linkData.id)!;
         }
         let newLink = new LinkVisual(
@@ -124,13 +127,13 @@ export class LinkInteractionManager extends ElementManager {
         }
 
         let isLinkOnNode = false;
-        this.communicationManager.print(`[link log] Checking if block already have connection`);
+        log.debug(`[link log] Checking if block already have connection`);
 
         if (portType === "input") {
             this.communicationManager.getLocalJson()?.links?.forEach(link => {
                 for (const segmentId in link.targetNodes) {
                     if (link.targetNodes[segmentId].targetId === elementId && link.targetNodes[segmentId].port === portIndex) {
-                        this.communicationManager.print(`Connected link found ${link.id}`);
+                        log.debug(() => `Connected link found ${link.id}`);
                         isLinkOnNode = true;
                     }
                 }
@@ -138,21 +141,21 @@ export class LinkInteractionManager extends ElementManager {
         } else {
             this.communicationManager.getLocalJson()?.links?.forEach(link => {
                 if (link.sourceId === elementId && link.sourcePort === portIndex) {
-                    this.communicationManager.print(`Connected link found ${link.id}`);
+                    log.debug(() => `Connected link found ${link.id}`);
                     isLinkOnNode = true;
                 }
             });
         }
         
         if (!isLinkOnNode) {
-            this.communicationManager.print(`Mouse down on non connected port, creating link`);
+            log.debug(`Mouse down on non connected port, creating link`);
 
             e.stopPropagation();
 
 
             let newLinkData = this.communicationManager.createNewLinkFromPort(elementId, portType, portIndex);
             if (newLinkData) {
-                this.communicationManager.print(`Creating new link visual due to click on port id: ${newLinkData.id}`);
+                log.debug(() => `Creating new link visual due to click on port id: ${newLinkData.id}`);
                 let newLink = this.createLinkVisual(newLinkData);
                 newLink.sourceNode.addOnDeleteCallback(() => newLink?.delete(this.communicationManager, newLinkData.segmentNode.id));
                 newLink.targetNodes.forEach(targetNode => targetNode.addOnDeleteCallback(() => newLink?.delete(this.communicationManager, newLinkData.segmentNode.id)));
@@ -198,7 +201,7 @@ export class LinkInteractionManager extends ElementManager {
         json.links?.forEach(linkData => {
             var link = this.links.find(l => l.id === linkData.id);
             if (!link) {
-                this.communicationManager.print(`Creating new link visual due to not found id: ${linkData.id}`);
+                log.debug(() => `Creating new link visual due to not found id: ${linkData.id}`);
                 this.createLinkVisual(linkData);
             }
         });
@@ -299,7 +302,7 @@ export class LinkInteractionManager extends ElementManager {
     }
 
     public deleteLink = (link: LinkVisual): void => {
-        this.communicationManager.print(`Deleting link visual: ${link.id}`);
+        log.debug(() => `Deleting link visual: ${link.id}`);
         if (this.linksSvg) {
             link.removeFromSvg(this.linksSvg);
         }
@@ -392,7 +395,7 @@ export class LinkInteractionManager extends ElementManager {
     }
 
     private onMouseDownInSegment = (canvasElement: CanvasElement, e: MouseEvent): void => {
-        this.communicationManager.print(`[link log]: Segment clicked`);
+        log.debug(`[link log]: Segment clicked`);
         if (e.button === 0 && (e.ctrlKey || e.metaKey)) { // Left click + Ctrl or Meta
             const segment = canvasElement as LinkSegment;
 
@@ -407,23 +410,23 @@ export class LinkInteractionManager extends ElementManager {
 
             let newSegmentIds = this.communicationManager.createNewChildLinkFromSegment(segment.linkId, segment.getId(), adjustedX, adjustedY);
             if (newSegmentIds) {
-                this.communicationManager.print(`Creating new link visual due to click on segment id: ${newSegmentIds}`);
+                log.debug(() => `Creating new link visual due to click on segment id: ${newSegmentIds}`);
                 let newJson = this.communicationManager.getLocalJson();
                 if (!newJson || !link) { return; }
 
                 link.updateFromJson(newJson, this.communicationManager);
 
-                console.log(`Trying to trigger mouse down on segment id: ${newSegmentIds}`);
+                log.debug(() => `Trying to trigger mouse down on segment id: ${newSegmentIds}`);
                 let targetNode: TargetNode | undefined = undefined;
                 for (const newSegmentId of newSegmentIds) {
                     targetNode = link.targetNodes.find(tn => tn.segmentId === newSegmentId);
                     if (targetNode) { break; }
                 }
                 if (!targetNode) {
-                    this.communicationManager.print(`Target node for new segment id ${newSegmentIds} not found.`);
+                    log.debug(() => `Target node for new segment id ${newSegmentIds} not found.`);
                     return;
                 }
-                console.log(`Found target node: ${targetNode}`);
+                log.debug(() => `Found target node: ${targetNode}`);
                 
                 this.selectableManager.addCallbackToSelectable(targetNode);
                 targetNode.unselect();
@@ -434,7 +437,7 @@ export class LinkInteractionManager extends ElementManager {
     };
 
     private onMouseDownInNode = (canvasElement: CanvasElement, e: MouseEvent): void => {
-        this.communicationManager.print(`[link log]: Node clicked`);
+        log.debug(`[link log]: Node clicked`);
         if (e.button === 0 && (e.ctrlKey || e.metaKey)) { // Left click + Ctrl or Meta
             const node = canvasElement as LinkNode;
             let link = this.links.find(l => l.id === node.getLinkId());
@@ -445,24 +448,24 @@ export class LinkInteractionManager extends ElementManager {
                         
             let newSegmentIds = this.communicationManager.createNewChildLinkFromNode(node.getLinkId(), segments?.before.id, segments?.after.id);
             if (newSegmentIds) {
-                this.communicationManager.print(`Creating new link visual due to click on segment id: ${newSegmentIds}`);
+                log.debug(() => `Creating new link visual due to click on segment id: ${newSegmentIds}`);
 
                 let newJson = this.communicationManager.getLocalJson();
                 if (!newJson || !link) { return; }
 
                 link.updateFromJson(newJson, this.communicationManager);
 
-                console.log(`Trying to trigger mouse down on segment id: ${newSegmentIds}`);
+                log.debug(() => `Trying to trigger mouse down on segment id: ${newSegmentIds}`);
                 let targetNode: TargetNode | undefined = undefined;
                 for (const newSegmentId of newSegmentIds) {
                     targetNode = link.targetNodes.find(tn => tn.segmentId === newSegmentId);
                     if (targetNode) { break; }
                 }
                 if (!targetNode) {
-                    this.communicationManager.print(`Target node for new segment id ${newSegmentIds} not found.`);
+                    log.debug(() => `Target node for new segment id ${newSegmentIds} not found.`);
                     return;
                 }
-                console.log(`Found target node: ${targetNode}`);
+                log.debug(() => `Found target node: ${targetNode}`);
                 
                 this.selectableManager.addCallbackToSelectable(targetNode);
                 targetNode.unselect();

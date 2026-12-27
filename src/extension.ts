@@ -5,14 +5,13 @@ import { PySysLinkBlockEditorProvider } from './PySysLinkBlockEditorProvider';
 import { SimulationManager } from './SimulationManager';
 import { PythonServerManager } from './simulation/PythonServerManager';
 import { SimulationTerminalManager } from './SimulationTerminalManager';
+import { getLogSettings, getToolkitLogArguments, startLogging } from './logging';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
 
-	// Use the console to output diagnostic information (console.log) and errors (console.error)
-	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "pysyslink-editor" is now active!');
+	startLogging(context);
 	let pythonServer = new PythonServerManager(context);
 
     (async () => {
@@ -38,7 +37,7 @@ export function activate(context: vscode.ExtensionContext) {
 
                 const pslkPath = session.documentUri.fsPath;
 
-                const command = `pysyslink run "${pslkPath}"`;
+                const command = ['pysyslink', 'run', ...getToolkitLogArguments(getLogSettings()), `"${pslkPath}"`].join(' ');
                 simulationTerminal.runCommand(command);
             }
         )

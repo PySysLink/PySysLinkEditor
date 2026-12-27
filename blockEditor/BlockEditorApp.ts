@@ -14,6 +14,9 @@ import { ZoomController } from "./editorCore/ZoomController";
 import { Library, Palette } from "../shared/BlockPalette";
 import { JsonData } from "../shared/JsonTypes";
 import { LinkVisual } from "./visualElements/LinkVisual";
+import { getLogger } from '../shared/Log';
+
+const log = getLogger('rendering');
 
 
 
@@ -80,7 +83,7 @@ export class BlockEditorApp {
         // Restore state if reloaded
         const state = vscode.getState();
         if (state?.text) {
-            this.systems.communicationManager.print(`Restoring state: ${state.text}, Subsystem IDs: ${state.subsystemIds}`);
+            log.debug(() => `Restoring state: ${state.text}, Subsystem IDs: ${state.subsystemIds}`);
             this.systems.communicationManager.newJsonFromServer(JSON.parse(state.text), state.subsystemIds);
         }
 
@@ -102,7 +105,7 @@ export class BlockEditorApp {
     private timerRunning = false;
 
     public updateWebView = (json: JsonData, subsystemIds: string[]) : void => {
-        console.log("Updating webview with JSON");
+        log.debug("Updating webview with JSON");
 
         const currentTime = Date.now();
         if (currentTime - this.lastWebViewUpdateTime < this.minUpdateInterval) {

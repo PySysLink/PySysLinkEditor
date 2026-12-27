@@ -2,6 +2,9 @@ import * as vscode from 'vscode';
 import { DocumentManager } from '../document/DocumentManager';
 import { PythonServerManager } from '../simulation/PythonServerManager';
 import { IdType, JsonData } from '../../shared/JsonTypes';
+import { LOG_MESSAGE_TYPE, getLogger } from '../../shared/Log';
+
+const log = getLogger('document');
 
 export interface WebviewMessageHandlerOptions {
     documentManager: DocumentManager;
@@ -29,20 +32,17 @@ export class WebviewMessageHandler {
 
     public async handleMessage(message: any): Promise<void> {
         if (!message || typeof message.type !== 'string') {
-            console.warn('[WebviewMessageHandler] Received invalid message', message);
+            log.warn('[WebviewMessageHandler] Received invalid message', message);
             return;
         }
 
         switch (message.type) {
             case 'updateJson':
-                console.log('update json called');
+                log.debug('update json called');
                 await this.handleUpdateJson(message.json, message.subsystemIds);
                 return;
-            case 'print':
-                console.log(message.text);
-                return;
             case 'blockSelected':
-                console.log(`Block selected: ${message.blockId}`);
+                log.debug(() => `Block selected: ${message.blockId}`);
                 this.options.onBlockSelected(message.blockId);
                 return;
             case 'updateBlockPalette':
@@ -78,11 +78,10 @@ export class WebviewMessageHandler {
                 this.options.openToolkitConfigurationFileSelector();
                 return;
             }
-            case 'heartbeat':
-                console.log(`[Heartbeat] [${message.text}] [${new Date().toISOString()}]`);
-                return;
+            case LOG_MESSAGE_TYPE:
+                return; // Handled by connectWebviewLogs
             default:
-                console.log(`Type of message not recognized: ${message.type}`);
+                log.warn(`Type of message not recognized: ${message.type}`);
                 return;
         }
     }

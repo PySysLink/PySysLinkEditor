@@ -7,6 +7,12 @@ import { SimulationManager } from './SimulationManager';
 import { HtmlBuilder } from './webview/HtmlBuilder';
 import { WebviewMessageHandler } from './webview/WebviewMessageHandler';
 import { DocumentManager } from './document/DocumentManager';
+import { connectWebviewLogs } from './logging';
+import { LOG_MESSAGE_TYPE, getLogger } from '../shared/Log';
+
+const log = getLogger('document');
+const serverLog = getLogger('server');
+const renderingLog = getLogger('rendering');
 
 function escapeHtml(text: string): string {
     return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -89,13 +95,16 @@ export class PySysLinkBlockEditorSession {
 
         const changeDocumentSubscription = vscode.workspace.onDidChangeTextDocument(e => {
             if (e.document.uri.toString() === this.documentManager.documentUri.toString()) {
-                console.log(`Document changed, updating webview for ${this.documentManager.documentUri.toString()}`);
+                log.debug(() => `Document changed, updating webview for ${this.documentManager.documentUri.toString()}`);
                 this.updateWebview();
             }
         });
 
+        const logsSubscription = connectWebviewLogs(this.webviewPanel.webview);
+
         this.webviewPanel.onDidDispose(() => {
-            console.warn('Disposing webview panel and its subscriptions');
+            logsSubscription.dispose();
+            log.debug('Disposing webview panel and its subscriptions');
             changeDocumentSubscription.dispose();
             this.pythonServerStartSubscription.dispose();
         });
@@ -151,12 +160,12 @@ export class PySysLinkBlockEditorSession {
         }
 
         if (!this.pythonServer.isRunning()) {
-            console.warn('Python server is not running, skipping block library load.');
+            serverLog.debug('Python server is not running, skipping block library load.');
             return;
         }
 
         if (!this.webviewPanel?.webview) {
-            console.warn('Webview not available, skipping block library load.');
+            serverLog.debug('Webview not available, skipping block library load.');
             return;
         }
 
@@ -180,7 +189,7 @@ export class PySysLinkBlockEditorSession {
                 );
             }
         } catch (error: any) {
-            console.error('Error loading block libraries:', error);
+            serverLog.error('Error loading block libraries:', error);
             vscode.window.showErrorMessage(`Could not load block libraries: ${error}`);
         }
     };
@@ -204,7 +213,7 @@ export class PySysLinkBlockEditorSession {
             await this.documentManager.updateBlockRenderInformation(this.currentSubsystemIds);
             this.updateWebview(true);
         } else {
-            console.warn(`Subsystem ID ${subsystemId} not found in current subsystem path.`);
+            log.warn(`Subsystem ID ${subsystemId} not found in current subsystem path.`);
         }
     };
 
@@ -223,7 +232,7 @@ export class PySysLinkBlockEditorSession {
                 blockHtml = await this.requestBlockHTML(block);
             } catch (error) {
                 // The panel has to open anyway, as the error can be in one of the properties
-                console.error('Error on python server while getting block HTML:', error);
+                serverLog.error('Error on python server while getting block HTML:', error);
                 previewError = error instanceof Error ? error.message : String(error);
             }
             const hasPreview = !blockHtml.startsWith('No HTML for block');
@@ -325,7 +334,7 @@ export class PySysLinkBlockEditorSession {
                             typeof msg.block !== 'object' ||
                             msg.block.id !== block.id
                         ) {
-                            console.warn('Invalid block HTML preview request:', msg);
+                            log.warn('Invalid block HTML preview request:', msg);
                             break;
                         }
                         try {
@@ -337,7 +346,7 @@ export class PySysLinkBlockEditorSession {
                             });
                         } catch (error) {
                             const details = error instanceof Error ? error.message : String(error);
-                            console.error('Could not update block HTML preview:', error);
+                            serverLog.error('Could not update block HTML preview:', error);
                             await panel.webview.postMessage({
                                 type: 'blockHTMLPreviewError',
                                 requestId: msg.requestId,
@@ -353,25 +362,27 @@ export class PySysLinkBlockEditorSession {
                                 panel.dispose();
                             }
                         } catch (e: any) {
-                            console.error('Error applying block update from popup:', e);
+                            log.error('Error applying block update from popup:', e);
                             vscode.window.showErrorMessage(`Could not apply block changes: ${e}`);
                         }
                         break;
                     case 'cancel':
                         panel.dispose();
                         break;
+                    case LOG_MESSAGE_TYPE:
+                        break; // Handled by connectWebviewLogs
                     default:
-                        console.warn('Unknown message from popup webview:', msg);
+                        log.warn('Unknown message from popup webview:', msg);
                 }
             });
 
-            disposables.push(msgHandler);
+            disposables.push(msgHandler, connectWebviewLogs(panel.webview));
 
             panel.onDidDispose(() => {
                 disposables.forEach(d => d.dispose());
             });
         } catch (error: any) {
-            console.error(`Error on python server while getting block HTML: ${error}`);
+            serverLog.error(`Error on python server while getting block HTML: ${error}`);
             vscode.window.showErrorMessage(`Error on python server while getting block HTML: ${error}`);
         }
     };
@@ -439,7 +450,7 @@ export class PySysLinkBlockEditorSession {
             });
         } catch (error) {
             const details = error instanceof Error ? error.message : String(error);
-            console.error('Could not open property path picker:', error);
+            log.error('Could not open property path picker:', error);
             vscode.window.showErrorMessage(`Could not select property path: ${details}`);
             await panel.webview.postMessage({
                 type: 'pathPickerError',
@@ -452,12 +463,12 @@ export class PySysLinkBlockEditorSession {
     private updateWebview = (force: boolean = false): void => {
         const json = this.documentManager.getJson(this.currentSubsystemIds);
         if (this.lastJson && JSON.stringify(this.lastJson) === JSON.stringify(json) && !force) {
-            console.log('No changes detected, skipping webview update.');
+            renderingLog.debug('No changes detected, skipping webview update.');
             return;
         }
 
         if (this.lastJson) {
-            console.log('Changes detected, updating webview.');
+            renderingLog.debug('Changes detected, updating webview.');
         }
 
         this.lastJson = json;

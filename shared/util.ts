@@ -5,8 +5,6 @@ export function getNonce() {
 		text += possible.charAt(Math.floor(Math.random() * possible.length));
 	}
 
-	console.log(`Generated nonce: ${text}`);
-	console.trace();
 	return text;
 }
 

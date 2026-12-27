@@ -1,4 +1,5 @@
 import json, asyncio
+import os
 import sys
 import time
 from typing import Any, Dict, Callable
@@ -16,6 +17,22 @@ class Protocol:
     def decode(line: str) -> Dict[str, Any]:
         return json.loads(line)
 
+def take_standard_streams():
+    """
+    Returns private copies of the standard input and output, for the messages with the editor. What is printed from now on, by
+    this process or by the ones that it starts, goes to the standard error, and they can not read the messages.
+    """
+    protocol_input = os.fdopen(os.dup(0), "r", encoding="utf-8")
+    protocol_output = os.fdopen(os.dup(1), "w", encoding="utf-8")
+    sys.stdout.flush()
+    os.dup2(2, 1)
+    null_input = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(null_input, 0)
+    os.close(null_input)
+    # Without this, what is printed would not be seen until there is a lot of it
+    sys.stdout.reconfigure(line_buffering=True)
+    return protocol_input, protocol_output
+
 class RPCServer:
     def __init__(self, before_request: Callable[(), None] | None = None):
         self._handlers: Dict[str, Callable] = {}
@@ -23,6 +40,8 @@ class RPCServer:
         self._next_id = 1
         self._heartbeat_interval = 10
         self.before_request = before_request
+        self._input = sys.stdin
+        self._output = sys.stdout
 
     def register_method(self, name: str, func: Callable):
         """Decorate or register a method name → coroutine."""
@@ -31,8 +50,7 @@ class RPCServer:
     async def _read_loop(self):
         loop = asyncio.get_event_loop()
         while True:
-            line = await loop.run_in_executor(None, sys.stdin.readline)
-            self.print("Message arrived: {}".format(line))
+            line = await loop.run_in_executor(None, self._input.readline)
             if not line:
                 break
             msg = Protocol.decode(line.strip())
@@ -69,18 +87,14 @@ class RPCServer:
     async def _run_and_respond(self, req_id: int, coro):
         try:
             result = await coro
-            self.print("Result is: {}".format(result))
             # send final success response
             self._send({"type": "response", "id": req_id, "result": result})
         except asyncio.CancelledError:
             # on cancellation, send a cancelled result
             self._send({"type": "response", "id": req_id, "result": {"status": "cancelled"}})
-        except Exception as e:
-            # on any other error, send an error response
+        except (Exception, SystemExit):
+            # on any other error, send an error response. The scripts of the user can call sys.exit()
             self._send({"type": "error", "id": req_id, "error": traceback.format_exc()})
-        except:
-            self.print("Exited on except")
-            self.print(traceback.format_exc())
         finally:
             self._tasks.pop(req_id, None)
 
@@ -90,18 +104,19 @@ class RPCServer:
             task.cancel()
 
     def _send(self, msg: Dict[str, Any]):
-        # The first line break ends a line that another thread may be printing
-        sys.stdout.write("\n" + Protocol.encode(msg) + "\n")
-        sys.stdout.flush()
+        self._output.write(Protocol.encode(msg) + "\n")
+        self._output.flush()
+
+    def warn(self, message: str):
+        """Shows a warning in the log of the editor."""
+        self._send({"type": "log", "message": message})
 
     async def start(self):
+        self._input, self._output = take_standard_streams()
         # start heartbeat pings
         asyncio.create_task(self._heartbeat())
         # start reading incoming
         await self._read_loop()
-
-    def print(self, message):
-        self._send({"type":"print","message":message})
 
     async def _heartbeat(self):
         while True:

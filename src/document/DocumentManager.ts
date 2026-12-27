@@ -4,6 +4,10 @@ import { BlockData, BlockRenderInformation, IdType, JsonData, SubsystemData, Sub
 import { updateBlockParameters } from '../../shared/JsonManager';
 import { PythonServerManager } from '../simulation/PythonServerManager';
 import { SimulationManager } from '../SimulationManager';
+import { getLogger } from '../../shared/Log';
+
+const log = getLogger('document');
+const serverLog = getLogger('server');
 
 export class DocumentManager {
     private documentLock: Promise<void> = Promise.resolve();
@@ -104,7 +108,7 @@ export class DocumentManager {
     }
 
     public async writeJson(json: JsonData, subsystemIds: IdType[]): Promise<void> {
-        console.log("Writing JSON to document for subsystem path: " + subsystemIds.join(" > "));
+        log.debug(() => "Writing JSON to document for subsystem path: " + subsystemIds.join(" > "));
         await this.withDocumentLock(async () => {
             const rendered = await this._updateBlockRenderInformation(json);
             await this.updateTextDocument(this.document, rendered, subsystemIds);
@@ -112,11 +116,11 @@ export class DocumentManager {
     }
 
     private async withDocumentLock<T>(callback: () => Promise<T>): Promise<T> {
-        console.log('Acquiring lock...');
+        log.debug('Acquiring lock...');
 
         const releaseLock = this.documentLock.then(() => callback());
         this.documentLock = releaseLock.then(() => undefined).catch(() => {});
-        console.log('Lock released.');
+        log.debug('Lock released.');
 
         return releaseLock;
     }
@@ -150,7 +154,7 @@ export class DocumentManager {
 
             return json;
         } catch (error) {
-            console.error('Error parsing document JSON:', error);
+            log.error('Error parsing document JSON:', error);
             throw new Error('Could not get document as json. Content is not valid json');
         }
     };
@@ -165,9 +169,7 @@ export class DocumentManager {
 
     private updateTextDocument = async (document: vscode.TextDocument, json: JsonData, subsystemIds: IdType[]) => {
 
-        console.log(
-            "Updating text document with new JSON data on subsystem path: " + subsystemIds.join(" > ")
-        );
+        log.debug(() => "Updating text document with new JSON data on subsystem path: " + subsystemIds.join(" > "));
 
         const root = this.getDocumentAsJson(document);
 
@@ -247,7 +249,7 @@ export class DocumentManager {
 
     private async _updateBlockRenderInformation(json: JsonData): Promise<JsonData> {
         if (!this.pythonServer.isRunning()) {
-            console.warn('Python server is not running, skipping block render information update.');
+            serverLog.debug('Python server is not running, skipping block render information update.');
             return json;
         }
 
@@ -264,7 +266,7 @@ export class DocumentManager {
                     block.inputPortTypes = renderInfo.input_port_types;
                     block.outputPortTypes = renderInfo.output_port_types;
                     for (const [key, val] of Object.entries(renderInfo.additional_properties)) {
-                        console.log(`Ensuring property '${key}' exists for block ${block.id}`);
+                        log.debug(() => `Ensuring property '${key}' exists for block ${block.id}`);
                         if (!block.properties) {
                             block.properties = {};
                         }
@@ -280,7 +282,7 @@ export class DocumentManager {
                     }
                 }
             } catch (err) {
-                console.error(`Error getting block render information for block ${block.id}:`, err);
+                serverLog.error(`Error getting block render information for block ${block.id}:`, err);
             }
         });
 
@@ -297,7 +299,7 @@ export class DocumentManager {
                     subsystem.outputPortTypes = subsystemRenderInfo.output_port_types;
                 }
             } catch (err) {
-                console.error(`Error getting subsystem render information for subsystem ${subsystem.id}:`, err);
+                serverLog.error(`Error getting subsystem render information for subsystem ${subsystem.id}:`, err);
             }
         });
 
@@ -328,7 +330,7 @@ export class DocumentManager {
             }
             return renderInfo;
         } catch (error) {
-            console.error(`Error on python server while getting block render information: ${error}`);
+            serverLog.error(`Error on python server while getting block render information: ${error}`);
             vscode.window.showErrorMessage(
                 `Error on python server while getting block render information: ${error}`
             );
@@ -357,7 +359,7 @@ export class DocumentManager {
             }
             return renderInfo;
         } catch (error) {
-            console.error(`Error on python server while getting subsystem render information: ${error}`);
+            serverLog.error(`Error on python server while getting subsystem render information: ${error}`);
             vscode.window.showErrorMessage(
                 `Error on python server while getting subsystem render information: ${error}`
             );

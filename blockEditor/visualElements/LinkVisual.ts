@@ -2,6 +2,9 @@ import { IdType, JsonData } from "../../shared/JsonTypes";
 import { CommunicationManager } from "../editorCore/CommunicationManager";
 import { Link, SegmentNode } from "../../shared/Link";
 import { SourceNode, TargetNode, LinkNode, LinkSegment } from "./LinkHelpers"; // reuse your existing classes, just adapt constructors
+import { getLogger } from '../../shared/Log';
+
+const log = getLogger('links');
 
 export class LinkVisual {
     id: IdType;
@@ -84,7 +87,7 @@ export class LinkVisual {
                 svg.removeChild(tn.getElement());
             });    
         } catch (e) {
-            console.warn("Tried to remove link elements from SVG, but some error happened.", e);
+            log.warn("Tried to remove link elements from SVG, but some error happened.", e);
         }
     }
 
@@ -133,7 +136,7 @@ export class LinkVisual {
     };
 
     public selectNodesAndSegments(): void {
-        console.log(`Selecting all elements in link ${this.id}`);
+        log.debug(() => `Selecting all elements in link ${this.id}`);
         this.segments.forEach(segment => segment.select());
         this.junctionNodes.forEach(node => node.select());
         this.sourceNode.select();

@@ -43,6 +43,34 @@
         "*.pslk": "json"
       }
     },
+    "configuration": {
+      "title": "PySysLink",
+      "properties": {
+        "pysyslink.log.level": {
+          "type": "string",
+          "enum": ["silent", "error", "warning", "verbose", "extra-verbose"],
+          "enumDescriptions": [
+            "No messages",
+            "Only the errors",
+            "Errors and warnings",
+            "Also the debug messages of the topics in `pysyslink.log.topics`",
+            "All the messages"
+          ],
+          "default": "warning",
+          "description": "Log messages to show, in the output channel \"PySysLink\" for the editor, and in the terminal for the simulations."
+        },
+        "pysyslink.log.topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\w[\\w/-]*$"
+          },
+          "uniqueItems": true,
+          "default": [],
+          "markdownDescription": "Topics with debug messages when `#pysyslink.log.level#` is `verbose`. The ones of the editor are `document`, `links`, `selection`, `rendering` and `server`. The command `pysyslink --list-log-topics` shows the ones of the toolkit and the simulation engine. A component, like `editor`, `toolkit`, `engine` or `plugin`, has all its topics."
+        }
+      }
+    },
     "commands": [
       {
         "command": "pysyslink-editor.runSimulation",

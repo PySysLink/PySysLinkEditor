@@ -33,7 +33,6 @@ def get_simulation_configuration(pslkPath: str):
         system_json = json.load(f)
 
     sim_config_path = system_json.get("simulation_configuration", [])
-    print(f"Simulation configuration path: {sim_config_path}")
     # Resolve to absolute path if not already absolute
     if not os.path.isabs(sim_config_path):
         pslk_dir = os.path.dirname(os.path.abspath(pslkPath))
@@ -54,13 +53,12 @@ def get_toolkit_config_path(pslkPath: str) -> str | None:
         try:
             system_json = json.load(f)
         except json.JSONDecodeError as e:
-            print(f"Invalid PSLK file format: {e}")
+            server.warn(f"Invalid PSLK file format: {e}")
             return None
         
     toolkit_config_path = system_json.get("toolkit_configuration_path", None)
 
     if toolkit_config_path is None or toolkit_config_path == "":
-        print("No toolkit configuration path specified in the PSLK file.")
         return None
 
     # Resolve to absolute path if not already absolute
@@ -70,8 +68,6 @@ def get_toolkit_config_path(pslkPath: str) -> str | None:
             os.path.join(pslk_dir, toolkit_config_path)
         )
 
-    print(f"Resolved toolkit configuration path: {toolkit_config_path}")
-    
     return toolkit_config_path
 
 def try_import_toolkit():
@@ -95,11 +91,16 @@ def get_toolkit():
     return _toolkit
 
 
+async def set_log_settings(level: str, topics: list):
+    try:
+        from pysyslink_toolkit.logs import LogOptions, configure_logging
+    except ImportError:
+        return  # Older versions of the toolkit do not have it
+    configure_logging(LogOptions(level, tuple(topics)))
+
 async def run_simulation(pslkPath: str):
-    print("Run simulation on pysyslink_server called")
     toolkit = get_toolkit()
 
-    print("pslkPath on run_simulation: {}".format(pslkPath))
     sim_config, sim_config_path = get_simulation_configuration(pslkPath)
     pslk_base, pslk_ext = os.path.splitext(pslkPath)
     if pslk_ext.lower() == ".pslk":
@@ -108,7 +109,6 @@ async def run_simulation(pslkPath: str):
         default_low_level = pslkPath + "_low_level_system.yaml"
 
     low_level_system_yaml_path = sim_config.get("low_level_system_yaml_path", default_low_level)
-    print(f"Low-level system YAML path: {low_level_system_yaml_path}")
 
     # Compile high-level to low-level YAML
     result = toolkit.compile_system(
@@ -116,7 +116,6 @@ async def run_simulation(pslkPath: str):
         pslkPath,
         low_level_system_yaml_path
     )
-    print(f"Compilation result: {result}")
 
     if result != 'success':
         raise RuntimeError(f"Compilation failed with message: {result}")
@@ -169,7 +168,6 @@ class EnumEncoder(json.JSONEncoder):
         return super().default(obj)
 
 async def get_libraries(pslkPath: str):
-    print("get_libraries on pysyslink_server called")
     toolkit = get_toolkit()
     toolkit_config_path = get_toolkit_config_path(pslkPath)
     libraries = toolkit.get_available_block_libraries_with_previews(toolkit_config_path)
@@ -190,8 +188,6 @@ async def get_libraries(pslkPath: str):
 
 async def get_block_render_information(block: str, pslkPath: str):
     render_information = get_toolkit().get_block_render_information(get_toolkit_config_path(pslkPath), block, pslkPath)
-    print(f"Render information for block '{block['id']}': {render_information}")
-    print(f"additional_properties for block '{block['id']}': {render_information.additional_properties}")
     return render_information.to_json()
 
 async def get_subsystem_render_information(subsystem: str, pslkPath: str):
@@ -214,6 +210,7 @@ async def get_block_html(block: str, pslkPath: str):
 
 
 server = RPCServer(before_request)
+server.register_method("setLogSettings", set_log_settings)
 server.register_method("runSimulation", run_simulation)
 server.register_method("getLibraries", get_libraries)
 server.register_method("getBlockRenderInformation", get_block_render_information)

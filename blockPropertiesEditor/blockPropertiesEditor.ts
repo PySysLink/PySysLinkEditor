@@ -8,6 +8,9 @@ import {
     renderPropertyEditor,
 } from './PropertyEditor';
 import { getPropertyMetadata, PathKind, PropertyDefinition, PropertyMetadata } from './propertyTypes';
+import { LOG_SETTINGS_MESSAGE_TYPE, getLogger, sendLogsToExtension } from '../shared/Log';
+
+const log = getLogger('document');
 
 interface VsCodeApi {
     postMessage(message: unknown): void;
@@ -16,6 +19,7 @@ interface VsCodeApi {
 declare function acquireVsCodeApi(): VsCodeApi;
 
 const vscode = acquireVsCodeApi();
+sendLogsToExtension(vscode);
 let currentBlock: BlockData | null = null;
 let pickerRequestId = 0;
 let previewRequestId = 0;
@@ -424,7 +428,7 @@ window.addEventListener('message', event => {
         }
         case 'pathPickerError':
             pendingPathInputs.delete(String(message.requestId));
-            console.error('Could not select property path:', message.error);
+            log.error('Could not select property path:', message.error);
             break;
         case 'setBlockHTML': {
             const finished = typeof message.html === 'string' ? finishPreview(message.requestId) : undefined;
@@ -473,8 +477,10 @@ window.addEventListener('message', event => {
             }
             break;
         }
+        case LOG_SETTINGS_MESSAGE_TYPE:
+            break; // Handled by sendLogsToExtension
         default:
-            console.warn('Unknown message type:', message.type);
+            log.warn('Unknown message type:', message.type);
     }
 });
 

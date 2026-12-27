@@ -13,18 +13,12 @@ import { CommunicationManager } from './editorCore/CommunicationManager';
 import { Library } from '../shared/BlockPalette';
 import '@vscode-elements/elements/dist/bundled.js';
 import { BlockEditorApp } from './BlockEditorApp';
+import { sendLogsToExtension } from '../shared/Log';
 
 declare const acquireVsCodeApi: any;
 const vscode = acquireVsCodeApi();
 
-setInterval(() => {
-    vscode.postMessage({
-            type: 'heartbeat',
-            text: `Heartbeat from webview at ${new Date().toISOString()}`
-        });
-}, 1000);
-
-// console.log = () => {};
+sendLogsToExtension(vscode);
 
 (function () {
     

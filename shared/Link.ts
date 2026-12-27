@@ -2,6 +2,9 @@ import { getuid } from 'process';
 import { IdType, Orientation } from './JsonTypes';
 import { getNonce } from './util';
 import { link } from 'fs';
+import { getLogger } from './Log';
+
+const log = getLogger('links');
 
 export interface SegmentNode {
     id: IdType;
@@ -85,7 +88,7 @@ export class Link {
         }
 
         this.alignColinearSegments();
-        console.log(`Colinear segments aligned.`);
+        log.debug(`Colinear segments aligned.`);
 
         if (removeColinearSegments) {
             this.removeLastColinearSegments(3);
@@ -93,7 +96,7 @@ export class Link {
             this.correctOverlappingBranches();
         }
 
-        console.log(`All alignment done with removeColinear: ${removeColinearSegments}.`);
+        log.debug(() => `All alignment done with removeColinear: ${removeColinearSegments}.`);
 
         return {
             id: this.id,
@@ -119,7 +122,7 @@ export class Link {
         const self = this;
 
         const process = (node: SegmentNode): SegmentNode => {
-            console.log(`Processing alignment at node ${node.id}`);
+            log.debug(() => `Processing alignment at node ${node.id}`);
             // recurse children first
             for (let i = 0; i < node.children.length; i++) {
                 node.children[i] = process(node.children[i]);
@@ -127,8 +130,8 @@ export class Link {
 
             // collapse chains where node has exactly one child with same orientation
             while (node.children.length === 1 && node.children[0].orientation === node.orientation) {
-                console.log(`Aligning colinear segments at node ${node.id}`);
-                console.log(`Current segments: ${JSON.stringify(self.serializeSegmentNode(self.segmentNode))}`);
+                log.debug(() => `Aligning colinear segments at node ${node.id}`);
+                log.debug(() => `Current segments: ${JSON.stringify(self.serializeSegmentNode(self.segmentNode))}`);
                 const sole = node.children[0];
 
                 // transfer target mapping from child to node if needed
@@ -147,8 +150,8 @@ export class Link {
                 for (const child of node.children) {
                     if (child.orientation === node.orientation && child.xOrY !== node.xOrY) {
                         if (child.children.length === 0) {
-                            console.log(`Aligning leaf colinear segment at node ${node.id}`);
-                            console.log(`Current segments: ${JSON.stringify(self.serializeSegmentNode(self.segmentNode))}`);
+                            log.debug(() => `Aligning leaf colinear segment at node ${node.id}`);
+                            log.debug(() => `Current segments: ${JSON.stringify(self.serializeSegmentNode(self.segmentNode))}`);
                             let newSegment: SegmentNode = {
                                 id: getNonce(),
                                 orientation: child.orientation === "Horizontal" ? "Vertical" : "Horizontal",
@@ -176,7 +179,7 @@ export class Link {
         const self = this;
 
         const process = (node: SegmentNode): SegmentNode => {
-            console.log(`Processing overlapping branch correction at node ${node.id}`);
+            log.debug(() => `Processing overlapping branch correction at node ${node.id}`);
             // recurse children first
             for (let i = 0; i < node.children.length; i++) {
                 node.children[i] = process(node.children[i]);
@@ -185,9 +188,9 @@ export class Link {
             let count = 0;
             while (node.children.length === 2 && count < 100) {
                 count++;
-                console.log(`Checking overlapping branches at node ${node.id}`);
+                log.debug(() => `Checking overlapping branches at node ${node.id}`);
                 if (node.children[0].orientation === node.children[1].orientation) {
-                    console.warn(`Children of node ${node.id} have same orientation; cannot correct overlapping branches.`);
+                    log.warn(`Children of node ${node.id} have same orientation; cannot correct overlapping branches.`);
                     break;
                 }
 
@@ -198,7 +201,7 @@ export class Link {
                 const limitsColinearChild = self.getLimitsOfSegment(colinearChild.id);
 
                 if (limitsParent && limitsColinearChild) {
-                    console.log(`Limits parent: ${JSON.stringify(limitsParent)}, colinear child: ${JSON.stringify(limitsColinearChild)}`);
+                    log.debug(() => `Limits parent: ${JSON.stringify(limitsParent)}, colinear child: ${JSON.stringify(limitsColinearChild)}`);
                     if (node.orientation === "Horizontal") {
                         // compute X ranges for parent and colinear child
                         const pStart = Math.min(limitsParent.before.x, limitsParent.after.x);
@@ -337,14 +340,14 @@ export class Link {
 
         this.segmentNode = process(this.segmentNode);
 
-        console.log(`Overlapping branches corrected. Current segments: ${JSON.stringify(self.serializeSegmentNode(self.segmentNode))}`);
+        log.debug(() => `Overlapping branches corrected. Current segments: ${JSON.stringify(self.serializeSegmentNode(self.segmentNode))}`);
     }
 
     private removeLastColinearSegments(tolerance: number) {
         const self = this;
 
         const process = (node: SegmentNode): SegmentNode => {
-            console.log(`Processing last colinear removal at node ${node.id}`);
+            log.debug(() => `Processing last colinear removal at node ${node.id}`);
             // recurse first
             for (let i = 0; i < node.children.length; i++) {
                 node.children[i] = process(node.children[i]);
@@ -359,8 +362,8 @@ export class Link {
                 const targetInfo = this.targetNodes[node.children[0].id];
                 if ((node.orientation === "Horizontal" && Math.abs(node.xOrY - targetInfo.y) <= tolerance) ||
                     (node.orientation === "Vertical" && Math.abs(node.xOrY - targetInfo.x) <= tolerance)) {
-                    console.log(`Removing colinear leaf segment at node ${node.children[0].id}`);
-                    console.log(`Current segments: ${JSON.stringify(self.serializeSegmentNode(self.segmentNode))}`);
+                    log.debug(() => `Removing colinear leaf segment at node ${node.children[0].id}`);
+                    log.debug(() => `Current segments: ${JSON.stringify(self.serializeSegmentNode(self.segmentNode))}`);
                     // transfer target mapping to parent
                     self.targetNodes[node.id] = targetInfo;
                     delete self.targetNodes[node.children[0].id];
@@ -399,14 +402,13 @@ export class Link {
                 if (child.orientation === node.orientation) { break; }
                 if (grand.orientation !== node.orientation) { break; }
 
-                console.log(`Distance between node ${node.id} and grandchild ${grand.id}: ${Math.abs(node.xOrY - grand.xOrY)}`);    
+                log.debug(() => `Distance between node ${node.id} and grandchild ${grand.id}: ${Math.abs(node.xOrY - grand.xOrY)}`);    
 
                 // if the end coordinates are too far apart, don't merge
                 if (Math.abs(node.xOrY - grand.xOrY) > tolerance) { break; }
 
-                console.log(`Removing colinear segment at node ${child.id}`);
-                console.log(`Current segments: ${JSON.stringify(self.serializeSegmentNode(self.segmentNode))}`);
-                console.trace();
+                log.debug(() => `Removing colinear segment at node ${child.id}`);
+                log.debug(() => `Current segments: ${JSON.stringify(self.serializeSegmentNode(self.segmentNode))}`);
                 // transfer any target mapping from grand (or middle child) to parent if needed
                 self.targetNodes[node.id] = self.targetNodes[grand.id];
                 delete self.targetNodes[grand.id];
@@ -422,7 +424,7 @@ export class Link {
 
         this.segmentNode = process(this.segmentNode);
 
-        console.log(`Colinear segments removed.`);
+        log.debug(`Colinear segments removed.`);
     }
 
     public findSegmentNodeById(targetId: IdType): SegmentNode | undefined {
@@ -681,7 +683,7 @@ export class Link {
     }
 
     moveSourceNode(x: number, y: number, selectedSelectableIds: string[]) {
-        console.log(`Moving link source node: ${this.id} to x: ${x} y: ${y}`);
+        log.debug(() => `Moving link source node: ${this.id} to x: ${x} y: ${y}`);
         this.sourceX = x;
         this.sourceY = y;
 
@@ -697,14 +699,14 @@ export class Link {
             }
             const targetNode = this.targetNodes[this.segmentNode.id];
             if (!targetNode) {
-                console.warn("No target node found for segment node");
+                log.warn("No target node found for segment node");
                 return;
             }
-            console.log(`Selected selectable ids: ${JSON.stringify(selectedSelectableIds)}`);
-            console.log(`Processing segment node: ${this.segmentNode.id}`);
+            log.debug(() => `Selected selectable ids: ${JSON.stringify(selectedSelectableIds)}`);
+            log.debug(() => `Processing segment node: ${this.segmentNode.id}`);
             if (this.segmentNode.orientation === "Horizontal" && this.sourceY !== this.targetNodes[this.segmentNode.id].y) {
-                console.log("Creating horizontal dog leg");
-                console.log(`Current segments: ${JSON.stringify(this.serializeSegmentNode(this.segmentNode))}`);
+                log.debug("Creating horizontal dog leg");
+                log.debug(() => `Current segments: ${JSON.stringify(this.serializeSegmentNode(this.segmentNode))}`);
                 const newSegmentNode1: SegmentNode = {
                     id: getNonce(),
                     orientation: "Vertical",
@@ -723,8 +725,8 @@ export class Link {
                 delete this.targetNodes[this.segmentNode.id];
             } 
             else if (this.segmentNode.orientation === "Vertical" && this.sourceX !== this.targetNodes[this.segmentNode.id].x) {
-                console.log("Creating vertical dog leg");
-                console.log(`Current segments: ${JSON.stringify(this.serializeSegmentNode(this.segmentNode))}`);
+                log.debug("Creating vertical dog leg");
+                log.debug(() => `Current segments: ${JSON.stringify(this.serializeSegmentNode(this.segmentNode))}`);
                 const newSegmentNode1: SegmentNode = {
                     id: getNonce(),
                     orientation: "Horizontal",
@@ -746,10 +748,10 @@ export class Link {
     }
 
     moveTargetNode(segmentId: IdType, x: number, y: number) {
-        console.log(`Moving link target node: ${this.id} segment: ${segmentId} to x: ${x} y: ${y}`);
+        log.debug(() => `Moving link target node: ${this.id} segment: ${segmentId} to x: ${x} y: ${y}`);
         const targetNode = this.targetNodes[segmentId];
         if (!targetNode) {
-            console.warn("No target node found for segment node");
+            log.warn("No target node found for segment node");
             return;
         }
         targetNode.x = x;
@@ -757,7 +759,7 @@ export class Link {
 
         const segment = this.findSegmentNodeById(segmentId);
         if (!segment) {
-            console.warn("No segment node found for segment id");
+            log.warn("No segment node found for segment id");
             return;
         }
 
@@ -796,7 +798,7 @@ export class Link {
     insertLinkBranch(mergedLink: Link, segmentId: string, mergeX: number, mergeY: number) {
         const segment = this.findSegmentNodeById(segmentId);
         if (!segment) {
-            console.warn(`Segment ${segmentId} not found in link ${this.id}`);
+            log.warn(`Segment ${segmentId} not found in link ${this.id}`);
             return;
         }
 
@@ -851,7 +853,7 @@ export class Link {
         // Check if segment exists
         const segment = this.findSegmentNodeById(segmentId);
         if (!segment) {
-            console.warn(`Segment ${segmentId} not found in link ${this.id}`);
+            log.warn(`Segment ${segmentId} not found in link ${this.id}`);
             return true;
         }
 
@@ -870,7 +872,7 @@ export class Link {
 
         // if we climbed to root (no parent with >1 children) return false
         if (!current) {
-            console.warn("Cannot delete branch: no parent with multiple children found.");
+            log.warn("Cannot delete branch: no parent with multiple children found.");
             return false;
         }
 

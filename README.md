@@ -73,6 +73,28 @@ Your `.pslk` file is plain JSON:
 
 ---
 
+## 📝 Log Messages
+
+The messages of the editor are in the output channel **PySysLink** (**View** ▶ **Output**), together with the ones of the toolkit when the editor uses it. The messages of a simulation are in its terminal. All of them have the time, the level and their origin:
+
+```
+19:45:07.792 WARN  [engine/parsing] ...
+```
+
+Two settings choose which ones are shown, in the editor and in the simulations:
+
+* **`pysyslink.log.level`**:
+  * `silent`: none.
+  * `error`: only the errors.
+  * `warning` (default): errors and warnings.
+  * `verbose`: also the debug messages of the topics in `pysyslink.log.topics`.
+  * `extra-verbose`: all of them.
+* **`pysyslink.log.topics`**: for example `["editor/links", "engine/solver", "toolkit"]`. The topics of the editor are `document`, `links`, `selection`, `rendering` and `server`, and `pysyslink --list-log-topics` shows the other ones.
+
+Changes apply immediately to the editor, and to the simulations that are started after them.
+
+---
+
 ## ⚙️ Configuration
 
 * **Python Interpreter**: The extension uses the active interpreter from the VS Code Python extension.

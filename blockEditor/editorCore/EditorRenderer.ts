@@ -10,6 +10,9 @@ import { SelectableManager } from "./SelectableManager";
 import { CanvasBounds, ZoomController } from "./ZoomController";
 import { configureSidebarResizing } from "./SidebarResizing";
 import { getCanvasOrigin } from "../../shared/util";
+import { getLogger } from '../../shared/Log';
+
+const log = getLogger('rendering');
 
 function createIconButton(icon: string, label: string): HTMLElement {
     const button = document.createElement('vscode-button');
@@ -82,7 +85,7 @@ export class EditorRenderer {
     private renderBlocks(): void {
         this.systems.blockManager.blocks.forEach(
             block => {
-                console.log('Rendering block:', block);
+                log.debug('Rendering block:', block);
             }
         );
     
@@ -247,7 +250,7 @@ export class EditorRenderer {
         this.renderedSubsystemIds = [...subsystemIds];
         this.context.subsystemNavigation.replaceChildren();
 
-        console.log("Rendering subsystem navigation for IDs:", subsystemIds);
+        log.debug("Rendering subsystem navigation for IDs:", subsystemIds);
         if (subsystemIds.length === 0) {
             return;
         }
@@ -288,7 +291,7 @@ export class EditorRenderer {
             container.appendChild(button);
         });
         
-        console.log("Appending subsystem navigation container to top controls");
+        log.debug("Appending subsystem navigation container to top controls");
         this.context.subsystemNavigation.appendChild(container);
     }
 
