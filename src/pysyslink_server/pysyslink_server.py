@@ -186,7 +186,16 @@ async def get_subsystem_render_information(subsystem: str, pslkPath: str):
     return render_information.to_json()
 
 async def get_block_html(block: str, pslkPath: str):
-    html_str = get_toolkit().get_block_html(get_toolkit_config_path(pslkPath), block, pslkPath)
+    toolkit = get_toolkit()
+    # Older versions of the toolkit do not have this error
+    user_error = getattr(toolkit, "BlockHtmlError", ())
+    try:
+        # In a thread, as it may run a script of the user, and other requests can not wait for it
+        html_str = await asyncio.to_thread(
+            toolkit.get_block_html, get_toolkit_config_path(pslkPath), block, pslkPath
+        )
+    except user_error as e:
+        return { "error": str(e) }
     return { "html": html_str }
     
 

@@ -342,7 +342,7 @@ export function renderPropertyEditor(
     return wrapper;
 }
 
-export function mountCodeEditors(root: HTMLElement, onChange?: () => void): void {
+export function mountCodeEditors(root: HTMLElement, onBlur?: () => void): void {
     const elements = root.querySelectorAll<HTMLElement>('[data-code-property]');
 
     elements.forEach(element => {
@@ -372,7 +372,7 @@ export function mountCodeEditors(root: HTMLElement, onChange?: () => void): void
         });
 
         codeEditors.set(key, editor);
-        editor.onDidChangeModelContent(() => onChange?.());
+        editor.onDidBlurEditorWidget(() => onBlur?.());
 
         languageSelect.addEventListener('change', () => {
             monaco.editor.setModelLanguage(editor.getModel()!, languageSelect.value);
@@ -385,6 +385,10 @@ export function mountCodeEditors(root: HTMLElement, onChange?: () => void): void
 
         console.log(`Monaco editor initialized: ${key}`);
     });
+}
+
+export function isCodeEditorFocused(): boolean {
+    return [...codeEditors.values()].some(editor => editor.hasWidgetFocus());
 }
 
 export function disposeCodeEditors(): void {

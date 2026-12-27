@@ -90,7 +90,8 @@ class RPCServer:
             task.cancel()
 
     def _send(self, msg: Dict[str, Any]):
-        sys.stdout.write(Protocol.encode(msg) + "\n")
+        # The first line break ends a line that another thread may be printing
+        sys.stdout.write("\n" + Protocol.encode(msg) + "\n")
         sys.stdout.flush()
 
     async def start(self):

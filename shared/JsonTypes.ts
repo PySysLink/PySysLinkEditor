@@ -57,6 +57,8 @@ export interface BlockPropertyMetadata {
     readonly?: boolean;
     language?: string;
     filters?: Record<string, string[]>;
+    /** Values that other properties must have for this one to be shown. An array accepts any of its values. */
+    visibleWhen?: Record<string, unknown>;
 }
 
 export interface BlockProperty extends BlockPropertyMetadata {

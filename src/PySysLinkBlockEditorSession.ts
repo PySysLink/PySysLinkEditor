@@ -8,6 +8,10 @@ import { HtmlBuilder } from './webview/HtmlBuilder';
 import { WebviewMessageHandler } from './webview/WebviewMessageHandler';
 import { DocumentManager } from './document/DocumentManager';
 
+function escapeHtml(text: string): string {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 export class PySysLinkBlockEditorSession {
     private webviewPanel: vscode.WebviewPanel;
     private selectedBlockId: IdType | undefined;
@@ -207,8 +211,17 @@ export class PySysLinkBlockEditorSession {
         }
 
         try {
-            const blockHtml = await this.requestBlockHTML(block);
-            const hasBlockHtml = !blockHtml.startsWith('No HTML for block');
+            let blockHtml = '';
+            let previewError = '';
+            try {
+                blockHtml = await this.requestBlockHTML(block);
+            } catch (error) {
+                // The panel has to open anyway, as the error can be in one of the properties
+                console.error('Error on python server while getting block HTML:', error);
+                previewError = error instanceof Error ? error.message : String(error);
+            }
+            const hasPreview = !blockHtml.startsWith('No HTML for block');
+            const hasBlockHtml = hasPreview && !previewError;
 
             const panel = vscode.window.createWebviewPanel(
                 'pysyslink-plot',
@@ -258,6 +271,13 @@ export class PySysLinkBlockEditorSession {
     #preview-status {
         color: var(--vscode-errorForeground);
         padding: 8px;
+        white-space: pre-wrap;
+    }
+    #preview-toolbar {
+        padding: 8px 8px 0;
+    }
+    #preview-toolbar[hidden] {
+        display: none;
     }
     #preview-status[hidden] {
         display: none;
@@ -269,8 +289,11 @@ export class PySysLinkBlockEditorSession {
 <body>
 <div class="pysyslink-container">
   <div id="plot-area" class="plot-area" ${hasBlockHtml ? '' : 'hidden'}>${hasBlockHtml ? blockHtml : ''}</div>
-  <div id="preview-status" role="status" aria-live="polite" hidden></div>
-  <div id="props-area" class="props-area ${hasBlockHtml ? 'has-plot' : 'no-plot'}">
+  <div id="preview-toolbar" hidden>
+    <vscode-button id="update-preview" secondary>Update plot</vscode-button>
+  </div>
+  <div id="preview-status" role="status" aria-live="polite" ${previewError ? '' : 'hidden'}>${escapeHtml(previewError)}</div>
+  <div id="props-area" class="props-area ${hasBlockHtml ? 'has-plot' : 'no-plot'}" data-has-preview="${hasPreview}">
     <div id="app">Loading block editor...</div>
   </div>
 </div>
@@ -354,7 +377,10 @@ export class PySysLinkBlockEditorSession {
                 block,
                 pslkPath: this.documentManager.documentUri.fsPath
             }
-        }, 10000);
+        }, 30000);
+        if (result && typeof result.error === 'string') {
+            throw new Error(result.error);
+        }
         if (!result || typeof result.html !== 'string') {
             throw new Error('The block HTML request returned an invalid response.');
         }

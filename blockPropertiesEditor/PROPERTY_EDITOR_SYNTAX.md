@@ -23,6 +23,7 @@ remain valid.
 | `readonly` | boolean | Prevents editing the value. |
 | `min`, `max`, `step` | number | Numeric bounds and step for numeric inputs and numeric collections. |
 | `unit` | string | Unit displayed beside the editor. |
+| `visibleWhen` | object | Shows the property only when other properties have the given values. |
 
 Example using nested metadata:
 
@@ -54,6 +55,27 @@ The same options can be written at the top level:
   "unit": "s"
 }
 ```
+
+### Conditional properties
+
+`visibleWhen` has the names of other properties and the values that they must
+have. If there are several, all of them must match. An array accepts any of its
+values:
+
+```json
+{
+  "type": "code",
+  "value": "",
+  "metadata": {
+    "visibleWhen": {
+      "CustomPlot": true,
+      "PlotFormat": ["interactive", "static"]
+    }
+  }
+}
+```
+
+Hidden properties keep their value and are saved with the block.
 
 ## Supported property types
 
@@ -174,6 +196,11 @@ editor features locally in the webview. Built-in diagnostics are available for
 languages whose Monaco language service supports them. Python has syntax
 highlighting, but this editor does not currently run a Python syntax checker or
 connect to Pylance.
+
+The preview of the block is not updated at every key while code is edited. It is
+updated when the code editor loses the focus, with the **Update plot** button,
+and every 5 seconds if the code changed. The errors of these periodic updates
+are not shown, as the code can be half written.
 
 ## Keyboard behavior
 

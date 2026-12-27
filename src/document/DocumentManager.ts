@@ -269,7 +269,13 @@ export class DocumentManager {
                             block.properties = {};
                         }
                         if (!block.properties[key]) {
-                            block.properties[key] = { type: val.type, value: val.defaultValue };
+                            block.properties[key] = {
+                                type: val.type,
+                                value: val.defaultValue,
+                                ...(val.metadata && Object.keys(val.metadata).length > 0
+                                    ? { metadata: val.metadata }
+                                    : {}),
+                            };
                         }
                     }
                 }

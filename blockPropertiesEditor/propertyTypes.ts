@@ -25,6 +25,7 @@ export function getPropertyMetadata(property: PropertyDefinition): PropertyMetad
         readonly: property.readonly ?? property.metadata?.readonly,
         language: property.language ?? property.metadata?.language,
         filters: property.filters ?? property.metadata?.filters,
+        visibleWhen: property.visibleWhen ?? property.metadata?.visibleWhen,
     };
 }
 

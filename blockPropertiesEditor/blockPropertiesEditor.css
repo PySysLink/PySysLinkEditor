@@ -110,6 +110,10 @@ vscode-form-container {
   margin-bottom: 12px;
 }
 
+.property-form-group[hidden] {
+  display: none;
+}
+
 .property-form-group > vscode-label {
   min-width: 0;
   overflow-wrap: anywhere;

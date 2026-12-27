@@ -112,6 +112,9 @@ export class PythonServerManager {
         });
 
         rl.on('line', (line: string) => {
+            if (!line.trim()) {
+                return;
+            }
             try {
             const msg = JSON.parse(line);
             console.log('[Python JSON-RPC]', msg);

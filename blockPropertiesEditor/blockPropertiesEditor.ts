@@ -2,11 +2,12 @@ import { BlockData } from '../shared/JsonTypes';
 import '@vscode-elements/elements/dist/bundled.js';
 import {
     disposeCodeEditors,
+    isCodeEditorFocused,
     mountCodeEditors,
     readPropertyValue,
     renderPropertyEditor,
 } from './PropertyEditor';
-import { PathKind, PropertyDefinition, PropertyMetadata } from './propertyTypes';
+import { getPropertyMetadata, PathKind, PropertyDefinition, PropertyMetadata } from './propertyTypes';
 
 interface VsCodeApi {
     postMessage(message: unknown): void;
@@ -18,8 +19,14 @@ const vscode = acquireVsCodeApi();
 let currentBlock: BlockData | null = null;
 let pickerRequestId = 0;
 let previewRequestId = 0;
-let latestPreviewRequestId: string | undefined;
 let previewTimer: number | undefined;
+const codePreviewInterval = 5000;
+
+// Request that has not been answered yet. Silent requests do not show their errors.
+let pendingPreview: { id: string; block: string; silent: boolean } | undefined;
+// Blocks, as JSON, of the last request and of the last one whose result was shown.
+let lastRequestedBlock: string | undefined;
+let lastShownBlock: string | undefined;
 const pendingPathInputs = new Map<string, HTMLInputElement>();
 
 function createFieldGroup(label: string, value: string | number, type = 'text'): HTMLElement {
@@ -95,6 +102,7 @@ function buildForm(block: BlockData): void {
         const definition = property as PropertyDefinition;
         const group = document.createElement('div');
         group.className = 'property-form-group';
+        group.dataset.propertyGroup = key;
         const label = document.createElement('vscode-label');
         label.textContent = propertyLabel(key, definition);
         label.title = propertyLabel(key, definition);
@@ -137,7 +145,55 @@ function buildForm(block: BlockData): void {
     const root = document.getElementById('app');
     if (root) {
         root.replaceChildren(container);
-        mountCodeEditors(root, scheduleHTMLPreview);
+        mountCodeEditors(root, previewCodeOnBlur);
+    }
+    updateVisibility();
+    try {
+        lastRequestedBlock = lastShownBlock = JSON.stringify(readUpdatedBlockFromForm());
+    } catch {
+        lastRequestedBlock = lastShownBlock = undefined; // Saved with a value that is not valid
+    }
+}
+
+function getPropertyWrapper(key: string): HTMLElement | null {
+    return document.querySelector<HTMLElement>(`.property-editor[data-property-key="${CSS.escape(key)}"]`);
+}
+
+function getPropertyGroup(key: string): HTMLElement | null {
+    return document.querySelector<HTMLElement>(`[data-property-group="${CSS.escape(key)}"]`);
+}
+
+function isPropertyVisible(property: PropertyDefinition): boolean {
+    const properties = currentBlock?.properties ?? {};
+    return Object.entries(getPropertyMetadata(property).visibleWhen ?? {}).every(([key, expected]) => {
+        const other = properties[key] as PropertyDefinition | undefined;
+        const wrapper = getPropertyWrapper(key);
+        if (!other || !wrapper) {
+            return true; // A wrong name must not make the property unreachable
+        }
+        let value: unknown;
+        try {
+            value = readPropertyValue(wrapper, other).value;
+        } catch {
+            return false; // Being edited, and not valid yet
+        }
+        return Array.isArray(expected) ? expected.includes(value) : value === expected;
+    });
+}
+
+function updateVisibility(): void {
+    let hasVisibleCode = false;
+    for (const [key, property] of Object.entries(currentBlock?.properties ?? {})) {
+        const visible = isPropertyVisible(property as PropertyDefinition);
+        const group = getPropertyGroup(key);
+        if (group) {
+            group.hidden = !visible;
+        }
+        hasVisibleCode ||= visible && property.type === 'code';
+    }
+    const toolbar = document.getElementById('preview-toolbar');
+    if (toolbar) {
+        toolbar.hidden = !hasVisibleCode || document.getElementById('props-area')?.dataset.hasPreview !== 'true';
     }
 }
 
@@ -167,13 +223,19 @@ function readUpdatedBlockFromForm(): BlockData {
         properties: {},
     };
     for (const [key, property] of Object.entries(currentBlock.properties ?? {})) {
-        const wrapper = document.querySelector<HTMLElement>(
-            `.property-editor[data-property-key="${CSS.escape(key)}"]`
-        );
+        const wrapper = getPropertyWrapper(key);
         if (!wrapper) {
             throw new Error(`Editor for property "${key}" is missing.`);
         }
-        const result = readPropertyValue(wrapper, property as PropertyDefinition);
+        let result: { value: unknown; language?: string };
+        try {
+            result = readPropertyValue(wrapper, property as PropertyDefinition);
+        } catch (error) {
+            if (!getPropertyGroup(key)?.hidden) {
+                throw error;
+            }
+            result = { value: property.value }; // The user can not see it to correct it
+        }
         updatedBlock.properties[key] = {
             ...property,
             value: result.value,
@@ -191,30 +253,74 @@ function setPreviewStatus(message: string): void {
     }
 }
 
+function requestHTMLPreview(silent = false): void {
+    if (previewTimer !== undefined) {
+        window.clearTimeout(previewTimer);
+        previewTimer = undefined;
+    }
+    let updatedBlock: BlockData;
+    try {
+        updatedBlock = readUpdatedBlockFromForm();
+    } catch (error) {
+        if (!silent) {
+            const details = error instanceof Error ? error.message : String(error);
+            setPreviewStatus(`Preview not updated: ${details}`);
+        }
+        return;
+    }
+
+    const block = JSON.stringify(updatedBlock);
+    if (pendingPreview?.block === block) {
+        pendingPreview.silent &&= silent;
+        return;
+    }
+    if (silent && (pendingPreview || block === lastRequestedBlock)) {
+        return;
+    }
+    if (!silent) {
+        setPreviewStatus('');
+    }
+    pendingPreview = { id: String(++previewRequestId), block, silent };
+    lastRequestedBlock = block;
+    vscode.postMessage({
+        type: 'previewBlockHTML',
+        requestId: pendingPreview.id,
+        block: updatedBlock,
+    });
+}
+
 function scheduleHTMLPreview(): void {
     if (!currentBlock) {
         return;
     }
-
-    const requestId = String(++previewRequestId);
-    latestPreviewRequestId = requestId;
-    setPreviewStatus('');
     if (previewTimer !== undefined) {
         window.clearTimeout(previewTimer);
     }
-    previewTimer = window.setTimeout(() => {
-        previewTimer = undefined;
-        try {
-            vscode.postMessage({
-                type: 'previewBlockHTML',
-                requestId,
-                block: readUpdatedBlockFromForm(),
-            });
-        } catch (error) {
-            const details = error instanceof Error ? error.message : String(error);
-            setPreviewStatus(`Preview not updated: ${details}`);
+    previewTimer = window.setTimeout(requestHTMLPreview, 250);
+}
+
+function previewCodeOnBlur(): void {
+    if (!currentBlock) {
+        return;
+    }
+    try {
+        if (JSON.stringify(readUpdatedBlockFromForm()) === lastShownBlock) {
+            return;
         }
-    }, 250);
+    } catch {
+        // The request shows the error
+    }
+    requestHTMLPreview();
+}
+
+// Returns the request that a message answers, or undefined if there is a newer one.
+function finishPreview(requestId: unknown): { block: string; silent: boolean } | undefined {
+    if (!pendingPreview || String(requestId) !== pendingPreview.id) {
+        return undefined;
+    }
+    const finished = pendingPreview;
+    pendingPreview = undefined;
+    return finished;
 }
 
 function onSave(action: 'apply' | 'applyAndClose'): void {
@@ -242,14 +348,30 @@ function onCancel(): void {
 }
 
 const appRoot = document.getElementById('app');
-appRoot?.addEventListener('input', scheduleHTMLPreview);
-appRoot?.addEventListener('change', scheduleHTMLPreview);
+const onFormChange = (event: Event): void => {
+    // Code is not previewed at every key, but when the editor loses the focus or periodically
+    if (event.target instanceof Element && event.target.closest('.monaco-editor')) {
+        return;
+    }
+    updateVisibility();
+    scheduleHTMLPreview();
+};
+appRoot?.addEventListener('input', onFormChange);
+appRoot?.addEventListener('change', onFormChange);
 appRoot?.addEventListener('click', event => {
     const target = event.target;
     if (target instanceof Element && target.closest('[data-preview-change="true"]')) {
         scheduleHTMLPreview();
     }
 });
+
+document.getElementById('update-preview')?.addEventListener('click', () => requestHTMLPreview());
+
+window.setInterval(() => {
+    if (currentBlock && isCodeEditorFocused()) {
+        requestHTMLPreview(true);
+    }
+}, codePreviewInterval);
 
 document.addEventListener('keydown', event => {
     if (event.key !== 'Enter' || event.defaultPrevented) {
@@ -278,7 +400,7 @@ window.addEventListener('message', event => {
                 window.clearTimeout(previewTimer);
                 previewTimer = undefined;
             }
-            latestPreviewRequestId = undefined;
+            pendingPreview = undefined;
             currentBlock = message.block;
             if (currentBlock) {
                 buildForm(currentBlock);
@@ -305,13 +427,18 @@ window.addEventListener('message', event => {
             console.error('Could not select property path:', message.error);
             break;
         case 'setBlockHTML': {
-            if (String(message.requestId) !== latestPreviewRequestId || typeof message.html !== 'string') {
+            const finished = typeof message.html === 'string' ? finishPreview(message.requestId) : undefined;
+            if (!finished) {
                 break;
             }
+            lastShownBlock = finished.block;
             const plotArea = document.getElementById('plot-area');
             const propsArea = document.getElementById('props-area');
             const hasHtml = !message.html.startsWith('No HTML for block');
             if (plotArea) {
+                // Keeps the height while the new plot is drawn, so that the form does not jump
+                plotArea.style.minHeight = `${plotArea.offsetHeight}px`;
+                window.setTimeout(() => { plotArea.style.minHeight = ''; }, 500);
                 plotArea.replaceChildren();
                 if (hasHtml) {
                     plotArea.innerHTML = message.html;
@@ -331,14 +458,21 @@ window.addEventListener('message', event => {
             }
             propsArea?.classList.toggle('has-plot', hasHtml);
             propsArea?.classList.toggle('no-plot', !hasHtml);
+            if (propsArea) {
+                propsArea.dataset.hasPreview = String(hasHtml);
+            }
+            updateVisibility();
             setPreviewStatus('');
             break;
         }
-        case 'blockHTMLPreviewError':
-            if (String(message.requestId) === latestPreviewRequestId) {
-                setPreviewStatus(`Could not update block preview: ${message.error}`);
+        case 'blockHTMLPreviewError': {
+            const finished = finishPreview(message.requestId);
+            if (finished && !finished.silent) {
+                lastShownBlock = finished.block;
+                setPreviewStatus(`Could not update block preview:\n${message.error}`);
             }
             break;
+        }
         default:
             console.warn('Unknown message type:', message.type);
     }
