@@ -21,7 +21,7 @@ remain valid.
 | `label` | string | Human-readable field label; defaults to the property key. |
 | `description` | string | Tooltip/help text for the field. |
 | `readonly` | boolean | Prevents editing the value. |
-| `min`, `max`, `step` | number | Numeric bounds and step for numeric inputs and numeric collections. |
+| `min`, `max` | number | Numeric bounds for numeric inputs and numeric collections. The result of the expressions is checked too, by the toolkit. |
 | `unit` | string | Unit displayed beside the editor. |
 | `visibleWhen` | object | Shows the property only when other properties have the given values. |
 
@@ -36,7 +36,6 @@ Example using nested metadata:
     "description": "Integration step size",
     "min": 0.001,
     "max": 10,
-    "step": 0.001,
     "unit": "s"
   }
 }
@@ -51,7 +50,6 @@ The same options can be written at the top level:
   "label": "Time step",
   "min": 0.001,
   "max": 10,
-  "step": 0.001,
   "unit": "s"
 }
 ```
@@ -82,8 +80,8 @@ Hidden properties keep their value and are saved with the block.
 | `type` | Editor | Saved value |
 | --- | --- | --- |
 | `bool` | Checkbox | Boolean |
-| `int` | Integer number input | Number |
-| `float`, `double` | Decimal number input | Number |
+| `int` | Text input for an integer number or an expression | Number, or expression string |
+| `float`, `double` | Text input for a number or an expression | Number, or expression string |
 | `string` or an unknown scalar type | Single-line text input | String |
 | `multiline` | Multiline text area | String |
 | `expression` | Multiline text area | String |
@@ -94,8 +92,28 @@ Hidden properties keep their value and are saved with the block.
 | `int[]`, `float[]`, `double[]`, `string[]`, `bool[]` | Typed editable list | Typed array |
 | `enum[]` | Editable list of dropdowns | String array |
 | `file[]`, `directory[]` | Editable list of paths with pickers | String array |
-| `matrix<int>`, `matrix<double>` | Editable matrix | Array of row arrays |
-| `vector<int>`, `vector<double>` | Editable numeric list | Number array |
+| `matrix<int>`, `matrix<double>` | Editable matrix, or a single expression | Array of row arrays, or expression string |
+| `vector<int>`, `vector<double>` | Editable numeric list, or a single expression | Number array, or expression string |
+
+### Expressions
+
+Numeric properties accept Python expressions, such as `2*pi*f`. They can use the
+variables of the initialization script, `np`, `math`, `pi`, `inf`, and the usual
+functions, like `sin`, `sqrt` or `exp`. A plain number is saved as a number, and
+any other text is saved as a string that the toolkit evaluates.
+
+Each item of a numeric array or matrix can be an expression. With **Edit as
+expression**, the whole array or matrix is a single one, such as `np.eye(3)`:
+
+```json
+{
+  "A": { "type": "matrix<double>", "value": "A.tolist()" },
+  "B": { "type": "matrix<double>", "value": [["1/tau"], [0]] }
+}
+```
+
+The errors of the expressions are shown on the properties window while editing.
+The text of `string[]`, `enum[]`, `file[]` and `directory[]` is not evaluated.
 
 ### Enumerations
 
@@ -127,8 +145,7 @@ serialized according to their element type:
   "type": "double[]",
   "value": [0.1, 0.2],
   "min": 0,
-  "max": 1,
-  "step": 0.1
+  "max": 1
 }
 ```
 

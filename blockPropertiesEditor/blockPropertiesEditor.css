@@ -253,6 +253,28 @@ vscode-form-group > vscode-label {
   width: 6rem;
 }
 
+.collection-host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.collection-host > input {
+  width: 100%;
+  max-width: 32rem;
+}
+
+.collection-host > vscode-button {
+  align-self: flex-start;
+}
+
+.collection-host > [hidden] {
+  display: none;
+}
+
 .collection-editor {
   display: flex;
   flex-direction: column;

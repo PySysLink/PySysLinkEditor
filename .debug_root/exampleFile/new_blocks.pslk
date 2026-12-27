@@ -1,5 +1,5 @@
 {
-  "version": 345,
+  "version": 12,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -407,7 +407,7 @@
         },
         "Frequency": {
           "type": "double",
-          "value": 0.18,
+          "value": "1/(2*pi)",
           "metadata": {
             "unit": "Hz"
           }
@@ -709,8 +709,8 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "TableSource",
       "label": "TableSource",
-      "x": 570,
-      "y": 670,
+      "x": 550,
+      "y": 790,
       "rotation": 0,
       "inputPorts": 0,
       "outputPorts": 1,
@@ -859,8 +859,8 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 780,
-      "y": 670,
+      "x": 760,
+      "y": 790,
       "rotation": 0,
       "inputPorts": 1,
       "outputPorts": 0,
@@ -1355,7 +1355,7 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Delay",
       "label": "Delay",
-      "x": 600,
+      "x": 580,
       "y": 560,
       "rotation": 0,
       "inputPorts": 1,
@@ -1454,6 +1454,110 @@
         ],
         "additional_properties": {}
       }
+    },
+    {
+      "id": "CQfM58vrlGa79hmB2xikbN7EsbWGprbD",
+      "blockLibrary": "scope_library",
+      "blockType": "scope",
+      "label": "scope",
+      "x": 800,
+      "y": 670,
+      "rotation": 0,
+      "inputPorts": 2,
+      "outputPorts": 0,
+      "inputPortTypes": [
+        {
+          "port_category": "Inherited",
+          "inheritance_group": 0,
+          "supported_port_types_for_inheritance": [
+            "FullySupportedSignalValueType.Any"
+          ]
+        },
+        {
+          "port_category": "Inherited",
+          "inheritance_group": 0,
+          "supported_port_types_for_inheritance": [
+            "FullySupportedSignalValueType.Any"
+          ]
+        }
+      ],
+      "outputPortTypes": [],
+      "properties": {
+        "InputPortNumber": {
+          "type": "int",
+          "value": 2
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": true,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, '-*', label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          },
+          "language": "python"
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "scope",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 140,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 2,
+        "output_ports": 0,
+        "input_port_types": [
+          {
+            "port_category": "Inherited",
+            "inheritance_group": 0,
+            "supported_port_types_for_inheritance": [
+              "FullySupportedSignalValueType.Any"
+            ]
+          },
+          {
+            "port_category": "Inherited",
+            "inheritance_group": 0,
+            "supported_port_types_for_inheritance": [
+              "FullySupportedSignalValueType.Any"
+            ]
+          }
+        ],
+        "output_port_types": [],
+        "input_port_labels": [
+          null,
+          null
+        ],
+        "output_port_labels": [],
+        "additional_properties": {}
+      }
     }
   ],
   "links": [
@@ -1518,11 +1622,17 @@
           "x": 640,
           "y": 500
         },
-        "8afMrtNVyLxAtIXYugcygJua874jO6H1": {
+        "z4uFhabpO8Hndi6OF4NAqjpOsKCXEC5e": {
           "targetId": "kbeUFPSxqBMfzUjmqsqzdQm8eX2UOnwD",
           "port": 0,
-          "x": 600,
+          "x": 580,
           "y": 590
+        },
+        "FdOz1zWDkFHtvCLVjcMlg9NDyVdUtqgk": {
+          "targetId": "CQfM58vrlGa79hmB2xikbN7EsbWGprbD",
+          "port": 1,
+          "x": 800,
+          "y": 710
         }
       },
       "segmentNode": {
@@ -1531,28 +1641,48 @@
         "xOrY": 590,
         "children": [
           {
-            "id": "QHx6pncwVkRRb95Ulv0nAaY0uoQdiJID",
+            "id": "808RS9WVIk5EQqbizM1R2Hjh42FQo5Lf",
             "orientation": "Horizontal",
             "xOrY": 590,
             "children": [
               {
-                "id": "dwtPAcQUJmNsR185FEl813xyWV8WpJCg",
-                "orientation": "Vertical",
-                "xOrY": 540,
+                "id": "QHx6pncwVkRRb95Ulv0nAaY0uoQdiJID",
+                "orientation": "Horizontal",
+                "xOrY": 590,
                 "children": [
                   {
-                    "id": "SUdU5LcqNPZLIfeG0LeP0IqPoZ377lgD",
+                    "id": "dwtPAcQUJmNsR185FEl813xyWV8WpJCg",
+                    "orientation": "Vertical",
+                    "xOrY": 540,
+                    "children": [
+                      {
+                        "id": "SUdU5LcqNPZLIfeG0LeP0IqPoZ377lgD",
+                        "orientation": "Horizontal",
+                        "xOrY": 500,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "z4uFhabpO8Hndi6OF4NAqjpOsKCXEC5e",
                     "orientation": "Horizontal",
-                    "xOrY": 500,
+                    "xOrY": 590,
                     "children": []
                   }
                 ]
               },
               {
-                "id": "8afMrtNVyLxAtIXYugcygJua874jO6H1",
-                "orientation": "Horizontal",
-                "xOrY": 590,
-                "children": []
+                "id": "j39MDPCkRxsNTTWdACcF0AJrDj83S0wt",
+                "orientation": "Vertical",
+                "xOrY": 513.099365830165,
+                "children": [
+                  {
+                    "id": "FdOz1zWDkFHtvCLVjcMlg9NDyVdUtqgk",
+                    "orientation": "Horizontal",
+                    "xOrY": 710,
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -1623,20 +1753,20 @@
       "id": "idKQCDib6Tny6bqsFiDwsNZybUPJHlMJ",
       "sourceId": "C8prbUsY0oywMoKtjAFfrwfJGQsbutk2",
       "sourcePort": 0,
-      "sourceX": 710,
-      "sourceY": 700,
+      "sourceX": 690,
+      "sourceY": 820,
       "targetNodes": {
         "ukznHF2TGZWBkz1aEJTfyRYtQ2W4Cj3W": {
           "targetId": "ay8ga1LMoWZDWHuKiSvkSheeBczEjW5A",
           "port": 0,
-          "x": 780,
-          "y": 700
+          "x": 760,
+          "y": 820
         }
       },
       "segmentNode": {
         "id": "ukznHF2TGZWBkz1aEJTfyRYtQ2W4Cj3W",
         "orientation": "Horizontal",
-        "xOrY": 700,
+        "xOrY": 820,
         "children": []
       }
     },
@@ -1686,9 +1816,15 @@
       "id": "qddhzT9vk987lMKT2WaBmdRjDO1AaCd7",
       "sourceId": "kbeUFPSxqBMfzUjmqsqzdQm8eX2UOnwD",
       "sourcePort": 0,
-      "sourceX": 680,
+      "sourceX": 660,
       "sourceY": 590,
       "targetNodes": {
+        "sRccwBvj73RtT2wzwmxdvHIsEA2Ofa1H": {
+          "targetId": "CQfM58vrlGa79hmB2xikbN7EsbWGprbD",
+          "port": 0,
+          "x": 800,
+          "y": 690
+        },
         "8eI7wZahA5FLT6zFpZRogd5W2fMDojUk": {
           "targetId": "hXBFSKchBT9L1qtqXDRfarpnuAYho5dJ",
           "port": 0,
@@ -1697,10 +1833,30 @@
         }
       },
       "segmentNode": {
-        "id": "8eI7wZahA5FLT6zFpZRogd5W2fMDojUk",
+        "id": "dLfos8qSYa1O5tDtCZFUdPoKABYd3BBE",
         "orientation": "Horizontal",
         "xOrY": 590,
-        "children": []
+        "children": [
+          {
+            "id": "8eI7wZahA5FLT6zFpZRogd5W2fMDojUk",
+            "orientation": "Horizontal",
+            "xOrY": 590,
+            "children": []
+          },
+          {
+            "id": "feKbQK9dVhME8mZ9Iry0YZ9MX35Bs310",
+            "orientation": "Vertical",
+            "xOrY": 684.4238691414233,
+            "children": [
+              {
+                "id": "sRccwBvj73RtT2wzwmxdvHIsEA2Ofa1H",
+                "orientation": "Horizontal",
+                "xOrY": 690,
+                "children": []
+              }
+            ]
+          }
+        ]
       }
     }
   ],

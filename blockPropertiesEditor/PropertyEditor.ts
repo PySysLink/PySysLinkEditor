@@ -19,6 +19,29 @@ function isVscodeCheckbox(element: Element): element is VscodeCheckbox {
     return element.localName === 'vscode-checkbox';
 }
 
+const numericTypes = ['int', 'float', 'double'];
+
+function isMatrixType(type: string): boolean {
+    return /^matrix(?:<.+>)?$/.test(type);
+}
+
+function isArrayType(type: string): boolean {
+    return type.endsWith('[]') || /^vector(?:<.+>)?$/.test(type);
+}
+
+function getItemType(property: PropertyDefinition): string {
+    const type = property.type;
+    if (type.endsWith('[]')) {
+        return property.itemType ?? type.slice(0, -2);
+    }
+    return type.match(/^(?:matrix|vector)<(.+)>$/)?.[1] ?? property.itemType ?? 'double';
+}
+
+// The ones whose expressions are evaluated by the toolkit
+function canBeExpression(itemType: string): boolean {
+    return numericTypes.includes(itemType) || itemType === 'complex_double' || itemType.endsWith('DataType');
+}
+
 function setDisabled(element: HTMLElement, disabled: boolean): void {
     if (disabled) {
         element.setAttribute('disabled', '');
@@ -38,6 +61,15 @@ function createInput(type: string, value: unknown, readonly: boolean, descriptio
         input.title = description;
     }
     return input;
+}
+
+function markAsExpression(input: HTMLInputElement, type: string): void {
+    if (!canBeExpression(type)) {
+        return;
+    }
+    input.spellcheck = false;
+    const help = 'A number, or an expression such as 2*pi*f, that can use the variables of the initialization script';
+    input.title = input.title ? `${input.title}\n${help}` : help;
 }
 
 function addOptions(select: HTMLSelectElement, options: EnumOption[], currentValue: unknown): void {
@@ -62,8 +94,7 @@ function makeArrayItem(
     value: unknown,
     options: EnumOption[],
     readonly: boolean,
-    description?: string,
-    metadata = getPropertyMetadata({ type: itemType, value })
+    description?: string
 ): HTMLElement {
     let input: HTMLElement;
     if (itemType === 'bool') {
@@ -79,34 +110,16 @@ function makeArrayItem(
         addOptions(select, options, value);
         input = select;
     } else {
-        const inputType = itemType === 'int' || itemType === 'float' || itemType === 'double'
-            ? 'number'
-            : 'text';
-        const field = createInput(inputType, value, readonly, description);
-        if (itemType === 'int') {
-            field.step = String(metadata.step ?? '1');
-        } else if (inputType === 'number') {
-            field.step = String(metadata.step ?? 'any');
-        }
-        if (metadata.min !== undefined) {
-            field.min = String(metadata.min);
-        }
-        if (metadata.max !== undefined) {
-            field.max = String(metadata.max);
-        }
+        const field = createInput('text', value, readonly, description);
+        markAsExpression(field, itemType);
         input = field;
     }
     return input;
 }
 
-function renderArray(
-    type: string,
-    values: unknown[],
-    property: PropertyDefinition,
-    pathPicker: PathPicker
-): HTMLElement {
+function renderArray(property: PropertyDefinition, values: unknown[], pathPicker: PathPicker): HTMLElement {
     const metadata = getPropertyMetadata(property);
-    const itemType = property.itemType ?? type.slice(0, -2);
+    const itemType = getItemType(property);
     const options = getEnumOptions(metadata.options);
     const container = document.createElement('div');
     container.className = 'collection-editor';
@@ -116,7 +129,7 @@ function renderArray(
     const addRow = (value: unknown = ''): void => {
         const row = document.createElement('div');
         row.className = 'collection-row';
-        const input = makeArrayItem(itemType, value, options, Boolean(metadata.readonly), metadata.description, metadata);
+        const input = makeArrayItem(itemType, value, options, Boolean(metadata.readonly), metadata.description);
         input.dataset.collectionValue = 'true';
         row.appendChild(input);
 
@@ -159,7 +172,7 @@ function renderMatrix(property: PropertyDefinition, values: unknown[][]): HTMLEl
     const matrix = document.createElement('div');
     matrix.className = 'matrix-editor';
     matrix.dataset.collectionKind = 'matrix';
-    const itemType = property.type.match(/^matrix<(.+)>$/)?.[1] ?? property.itemType ?? 'double';
+    const itemType = getItemType(property);
     let columns = Math.max(1, ...values.map(row => row.length));
     const rows = values.length ? values : [Array(columns).fill('')];
 
@@ -172,8 +185,7 @@ function renderMatrix(property: PropertyDefinition, values: unknown[][]): HTMLEl
                 valuesForRow[column] ?? '',
                 [],
                 Boolean(metadata.readonly),
-                metadata.description,
-                metadata
+                metadata.description
             );
             input.dataset.matrixCell = 'true';
             row.appendChild(input);
@@ -209,8 +221,7 @@ function renderMatrix(property: PropertyDefinition, values: unknown[][]): HTMLEl
                 '',
                 [],
                 Boolean(metadata.readonly),
-                metadata.description,
-                metadata
+                metadata.description
             );
             input.dataset.matrixCell = 'true';
             row.insertBefore(input, row.lastElementChild);
@@ -220,6 +231,93 @@ function renderMatrix(property: PropertyDefinition, values: unknown[][]): HTMLEl
     matrix.appendChild(controls);
     rows.forEach(row => addRow(row));
     return matrix;
+}
+
+// Text of an array or matrix, as it would be written on an expression. The items can be expressions too.
+function formatCollection(value: unknown): string {
+    return Array.isArray(value) ? `[${value.map(formatCollection).join(', ')}]` : String(value);
+}
+
+function readRawItems(list: HTMLElement): unknown[] {
+    const readText = (input: Element): string => (input as HTMLInputElement).value.trim();
+    if (list.dataset.collectionKind === 'matrix') {
+        return Array.from(list.querySelectorAll('.matrix-row'))
+            .map(row => Array.from(row.querySelectorAll('[data-matrix-cell="true"]')).map(readText))
+            .filter(row => row.some(text => text));
+    }
+    return Array.from(list.querySelectorAll('[data-collection-value="true"]')).map(readText).filter(text => text);
+}
+
+// Values of a collection written only with numbers, or undefined if it can not be shown as a list
+function parseCollection(text: string, isMatrix: boolean): unknown[] | undefined {
+    let value: unknown;
+    try {
+        value = JSON.parse(text);
+    } catch {
+        return undefined;
+    }
+    const isListOfNumbers = (list: unknown): boolean => Array.isArray(list) && list.every(item => typeof item === 'number');
+    const isValid = isMatrix ? Array.isArray(value) && value.every(isListOfNumbers) : isListOfNumbers(value);
+    return isValid ? value as unknown[] : undefined;
+}
+
+/**
+ * Editor of an array or matrix item by item, that can be changed to a single expression for all of it.
+ */
+function renderCollection(property: PropertyDefinition, pathPicker: PathPicker): HTMLElement {
+    const metadata = getPropertyMetadata(property);
+    const isMatrix = isMatrixType(property.type);
+    const renderList = (values: unknown[]): HTMLElement => isMatrix
+        ? renderMatrix(property, values as unknown[][])
+        : renderArray(property, values, pathPicker);
+
+    const savedExpression = typeof property.value === 'string' ? property.value : undefined;
+    const savedValues = savedExpression === undefined ? property.value : parseCollection(savedExpression, isMatrix);
+    let list = renderList(Array.isArray(savedValues) ? savedValues : []);
+    if (savedExpression === undefined && !canBeExpression(getItemType(property))) {
+        return list;
+    }
+
+    const host = document.createElement('div');
+    host.className = 'collection-host';
+    const expression = createInput('text', savedExpression, Boolean(metadata.readonly), metadata.description);
+    expression.dataset.collectionExpression = 'true';
+    expression.placeholder = isMatrix ? 'np.eye(2)' : 'np.linspace(0, 1, 11)';
+    markAsExpression(expression, 'double');
+
+    const modeButton = document.createElement('vscode-button');
+    modeButton.setAttribute('type', 'button');
+    modeButton.setAttribute('secondary', '');
+    modeButton.dataset.previewChange = 'true';
+    setDisabled(modeButton, Boolean(metadata.readonly));
+
+    const setExpressionMode = (isExpression: boolean): void => {
+        host.dataset.expressionMode = String(isExpression);
+        expression.hidden = !isExpression;
+        list.hidden = isExpression;
+        modeButton.textContent = isExpression ? 'Edit item by item' : 'Edit as expression';
+    };
+    modeButton.addEventListener('click', () => {
+        const isExpression = host.dataset.expressionMode !== 'true';
+        if (isExpression) {
+            const items = canBeExpression(getItemType(property)) ? readRawItems(list) : [];
+            if (items.length > 0) {
+                expression.value = formatCollection(items);
+            }
+        } else {
+            const values = parseCollection(expression.value, isMatrix);
+            if (values) {
+                const newList = renderList(values);
+                list.replaceWith(newList);
+                list = newList;
+            }
+        }
+        setExpressionMode(isExpression);
+    });
+
+    host.append(list, expression, modeButton);
+    setExpressionMode(savedExpression !== undefined && !savedValues);
+    return host;
 }
 
 export function renderPropertyEditor(
@@ -266,13 +364,8 @@ export function renderPropertyEditor(
         host.className = 'monaco-editor-host';
         editor.append(languageRow, host);
         control = editor;
-    } else if (/^matrix(?:<.+>)?$/.test(type)) {
-        control = renderMatrix(property, Array.isArray(property.value) ? property.value : []);
-    } else if (type.endsWith('[]') || /^vector(?:<.+>)?$/.test(type)) {
-        const arrayType = type.startsWith('vector')
-            ? `${type.match(/^vector<(.+)>$/)?.[1] ?? property.itemType ?? 'double'}[]`
-            : type;
-        control = renderArray(arrayType, Array.isArray(property.value) ? property.value : [], property, pathPicker);
+    } else if (isMatrixType(type) || isArrayType(type)) {
+        control = renderCollection(property, pathPicker);
     } else if (type === 'bool') {
         const checkbox = document.createElement('vscode-checkbox');
         checkbox.checked = property.value === true || property.value === 'true';
@@ -315,20 +408,9 @@ export function renderPropertyEditor(
         wrapper.dataset.readonlyObject = 'true';
         control = display;
     } else {
-        const inputType = type === 'int' || type === 'float' || type === 'double' ? 'number' : 'text';
-        const input = createInput(inputType, property.value, Boolean(metadata.readonly), metadata.description);
+        const input = createInput('text', property.value, Boolean(metadata.readonly), metadata.description);
         input.dataset.scalarValue = 'true';
-        if (type === 'int') {
-            input.step = String(metadata.step ?? '1');
-        } else if (inputType === 'number') {
-            input.step = String(metadata.step ?? 'any');
-        }
-        if (metadata.min !== undefined) {
-            input.min = String(metadata.min);
-        }
-        if (metadata.max !== undefined) {
-            input.max = String(metadata.max);
-        }
+        markAsExpression(input, type);
         control = input;
     }
 
@@ -410,43 +492,33 @@ function parseItemValue(
         }
         throw new Error('Boolean array item editor is invalid.');
     }
-    if (itemType === 'int' || itemType === 'float' || itemType === 'double') {
-        if (!(input instanceof HTMLInputElement)) {
-            throw new Error(`Numeric ${itemType} array item editor is invalid.`);
-        }
-        const numeric = input.valueAsNumber;
-        if (!Number.isFinite(numeric) || (itemType === 'int' && !Number.isInteger(numeric))) {
-            throw new Error(`Enter a valid ${itemType} value.`);
-        }
-        const metadata = getPropertyMetadata(property);
-        if (metadata.min !== undefined && numeric < metadata.min) {
-            throw new Error(`Array values must be at least ${metadata.min}.`);
-        }
-        if (metadata.max !== undefined && numeric > metadata.max) {
-            throw new Error(`Array values must be at most ${metadata.max}.`);
-        }
-        if (input.validity.stepMismatch) {
-            throw new Error(`Array values must use steps of ${metadata.step ?? (itemType === 'int' ? 1 : 'any')}.`);
-        }
-        return numeric;
+    if (numericTypes.includes(itemType)) {
+        return parseNumberOrExpression(input.value, itemType, property, 'Array values');
     }
     return input.value;
 }
 
-function validateNumber(input: HTMLInputElement, type: string, property: PropertyDefinition): number {
+/**
+ * The number, or the text of the expression if it is not a number. The toolkit evaluates and validates the expressions.
+ */
+function parseNumberOrExpression(text: string, type: string, property: PropertyDefinition, name: string): number | string {
+    const expression = text.trim();
+    if (!expression) {
+        throw new Error(`${name} must be a number or an expression.`);
+    }
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(expression)) {
+        return expression;
+    }
     const metadata = getPropertyMetadata(property);
-    const value = input.valueAsNumber;
+    const value = Number(expression);
     if (!Number.isFinite(value) || (type === 'int' && !Number.isInteger(value))) {
-        throw new Error(`${metadata.label ?? type} must be a valid ${type} value.`);
+        throw new Error(`${name} must be a valid ${type} value.`);
     }
     if (metadata.min !== undefined && value < metadata.min) {
-        throw new Error(`${metadata.label ?? type} must be at least ${metadata.min}.`);
+        throw new Error(`${name} must be at least ${metadata.min}.`);
     }
     if (metadata.max !== undefined && value > metadata.max) {
-        throw new Error(`${metadata.label ?? type} must be at most ${metadata.max}.`);
-    }
-    if (input.validity.stepMismatch) {
-        throw new Error(`${metadata.label ?? type} must use steps of ${metadata.step ?? (type === 'int' ? 1 : 'any')}.`);
+        throw new Error(`${name} must be at most ${metadata.max}.`);
     }
     return value;
 }
@@ -467,17 +539,25 @@ export function readPropertyValue(
     if (wrapper.dataset.readonlyObject === 'true') {
         return { value: property.value };
     }
-    if (/^matrix(?:<.+>)?$/.test(type)) {
+    const collectionExpression = wrapper.querySelector<HTMLInputElement>(
+        '[data-expression-mode="true"] > [data-collection-expression="true"]'
+    );
+    if (collectionExpression) {
+        const expression = collectionExpression.value.trim();
+        if (!expression) {
+            throw new Error(`${getPropertyMetadata(property).label ?? wrapper.dataset.propertyKey} must have an expression.`);
+        }
+        return { value: expression };
+    }
+    if (isMatrixType(type)) {
         const cells = Array.from(wrapper.querySelectorAll<HTMLElement>('.matrix-row'));
-        const itemType = type.match(/^matrix<(.+)>$/)?.[1] ?? property.itemType ?? 'double';
+        const itemType = getItemType(property);
         const value = cells.map(row => Array.from(row.querySelectorAll<ArrayItemControl>('[data-matrix-cell="true"]'))
             .map(input => parseItemValue(input, itemType, property)));
         return { value };
     }
-    if (type.endsWith('[]') || /^vector(?:<.+>)?$/.test(type)) {
-        const itemType = type.startsWith('vector')
-            ? type.match(/^vector<(.+)>$/)?.[1] ?? property.itemType ?? 'double'
-            : property.itemType ?? type.slice(0, -2);
+    if (isArrayType(type)) {
+        const itemType = getItemType(property);
         const value = Array.from(wrapper.querySelectorAll<ArrayItemControl>('[data-collection-value="true"]'))
             .map(input => parseItemValue(input, itemType, property));
         return { value };
@@ -495,8 +575,9 @@ export function readPropertyValue(
     if (!input) {
         throw new Error(`No editor found for property ${wrapper.dataset.propertyKey}.`);
     }
-    if (type === 'int' || type === 'float' || type === 'double') {
-        return { value: validateNumber(input as HTMLInputElement, type, property) };
+    if (numericTypes.includes(type)) {
+        const name = getPropertyMetadata(property).label ?? wrapper.dataset.propertyKey ?? type;
+        return { value: parseNumberOrExpression(input.value, type, property, name) };
     }
     return { value: input.value };
 }
