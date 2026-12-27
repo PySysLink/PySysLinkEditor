@@ -329,7 +329,13 @@ export class SelectableManager extends ElementManager {
         document.removeEventListener('mouseup', this.onMouseUpSelectionBox);
     };
 
-    private onMouseMoveSelectionBox = (e: MouseEvent): void => {        
+    private onMouseMoveSelectionBox = (e: MouseEvent): void => {
+        if ((e.buttons & 1) === 0) {
+            // The button was released where we could not see it, e.g. outside the webview
+            this.onMouseUpSelectionBox();
+            return;
+        }
+
         this.communicationManager.print(`Mouse move selection box` );
         if (this.selectionBox) {
             // Update selection box size

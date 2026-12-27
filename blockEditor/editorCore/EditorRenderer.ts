@@ -198,7 +198,6 @@ export class EditorRenderer {
     private fitViewToContent(): void {
         this.zoomController.fitToBounds(
             this.getContentBounds(),
-            this.context.canvas,
             this.context.canvasContainer
         );
     }

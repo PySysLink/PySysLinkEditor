@@ -64,7 +64,7 @@ export class BlockEditorApp {
             this.context.canvasContainer,
             {
                 onPan: (deltaX, deltaY) =>
-                    this.zoomController.updateCanvasAfterPan(deltaX, deltaY)
+                    this.zoomController.panBy(deltaX, deltaY)
             }
         );
 

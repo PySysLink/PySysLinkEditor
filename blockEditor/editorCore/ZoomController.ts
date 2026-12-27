@@ -1,4 +1,4 @@
-import { getCanvasOrigin } from "../../shared/util";
+import { GridBackground } from "./GridBackground";
 
 export interface ZoomControllerOptions {
     defaultZoom?: number;
@@ -34,6 +34,9 @@ export class ZoomController {
     private canvasBoundsMargin = 80;
     private readonly viewportResizeObserver: ResizeObserver | undefined;
 
+    private readonly gridBackground: GridBackground | undefined;
+    private readonly scrollSpacer = document.createElement('div');
+
     private areaZoomActive = false;
     private areaZoomDragStart: { x: number; y: number } | undefined;
     private areaZoomSelection: HTMLElement | undefined;
@@ -54,17 +57,19 @@ export class ZoomController {
         this.canvasMinX = -this.canvasWidth / 2;
         this.canvasMinY = -this.canvasHeight / 2;
 
+        this.scrollSpacer.className = 'scroll-spacer';
+        this.eventTarget?.appendChild(this.scrollSpacer);
         this.applyZoom();
+
+        this.gridBackground = this.eventTarget
+            ? new GridBackground(this.eventTarget)
+            : undefined;
 
         this.viewportResizeObserver = undefined;
         if (this.eventTarget && typeof ResizeObserver !== "undefined") {
             this.viewportResizeObserver = new ResizeObserver(() => {
                 if (this.canvasElement) {
-                    const viewportOrigin = this.getWorldPositionAtViewport(0, 0);
-                    this.includeViewportInNavigation(viewportOrigin);
-                    this.updateCanvasDimensions(
-                        viewportOrigin
-                    );
+                    this.moveViewportTo(this.getWorldPositionAtViewport(0, 0));
                 }
             });
             this.viewportResizeObserver.observe(this.eventTarget);
@@ -83,6 +88,8 @@ export class ZoomController {
     public dispose(): void {
         this.cancelAreaZoom();
         this.viewportResizeObserver?.disconnect();
+        this.gridBackground?.dispose();
+        this.scrollSpacer.remove();
         this.eventTarget?.removeEventListener(
             'wheel',
             this.handleMouseWheelZoom
@@ -131,7 +138,6 @@ export class ZoomController {
 
     public fitToBounds(
         bounds: CanvasBounds | undefined,
-        canvas: HTMLElement,
         viewport: HTMLElement,
         margin = 20
     ): void {
@@ -156,17 +162,20 @@ export class ZoomController {
             centerY = (bounds.minY + bounds.maxY) / 2;
         }
 
-        this.set(targetZoom);
-        requestAnimationFrame(() => {
-            const zoom = this.getRealZoom();
-            const canvasOriginX = getCanvasOrigin(canvas, "x");
-            const canvasOriginY = getCanvasOrigin(canvas, "y");
-            const contentCenterX = (canvasOriginX + centerX + canvas.clientLeft) * zoom;
-            const contentCenterY = (canvasOriginY + centerY + canvas.clientTop) * zoom;
-
-            viewport.scrollLeft = contentCenterX - viewport.clientWidth / 2;
-            viewport.scrollTop = contentCenterY - viewport.clientHeight / 2;
-        });
+        // Forget previously explored areas, so that the scrollable region shrinks back.
+        this.canvasNavigationBounds = {
+            minX: centerX,
+            minY: centerY,
+            maxX: centerX,
+            maxY: centerY
+        };
+        this.includeContentBoundsInNavigation();
+        this.setZoomAnchored(
+            targetZoom,
+            { x: centerX, y: centerY },
+            viewport.clientWidth / 2,
+            viewport.clientHeight / 2
+        );
     }
 
     public setCanvasBounds(
@@ -188,11 +197,11 @@ export class ZoomController {
             const realZoom = this.getRealZoom();
             const width = Math.max(
                 bounds ? bounds.maxX - bounds.minX + margin * 2 : 0,
-                this.eventTarget!.clientWidth / realZoom + margin * 2
+                this.eventTarget.clientWidth / realZoom + margin * 2
             );
             const height = Math.max(
                 bounds ? bounds.maxY - bounds.minY + margin * 2 : 0,
-                this.eventTarget!.clientHeight / realZoom + margin * 2
+                this.eventTarget.clientHeight / realZoom + margin * 2
             );
             this.canvasNavigationBounds = {
                 minX: centerX - width / 2,
@@ -200,41 +209,49 @@ export class ZoomController {
                 maxX: centerX + width / 2,
                 maxY: centerY + height / 2
             };
-            this.updateCanvasDimensions();
-
-            this.eventTarget!.scrollLeft =
-                (centerX - this.eventTarget!.clientWidth / (2 * realZoom)
-                    - this.canvasMinX + canvas.clientLeft) * realZoom;
-            this.eventTarget!.scrollTop =
-                (centerY - this.eventTarget!.clientHeight / (2 * realZoom)
-                    - this.canvasMinY + canvas.clientTop) * realZoom;
-            this.updateGridBackground();
+            this.updateCanvasDimensions({
+                x: centerX - this.eventTarget.clientWidth / (2 * realZoom),
+                y: centerY - this.eventTarget.clientHeight / (2 * realZoom)
+            });
             return;
         }
 
         this.includeContentBoundsInNavigation();
-        const viewportOrigin = this.getWorldPositionAtViewport(0, 0);
-        this.includeViewportInNavigation(viewportOrigin);
-        this.updateCanvasDimensions(viewportOrigin);
+        this.moveViewportTo(this.getWorldPositionAtViewport(0, 0));
     }
 
     public set(level: number): void {
-        const viewportOrigin = this.canvasElement
-            ? this.getWorldPositionAtViewport(0, 0)
-            : undefined;
+        this.setZoomAnchored(level, this.getWorldPositionAtViewport(0, 0), 0, 0);
+    }
+
+    /** Changes the zoom, leaving `world` at the given position of the viewport. */
+    private setZoomAnchored(
+        level: number,
+        world: { x: number; y: number },
+        viewportX: number,
+        viewportY: number
+    ): void {
         this.zoomLevel = Math.min(
             this.maxZoom,
             Math.max(this.minZoom, level)
         );
 
-        if (this.canvasElement) {
-            if (viewportOrigin) {
-                this.includeViewportInNavigation(viewportOrigin);
-            }
-            this.updateCanvasDimensions(viewportOrigin);
-        } else {
+        if (!this.canvasElement) {
             this.applyZoom();
+            return;
         }
+
+        const realZoom = this.getRealZoom();
+        this.moveViewportTo({
+            x: world.x - viewportX / realZoom,
+            y: world.y - viewportY / realZoom
+        });
+    }
+
+    /** Grows the canvas as needed before scrolling, so the scroll is never clamped. */
+    private moveViewportTo(viewportOrigin: { x: number; y: number }): void {
+        this.includeViewportInNavigation(viewportOrigin);
+        this.updateCanvasDimensions(viewportOrigin);
     }
 
     public getZoomLevel(): number {
@@ -254,10 +271,17 @@ export class ZoomController {
 
         this.zoomContainer.style.height =
             `${this.canvasHeight / 2}px`;
+
+        // Chromium may not update the scrollable size when only the transform changes,
+        // which would clamp the scroll. The spacer has the scaled size as its real size.
+        this.scrollSpacer.style.width =
+            `${this.canvasWidth * this.getRealZoom()}px`;
+        this.scrollSpacer.style.height =
+            `${this.canvasHeight * this.getRealZoom()}px`;
     }
 
     private updateCanvasDimensions(
-        viewportOrigin?: { x: number; y: number }
+        viewportOrigin: { x: number; y: number }
     ): void {
         const canvas = this.canvasElement;
         const viewport = this.eventTarget;
@@ -287,6 +311,18 @@ export class ZoomController {
         );
         this.canvasMinX = centerX - this.canvasWidth / 2;
         this.canvasMinY = centerY - this.canvasHeight / 2;
+
+        // Browsers do not keep fractional scroll offsets. Shift the canvas by less than
+        // a pixel so the offsets are integers and the view does not drift.
+        const scrollLeft = Math.round(
+            (viewportOrigin.x - this.canvasMinX + canvas.clientLeft) * realZoom
+        );
+        const scrollTop = Math.round(
+            (viewportOrigin.y - this.canvasMinY + canvas.clientTop) * realZoom
+        );
+        this.canvasMinX = viewportOrigin.x + canvas.clientLeft - scrollLeft / realZoom;
+        this.canvasMinY = viewportOrigin.y + canvas.clientTop - scrollTop / realZoom;
+
         this.canvasNavigationBounds = {
             minX: this.canvasMinX,
             minY: this.canvasMinY,
@@ -304,12 +340,8 @@ export class ZoomController {
 
         this.applyZoom();
 
-        if (viewportOrigin) {
-            viewport.scrollLeft =
-                (viewportOrigin.x - this.canvasMinX + canvas.clientLeft) * realZoom;
-            viewport.scrollTop =
-                (viewportOrigin.y - this.canvasMinY + canvas.clientTop) * realZoom;
-        }
+        viewport.scrollLeft = scrollLeft;
+        viewport.scrollTop = scrollTop;
         this.updateGridBackground();
     }
 
@@ -327,21 +359,6 @@ export class ZoomController {
             y: this.canvasMinY
                 + (viewport.scrollTop + y) / realZoom
                 - (this.canvasElement?.clientTop ?? 0)
-        };
-    }
-
-    private getVisibleWorldBounds(): CanvasBounds {
-        const viewport = this.eventTarget!;
-        const topLeft = this.getWorldPositionAtViewport(0, 0);
-        const bottomRight = this.getWorldPositionAtViewport(
-            viewport.clientWidth,
-            viewport.clientHeight
-        );
-        return {
-            minX: topLeft.x,
-            minY: topLeft.y,
-            maxX: bottomRight.x,
-            maxY: bottomRight.y
         };
     }
 
@@ -390,118 +407,53 @@ export class ZoomController {
         );
     }
 
-    public updateCanvasAfterPan(deltaX: number, deltaY: number): void {
-        if (!this.canvasElement || !this.canvasNavigationBounds || !this.eventTarget) {
+    /** Moves the view by a distance in screen pixels, growing the canvas if needed. */
+    public panBy(deltaX: number, deltaY: number): void {
+        const viewport = this.eventTarget;
+        if (!this.canvasElement || !viewport) {
             return;
         }
 
-        this.updateGridBackground();
-        const visibleBounds = this.getVisibleWorldBounds();
-        const visibleCenterX = (visibleBounds.minX + visibleBounds.maxX) / 2;
-        const visibleCenterY = (visibleBounds.minY + visibleBounds.maxY) / 2;
-        const visibleHalfWidth = (visibleBounds.maxX - visibleBounds.minX) / 2;
-        const visibleHalfHeight = (visibleBounds.maxY - visibleBounds.minY) / 2;
-        const resetBounds = this.canvasBounds ?? {
-            minX: 0,
-            minY: 0,
-            maxX: 0,
-            maxY: 0
+        const realZoom = this.getRealZoom();
+        const current = this.getWorldPositionAtViewport(0, 0);
+        const origin = {
+            x: current.x - deltaX / realZoom,
+            y: current.y - deltaY / realZoom
         };
+        const right = origin.x + viewport.clientWidth / realZoom;
+        const bottom = origin.y + viewport.clientHeight / realZoom;
+
+        // Back at the content: forget previously explored areas.
+        const content = this.canvasBounds ?? { minX: 0, minY: 0, maxX: 0, maxY: 0 };
         const margin = this.canvasBoundsMargin;
-        const nearContent =
-            visibleCenterX >= resetBounds.minX - visibleHalfWidth - margin &&
-            visibleCenterX <= resetBounds.maxX + visibleHalfWidth + margin &&
-            visibleCenterY >= resetBounds.minY - visibleHalfHeight - margin &&
-            visibleCenterY <= resetBounds.maxY + visibleHalfHeight + margin;
-
-        if (nearContent) {
+        if (
+            right >= content.minX - margin &&
+            origin.x <= content.maxX + margin &&
+            bottom >= content.minY - margin &&
+            origin.y <= content.maxY + margin
+        ) {
             this.canvasNavigationBounds = {
-                minX: Math.min(resetBounds.minX, visibleBounds.minX) - margin,
-                minY: Math.min(resetBounds.minY, visibleBounds.minY) - margin,
-                maxX: Math.max(resetBounds.maxX, visibleBounds.maxX) + margin,
-                maxY: Math.max(resetBounds.maxY, visibleBounds.maxY) + margin
+                minX: content.minX - margin,
+                minY: content.minY - margin,
+                maxX: content.maxX + margin,
+                maxY: content.maxY + margin
             };
-            this.updateCanvasDimensions(this.getWorldPositionAtViewport(0, 0));
-            return;
         }
 
-        const navigation = this.canvasNavigationBounds;
-        const visibleWidth = visibleBounds.maxX - visibleBounds.minX;
-        const visibleHeight = visibleBounds.maxY - visibleBounds.minY;
-        let expanded = false;
-
-        if (
-            deltaX > 0 &&
-            visibleBounds.minX <= navigation.minX + margin
-        ) {
-            navigation.minX -= visibleWidth;
-            expanded = true;
-        }
-        if (
-            deltaX < 0 &&
-            visibleBounds.maxX >= navigation.maxX - margin
-        ) {
-            navigation.maxX += visibleWidth;
-            expanded = true;
-        }
-        if (
-            deltaY > 0 &&
-            visibleBounds.minY <= navigation.minY + margin
-        ) {
-            navigation.minY -= visibleHeight;
-            expanded = true;
-        }
-        if (
-            deltaY < 0 &&
-            visibleBounds.maxY >= navigation.maxY - margin
-        ) {
-            navigation.maxY += visibleHeight;
-            expanded = true;
-        }
-
-        if (expanded) {
-            this.updateCanvasDimensions(this.getWorldPositionAtViewport(0, 0));
-        }
-    };
+        this.moveViewportTo(origin);
+    }
 
     private handleViewportScroll = (): void => {
         this.updateGridBackground();
     };
 
     private updateGridBackground(): void {
-        const viewport = this.eventTarget;
-        if (!viewport || !this.canvasElement) {
-            return;
-        }
-
-        const realZoom = this.getRealZoom();
-        const pixelRatio = window.devicePixelRatio || 1;
-        const snapSpacing = (worldSpacing: number): number =>
-            Math.max(
-                1 / pixelRatio,
-                Math.round(worldSpacing * realZoom * pixelRatio) / pixelRatio
+        if (this.canvasElement) {
+            this.gridBackground?.draw(
+                this.getWorldPositionAtViewport(0, 0),
+                this.getRealZoom()
             );
-        const dotWorldSpacing = realZoom <= 0.8 ? 20 : 10;
-        const dotSpacing = snapSpacing(dotWorldSpacing);
-        const majorSpacing = dotSpacing * (100 / dotWorldSpacing);
-        const worldOrigin = this.getWorldPositionAtViewport(0, 0);
-        const snapPhase = (worldPosition: number): number => {
-            const quantizedZoom = dotSpacing / dotWorldSpacing;
-            const phase =
-                ((-worldPosition * quantizedZoom % dotSpacing) + dotSpacing) % dotSpacing;
-            const snappedPhase = Math.round(phase * pixelRatio) / pixelRatio;
-            return snappedPhase >= dotSpacing ? 0 : snappedPhase;
-        };
-        const phaseX = snapPhase(worldOrigin.x);
-        const phaseY = snapPhase(worldOrigin.y);
-
-        viewport.style.setProperty("--canvas-grid-major-spacing", `${majorSpacing}px`);
-        viewport.style.setProperty("--canvas-grid-dot-spacing", `${dotSpacing}px`);
-        viewport.style.backgroundPosition = [
-            `${phaseX}px 0`,
-            `0 ${phaseY}px`,
-            `${phaseX}px ${phaseY}px`
-        ].join(", ");
+        }
     }
 
     private handleAreaZoomMouseDown = (e: MouseEvent): void => {
@@ -511,6 +463,7 @@ export class ZoomController {
 
         e.preventDefault();
         e.stopImmediatePropagation();
+        this.finishAreaZoomDrag(); // Remove any rectangle whose mouseup was missed
         this.areaZoomDragStart = this.getAreaZoomPoint(e.clientX, e.clientY);
 
         const selection = document.createElement('div');
@@ -525,6 +478,11 @@ export class ZoomController {
 
     private handleAreaZoomMouseMove = (e: MouseEvent): void => {
         if (!this.areaZoomDragStart) {
+            return;
+        }
+        if ((e.buttons & 1) === 0) {
+            // The button was released where we could not see it, e.g. outside the webview
+            this.finishAreaZoomDrag();
             return;
         }
 
@@ -630,24 +588,16 @@ export class ZoomController {
             Math.max(1, viewport.clientWidth - margin * 2) / area.width,
             Math.max(1, viewport.clientHeight - margin * 2) / area.height
         );
-        const nextLevel = Math.min(
-            this.maxZoom,
-            Math.max(this.minZoom, this.zoomLevel * scaleToFit)
-        );
         const centerX = area.left + area.width / 2;
         const centerY = area.top + area.height / 2;
         const worldCenter = this.getWorldPositionAtViewport(centerX, centerY);
 
-        this.set(nextLevel);
-        requestAnimationFrame(() => {
-            const realZoom = this.getRealZoom();
-            viewport.scrollLeft =
-                (worldCenter.x - this.canvasMinX + (this.canvasElement?.clientLeft ?? 0))
-                    * realZoom - viewport.clientWidth / 2;
-            viewport.scrollTop =
-                (worldCenter.y - this.canvasMinY + (this.canvasElement?.clientTop ?? 0))
-                    * realZoom - viewport.clientHeight / 2;
-        });
+        this.setZoomAnchored(
+            this.zoomLevel * scaleToFit,
+            worldCenter,
+            viewport.clientWidth / 2,
+            viewport.clientHeight / 2
+        );
     }
 
     private handleMouseWheelZoom = (
@@ -679,13 +629,6 @@ export class ZoomController {
         const focusY = clientY - rect.top - viewport.clientTop;
         const worldAnchor = this.getWorldPositionAtViewport(focusX, focusY);
 
-        this.set(nextLevel);
-        const realZoom = this.getRealZoom();
-        viewport.scrollLeft =
-            (worldAnchor.x - this.canvasMinX + (this.canvasElement?.clientLeft ?? 0))
-                * realZoom - focusX;
-        viewport.scrollTop =
-            (worldAnchor.y - this.canvasMinY + (this.canvasElement?.clientTop ?? 0))
-                * realZoom - focusY;
+        this.setZoomAnchored(nextLevel, worldAnchor, focusX, focusY);
     }
 }

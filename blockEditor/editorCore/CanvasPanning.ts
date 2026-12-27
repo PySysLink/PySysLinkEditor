@@ -1,7 +1,8 @@
 export interface CanvasPanningOptions {
     mouseButton?: number;
     panningClassName?: string;
-    onPan?: (deltaX: number, deltaY: number) => void;
+    /** Moves the view by the given distance, in screen pixels. */
+    onPan: (deltaX: number, deltaY: number) => void;
 }
 
 export class CanvasPanning {
@@ -11,11 +12,11 @@ export class CanvasPanning {
 
     private readonly mouseButton: number;
     private readonly panningClassName: string;
-    private readonly onPan?: (deltaX: number, deltaY: number) => void;
+    private readonly onPan: (deltaX: number, deltaY: number) => void;
 
     constructor(
         private readonly canvasContainer: HTMLElement,
-        options: CanvasPanningOptions = {}
+        options: CanvasPanningOptions
     ) {
         this.mouseButton = options.mouseButton ?? 1; // middle mouse
         this.panningClassName =
@@ -110,9 +111,7 @@ export class CanvasPanning {
         const deltaX = e.clientX - this.panStartX;
         const deltaY = e.clientY - this.panStartY;
 
-        this.canvasContainer.scrollLeft -= deltaX;
-        this.canvasContainer.scrollTop -= deltaY;
-        this.onPan?.(deltaX, deltaY);
+        this.onPan(deltaX, deltaY);
 
         this.panStartX = e.clientX;
         this.panStartY = e.clientY;
