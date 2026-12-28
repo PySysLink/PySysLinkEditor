@@ -228,6 +228,70 @@ test('dragging a link over the canvas does not select the text of the labels', a
     expect(await editor.page.evaluate(() => getSelection()?.type)).not.toBe('Range');
 });
 
+test.describe('an end dragged near a port', () => {
+    const highlighted = (editor: any) => editor.page.locator('.link-node.highlighted').count();
+    const during = (editor: any, check: () => Promise<void>) => ({ beforeDrop: async () => { await editor.page.waitForTimeout(50); await check(); } });
+    const scene = () => diagram([block('A', 100, 100), block('B', 400, 200)], [link('L', at(200, 280), h(280, at(300, 280)))]);
+    const target = async (editor: any) => { const { x, y } = Object.values((await editor.json()).links[0].targetNodes)[0] as any; return [x, y]; };
+    const source = async (editor: any) => { const { sourceX, sourceY } = (await editor.json()).links[0]; return [sourceX, sourceY]; };
+
+    for (const grid of [true, false]) {
+        test(`${grid ? 'with' : 'without'} the grid, a target goes to the port and it is highlighted`, async ({ editor }) => {
+            await editor.open(scene());
+            await editor.setGrid(grid);
+            await editor.drag({ x: 293, y: 280 }, { x: 389, y: 236 }, during(editor, async () => {
+                await editor.screenshot('snap-target');
+                expect(await target(editor)).toEqual([400, 230]);
+                expect(await highlighted(editor)).toBe(1);
+            }));
+            expect(connections(await editor.json())).toEqual(['free > B:0']);
+            expect(await highlighted(editor)).toBe(0);
+        });
+
+        test(`${grid ? 'with' : 'without'} the grid, a source goes to the port and it is highlighted, and it can leave it slowly`, async ({ editor }) => {
+            await editor.open(scene());
+            await editor.setGrid(grid);
+            await editor.drag({ x: 200, y: 280 }, { x: 164, y: 134 }, during(editor, async () => {
+                await editor.screenshot('snap-source');
+                expect(await source(editor)).toEqual([160, 130]);
+                expect(await highlighted(editor)).toBe(1);
+            }));
+            expect(connections(await editor.json())).toEqual(['A:0 > free']);
+            expect(await highlighted(editor)).toBe(0);
+            await editor.drag({ x: 169, y: 130 }, { x: 229, y: 130 }, { steps: 30, ...during(editor, async () => {
+                expect(await source(editor)).toEqual([220, 130]);
+                expect(await highlighted(editor)).toBe(0);
+            }) });
+            expect(connections(await editor.json())).toEqual(['free > free']);
+        });
+    }
+
+    test('a connected target moved a little stays at its port, highlighted only until the drop', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.drag({ x: 393, y: 230 }, { x: 397, y: 233 }, during(editor, async () => {
+            expect(await highlighted(editor)).toBe(1);
+        }));
+        expect(connections(await editor.json())).toEqual(['A:0 > B:0']);
+        expect(await highlighted(editor)).toBe(0);
+    });
+
+    test('a target is not attracted by an output port', async ({ editor }) => {
+        await editor.open(scene());
+        await editor.drag({ x: 293, y: 280 }, { x: 157, y: 134 }, during(editor, async () => {
+            expect(await highlighted(editor)).toBe(0);
+        }));
+        expect(connections(await editor.json())).toEqual(['free > free']);
+    });
+
+    test('moving a block with its links does not highlight them', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.selectAll();
+        await editor.drag({ x: 120, y: 115 }, { x: 160, y: 145 }, during(editor, async () => {
+            expect(await highlighted(editor)).toBe(0);
+        }));
+    });
+});
+
 test.describe('entering an input port', () => {
     const origin = { 0: [400, 200], 90: [370, 230], 180: [340, 200], 270: [370, 170] } as const;
     const direction = { 0: 'right', 90: 'down', 180: 'left', 270: 'up' } as const;

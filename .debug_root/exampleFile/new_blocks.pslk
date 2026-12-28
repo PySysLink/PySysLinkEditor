@@ -1,5 +1,5 @@
 {
-  "version": 43,
+  "version": 36,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -710,7 +710,7 @@
       "blockType": "TableSource",
       "label": "TableSource",
       "x": 690,
-      "y": 890,
+      "y": 830,
       "rotation": 180,
       "inputPorts": 0,
       "outputPorts": 1,
@@ -859,8 +859,8 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 395,
-      "y": 965,
+      "x": 360,
+      "y": 960,
       "rotation": 90,
       "inputPorts": 1,
       "outputPorts": 0,
@@ -1852,34 +1852,34 @@
       "sourceId": "C8prbUsY0oywMoKtjAFfrwfJGQsbutk2",
       "sourcePort": 0,
       "sourceX": 690,
-      "sourceY": 920,
+      "sourceY": 860,
       "targetNodes": {
         "WVnZag19gSx8qhBD0g8NpNxqAA4En4qU": {
           "targetId": "ay8ga1LMoWZDWHuKiSvkSheeBczEjW5A",
           "port": 0,
-          "x": 465,
-          "y": 925
+          "x": 430,
+          "y": 920
         }
       },
       "segmentNode": {
-        "id": "J6JIrxSu2eDn0rXc0SRbTXO1ZrLsrDCe",
+        "id": "WTOf9W6iqvst3m5T4dBperdUvK1L5re7",
         "orientation": "Horizontal",
-        "xOrY": 920,
+        "xOrY": 860,
         "children": [
           {
-            "id": "NvTWZXTuuNmmoXPsM85XgJJnr4rzsDQN",
+            "id": "tANHOIemJHwJrih7jY5KdoozLsjR7kfW",
             "orientation": "Vertical",
-            "xOrY": 575,
+            "xOrY": 660,
             "children": [
               {
-                "id": "uDmwoOvbw4x38AJADklTPXRsByNyebLr",
+                "id": "J6JIrxSu2eDn0rXc0SRbTXO1ZrLsrDCe",
                 "orientation": "Horizontal",
-                "xOrY": 885,
+                "xOrY": 810,
                 "children": [
                   {
                     "id": "WVnZag19gSx8qhBD0g8NpNxqAA4En4qU",
                     "orientation": "Vertical",
-                    "xOrY": 465,
+                    "xOrY": 430,
                     "children": []
                   }
                 ]

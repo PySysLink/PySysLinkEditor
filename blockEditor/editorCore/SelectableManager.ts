@@ -320,6 +320,7 @@ export class SelectableManager extends ElementManager {
         this.communicationManager.updatePortAttachment(this.getSelectedSelectables().map(s => s.getId()));
         this.onMouseUpCallbacks.forEach(callback => callback());
         this.setDragging(false);
+        this.linkInteractionManager?.highlightNodesNearPorts();
     };
 
     private onMouseUpSelectionBox = (): void => {
@@ -436,26 +437,20 @@ export class SelectableManager extends ElementManager {
         this.snapAppliedTotalY += scaledDeltaY;
         let [totalX, totalY] = [this.snapAppliedTotalX, this.snapAppliedTotalY];
 
-        if (!this.snappingToGrid) {
-            selectedSelectables.forEach(selectable => {
-                if (isMovable(selectable)) {
-                    selectable.moveDelta(scaledDeltaX, scaledDeltaY, this.communicationManager, selectedSelectables);
-                }
-            });
-        } else {
+        if (this.snappingToGrid) {
             // Only the first element goes to the grid, and the other ones move the same distance to keep the shape
             const reference = selectedSelectables.map(s => this.initialPositionOfEachMovable.get(s.getId())).find(position => position);
             const snap = (start: number, delta: number) => Math.round((start + delta) / this.GRID_SIZE) * this.GRID_SIZE - start;
             totalX = snap(reference?.x ?? 0, this.snapAppliedTotalX);
             totalY = snap(reference?.y ?? 0, this.snapAppliedTotalY);
-
-            selectedSelectables.forEach(selectable => {
-                const initialPosition = this.initialPositionOfEachMovable.get(selectable.getId());
-                if (isMovable(selectable) && initialPosition) {
-                    selectable.moveTo(initialPosition.x + totalX, initialPosition.y + totalY, this.communicationManager, selectedSelectables);
-                }
-            });
         }
+        // From the start of the drag, as an end that is at a port would not leave it with small movements
+        selectedSelectables.forEach(selectable => {
+            const initialPosition = this.initialPositionOfEachMovable.get(selectable.getId());
+            if (isMovable(selectable) && initialPosition) {
+                selectable.moveTo(initialPosition.x + totalX, initialPosition.y + totalY, this.communicationManager, selectedSelectables);
+            }
+        });
         this.moveCompleteLinks(totalX, totalY);
 
         this.communicationManager.unfreezeLinkUpdates(false);

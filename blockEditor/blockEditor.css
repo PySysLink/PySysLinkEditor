@@ -23,6 +23,7 @@ body.pysyslink-dark {
     --pysyslink-link: var(--pysyslink-block-border);
     --pysyslink-link-selected: var(--vscode-errorForeground);
     --pysyslink-link-highlight: var(--pysyslink-block-border);
+    --pysyslink-link-connecting: #a69f39;
 }
 
 body.pysyslink-light {
@@ -40,6 +41,7 @@ body.pysyslink-light {
     --pysyslink-link: var(--pysyslink-block-border);
     --pysyslink-link-selected: var(--vscode-errorForeground);
     --pysyslink-link-highlight: var(--pysyslink-block-border);
+    --pysyslink-link-connecting: #a69f39;
 }
 
 html,
@@ -593,6 +595,12 @@ body {
     r: 5;
     fill: transparent;
     stroke: none;
+}
+
+/* It will be connected to a port if it is dropped */
+.link-node.highlighted {
+    stroke: var(--pysyslink-link-connecting);
+    stroke-width: 4px;
 }
 
 /* It is only seen with the mouse over it, but it can be always selected */

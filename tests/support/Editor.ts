@@ -155,6 +155,16 @@ export class Editor {
         }
     }
 
+    async setGrid(active: boolean): Promise<void> {
+        await this.page.evaluate(wanted => {
+            const checkbox = document.querySelector('.toolbar-grid-snapping vscode-checkbox') as any;
+            if (checkbox.checked !== wanted) {
+                checkbox.checked = wanted;
+                checkbox.dispatchEvent(new Event('change'));
+            }
+        }, active);
+    }
+
     async click(point: Point, modifiers: ('Shift' | 'Control')[] = []): Promise<void> {
         const { x, y } = await this.toScreen(point);
         for (const key of modifiers) { await this.page.keyboard.down(key); }

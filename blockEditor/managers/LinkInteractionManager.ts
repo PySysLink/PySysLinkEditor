@@ -311,72 +311,26 @@ export class LinkInteractionManager extends ElementManager {
         this.communicationManager.deleteLinkFromSegment(linkId, segmentId);
     };
 
-    public highlightNodesNearPorts = (e: MouseEvent | undefined=undefined) : void => {
+    // Highlights the ends of links that will be connected to a port if the mouse is released now
+    public highlightNodesNearPorts = () : void => {
+        const selectedIds = this.selectableManager.getSelectedSelectables().map(selectable => selectable.getId());
+        const update = (node: LinkNode | undefined, x: number, y: number, blockId: IdType, portType: "input" | "output") => {
+            // The ends that move with their block are already connected
+            const isLoose = blockId === "undefined" || (selectedIds.includes(node?.getId() ?? "") && !selectedIds.includes(blockId));
+            if (this.communicationManager.isDragging && isLoose && this.communicationManager.getPortInReach(x, y, portType)) {
+                node?.highlight();
+            } else {
+                node?.unhighlight();
+            }
+        };
         this.communicationManager.getLocalJson()?.links?.forEach(link => {
             const visualLink = this.links.find(l => l.id === link.id);
-
-            const port1 = this.detectPort(link.sourceX, link.sourceY);
-            if (port1) {
-                if (port1.portType === "output") {
-                    if (link.sourceId === "undefined") {
-                        visualLink?.sourceNode.highlight();
-                    } else {
-                        visualLink?.sourceNode.unhighlight();
-                    }
-                } else { visualLink?.sourceNode.unhighlight(); }
-            } else {
-                visualLink?.sourceNode.unhighlight();
+            update(visualLink?.sourceNode, link.sourceX, link.sourceY, link.sourceId, "output");
+            for (const [segmentId, target] of Object.entries(link.targetNodes)) {
+                update(visualLink?.targetNodes.find(node => node.segmentId === segmentId), target.x, target.y, target.targetId, "input");
             }
-
-            for (const segmentId in link.targetNodes) {
-                const targetInfo = link.targetNodes[segmentId];
-                if (!targetInfo) {continue;}
-                const portI = this.detectPort(targetInfo.x, targetInfo.y);
-                if (portI) {
-                    if (portI.portType === "input") {
-                        if (targetInfo.targetId === "undefined") {
-                            visualLink?.targetNodes.find(targetNode => targetNode.id === segmentId)?.highlight();
-                        }
-                    } else { 
-                            visualLink?.targetNodes.find(targetNode => targetNode.id === segmentId)?.unhighlight();
-                    }
-                } else {
-                    visualLink?.targetNodes.find(targetNode => targetNode.id === segmentId)?.unhighlight();
-                }
-            }
-            
         });
     };
-
-    
-    private detectPort(x: number, y: number): { blockId: IdType; portType: "input" | "output"; portIndex: number } | undefined {
-        let localJson = this.communicationManager.getLocalJson();
-        if (!localJson) {
-            return undefined;
-        }
-        if (!localJson.blocks) {
-            return undefined;
-        }
-        for (const block of localJson.blocks) {
-            for (let i = 0; i < block.inputPorts; i++) {
-                const portPosition = this.communicationManager.getPortPosition(block.id, "input", i);
-                if (portPosition) {
-                    if (Math.abs(x - portPosition.x) < 10 && Math.abs(y - portPosition.y) < 10) {
-                        return { blockId: block.id, portIndex: i, portType: "input" };
-                    }
-                }
-            }
-            for (let i = 0; i < block.outputPorts; i++) {
-                const portPosition = this.communicationManager.getPortPosition(block.id, "output", i);
-                if (portPosition) {
-                    if (Math.abs(x - portPosition.x) < 10 && Math.abs(y - portPosition.y) < 10) {
-                        return { blockId: block.id, portIndex: i, portType: "output" };
-                    }
-                }
-            }
-        }
-        return undefined;
-    }
 
     public updateElementCallbacks(): void {
         this.links.forEach(linkVisual => {

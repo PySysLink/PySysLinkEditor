@@ -1,7 +1,7 @@
 import { addBlockToJson, addLinkToJson, updatePortAttachment, attachLinkToPort, 
     createNewChildLinkFromNode, createNewChildLinkFromSegment, 
     deleteBlockFromJson, deleteLinkFromJson, getLimitsOfSegment, 
-    getPortPosition, MergeJsons, moveBlockInJson, moveLinkDelta, moveLinkNode, moveLinkSegment, moveSourceNode, 
+    checkIfPortInPosition, getPortPosition, MergeJsons, moveBlockInJson, moveLinkDelta, moveLinkNode, moveLinkSegment, moveSourceNode, 
     moveTargetNode, rotateBlock,  
     updateLinkInJson, 
     deleteLinkFromSegmentFromJson,
@@ -475,10 +475,24 @@ export class CommunicationManager {
     };
 
 
+    // The port that an end of a link would be connected to if it was dropped here
+    public getPortInReach(x: number, y: number, portType: "input" | "output"): { x: number, y: number } | undefined {
+        const json = this.getLocalJson();
+        const port = json && checkIfPortInPosition(json, x, y, 10, portType);
+        return port && getPortPosition(json, port.blockId, portType, port.portIndex);
+    }
+
+    // An end that is dragged alone goes to the port in reach. With more elements it would change their shape.
+    private getDraggedEndPosition(x: number, y: number, portType: "input" | "output", selectedSelectableIds: IdType[]): { x: number, y: number } {
+        const port = this.isDragging && selectedSelectableIds.length === 1 ? this.getPortInReach(x, y, portType) : undefined;
+        return port ?? { x, y };
+    }
+
     public moveSourceNode = (linkId: IdType, x: number, y: number, selectedSelectableIds: IdType[]) => {
         let json = this.getLocalJson();
         if (json) {
-            let newJson = moveSourceNode(json, linkId, x, y, selectedSelectableIds, !this.isDragging, !this.isDragging);
+            const end = this.getDraggedEndPosition(x, y, "output", selectedSelectableIds);
+            let newJson = moveSourceNode(json, linkId, end.x, end.y, selectedSelectableIds, !this.isDragging, !this.isDragging);
             this.setLocalJson(newJson, true);
         }
     };
@@ -486,7 +500,8 @@ export class CommunicationManager {
     public moveTargetNode = (linkId: IdType, segmentIdOfNode: IdType, x: number, y: number, selectedSelectableIds: IdType[]) => {
         let json = this.getLocalJson();
         if (json) {
-            let newJson = moveTargetNode(json, linkId, segmentIdOfNode, x, y, selectedSelectableIds, !this.isDragging, !this.isDragging);
+            const end = this.getDraggedEndPosition(x, y, "input", selectedSelectableIds);
+            let newJson = moveTargetNode(json, linkId, segmentIdOfNode, end.x, end.y, selectedSelectableIds, !this.isDragging, !this.isDragging);
             this.setLocalJson(newJson, true);
         }
     };
