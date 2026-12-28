@@ -197,6 +197,10 @@ export class CommunicationManager {
         });
     }
 
+    public getSubsystemIds(): IdType[] {
+        return this.subsystemIds;
+    }
+
     public getLocalJson(): JsonData | undefined {
         return this.localJson;
     }

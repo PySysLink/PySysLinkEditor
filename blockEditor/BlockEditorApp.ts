@@ -75,7 +75,13 @@ export class BlockEditorApp {
             }
         );
 
-        this.systems.communicationManager.registerLocalJsonChangedCallback(this.updateWebView);
+        communicationManager.registerLocalJsonChangedCallback((json, subsystemIds) => this.updateWebView(json, subsystemIds));
+        selectableManager.registerDrawNow(() => {
+            const json = communicationManager.getLocalJson();
+            if (json) {
+                this.updateWebView(json, communicationManager.getSubsystemIds(), true);
+            }
+        });
 
 
         // Restore state if reloaded
@@ -102,11 +108,11 @@ export class BlockEditorApp {
     private minUpdateInterval = 10; 
     private timerRunning = false;
 
-    public updateWebView = (json: JsonData, subsystemIds: string[]) : void => {
+    public updateWebView = (json: JsonData, subsystemIds: string[], isImmediate = false) : void => {
         log.debug("Updating webview with JSON");
 
         const currentTime = Date.now();
-        if (currentTime - this.lastWebViewUpdateTime < this.minUpdateInterval) {
+        if (!isImmediate && currentTime - this.lastWebViewUpdateTime < this.minUpdateInterval) {
             if (!this.timerRunning) {
                 this.timerRunning = true;
                 setTimeout(() => {

@@ -10,12 +10,15 @@ import { ElementManager } from "../interfaces/ElementManager";
 import { LinkJson } from "../../shared/Link";
 import { deleteBlockFromJson, moveLink } from "../../shared/JsonManager";
 import { LinkInteractionManager } from "../managers/LinkInteractionManager";
+import { LinkNode, LinkSegment } from "../visualElements/LinkHelpers";
 import { isResizeable, Resizeable, ResizeMode } from "../interfaces/Resizeable";
 import { BlockType, Library } from "../../shared/BlockPalette";
 import { isFromPopup } from "./Popup";
 import { getLogger } from '../../shared/Log';
 
 const log = getLogger('selection');
+
+const DUPLICATE_DISTANCE = 20;
 
 
 type ClipboardPayload = {
@@ -60,6 +63,7 @@ export class SelectableManager extends ElementManager {
 
     private registeredSelectableLists: (() => Selectable[])[] = [];
     private linkInteractionManager: LinkInteractionManager | undefined = undefined;
+    private drawNow: () => void = () => {};
 
     private onMouseUpCallbacks: (() => void)[] = [];
     private onMouseMoveCallbacks: ((e: MouseEvent) => void)[] = [];
@@ -78,6 +82,11 @@ export class SelectableManager extends ElementManager {
         document.addEventListener('mouseup', this.applyCorrectionsLater);
 
         document.addEventListener('mousemove', this.recordMousePosition);
+    }
+
+    /** To draw the current diagram without waiting for the next update */
+    public registerDrawNow(drawNow: () => void): void {
+        this.drawNow = drawNow;
     }
 
     public registerLinkInteractionManager(linkInteractionManager: LinkInteractionManager): void {
@@ -129,6 +138,13 @@ export class SelectableManager extends ElementManager {
             e.preventDefault();
             e.stopPropagation();
             this.cutSelectedToClipboard();
+            return;
+        }
+
+        if (isCtrlOrCmd && e.key.toLowerCase() === 'd') {
+            e.preventDefault();
+            e.stopPropagation();
+            this.duplicateSelected();
             return;
         }
 
@@ -254,15 +270,17 @@ export class SelectableManager extends ElementManager {
             selectable = canvasElement as Selectable;
         }
         
-        // Ignore Ctrl + Left Click
-        if (e.button === 0 && (e.ctrlKey || e.metaKey)) {
+        // With Ctrl a drag moves a copy, except on the links, where it starts a branch
+        const isDuplicating = e.button === 0 && (e.ctrlKey || e.metaKey);
+        const linkId = selectable instanceof LinkSegment ? selectable.linkId : selectable instanceof LinkNode ? selectable.getLinkId() : undefined;
+        if (isDuplicating && linkId !== undefined) {
             log.debug(`[link log]: Ctrl + Left Click ignored`);
             return;
         }
         if (e.button === 0) {
             log.debug(`button not 1`);
             let wasSelectableSelected = selectable.isSelected();
-            if (!selectable.isSelected()) {
+            if (!selectable.isSelected() && !isDuplicating) {
                 if (e.shiftKey) {
                     // Toggle selection if Shift is pressed
                     log.debug(`Toggle`);
@@ -299,7 +317,11 @@ export class SelectableManager extends ElementManager {
                     // Start dragging selected blocks
                     if (!selectable.isSelected()) {
                         // If the block is not already selected, add it to the selection
+                        if (isDuplicating && !e.shiftKey) { this.unselectAll(); }
                         selectable.select();
+                    }
+                    if (isDuplicating) {
+                        this.replaceSelectionWithCopies();
                     }
                     this.startDrag();
                 }
@@ -312,9 +334,13 @@ export class SelectableManager extends ElementManager {
                 document.removeEventListener('mousemove', onMouseMoveThreshold);
                 document.removeEventListener('mouseup', onMouseUpThreshold);
         
-                if (!this.isDragging) {
+                if (!this.isDragging && !isDuplicating) {
                     // If no drag occurred, treat it as a simple click
-                    if (e.shiftKey) {
+                    if (e.detail >= 2 && linkId !== undefined) {
+                        // Double click: the whole link. Not with its own event, as its elements can be new ones after the first click.
+                        if (!e.shiftKey) { this.unselectAll(); }
+                        this.linkInteractionManager?.links.find(link => link.id === linkId)?.selectNodesAndSegments();
+                    } else if (e.shiftKey) {
                         // Toggle selection if Shift is pressed
                         if (wasSelectableSelected) {
                             selectable.unselect();
@@ -919,8 +945,35 @@ export class SelectableManager extends ElementManager {
             return;
         }
 
+        const canvasPosition = this.screenToCanvas(clientX, clientY);
+        this.communicationManager.freeze();
+        this.addCopies(payload, this.snapToGrid(canvasPosition.x - payload.center.x), this.snapToGrid(canvasPosition.y - payload.center.y));
+        this.communicationManager.unfreeze();
+    }
+
+    /** Adds copies of the selected elements next to them, and selects them. The clipboard does not change. */
+    public duplicateSelected(): void {
+        const payload = this.copySelected();
+        if (payload) {
+            this.communicationManager.freeze();
+            this.addCopies(payload, DUPLICATE_DISTANCE, DUPLICATE_DISTANCE);
+            this.communicationManager.unfreeze();
+        }
+    }
+
+    // At the start of a drag, so they are the ones that move. If it is cancelled they are removed with everything since the freeze.
+    private replaceSelectionWithCopies(): void {
+        const payload = this.copySelected();
+        if (payload) {
+            this.communicationManager.freeze();
+            this.addCopies(payload, 0, 0);
+            this.drawNow();
+        }
+    }
+
+    private addCopies(payload: ClipboardPayload, deltaX: number, deltaY: number): void {
         const dataReplacedIds = this.replaceIdsInJson(payload.data, payload.idsToReplace);
-        
+
         this.idsToSelect = [];
         dataReplacedIds.blocks?.forEach(b => this.idsToSelect?.push(b.id));
         dataReplacedIds.links?.forEach(l => this.idsToSelect?.push(l.id));
@@ -932,21 +985,14 @@ export class SelectableManager extends ElementManager {
             .filter(id => !pastedIds.includes(id))
             .forEach(id => deleteBlockFromJson(dataReplacedIds, id));
 
-        const canvasPosition = this.screenToCanvas(clientX, clientY);
-        const [deltaX, deltaY] = [this.snapToGrid(canvasPosition.x - payload.center.x), this.snapToGrid(canvasPosition.y - payload.center.y)];
         [...(dataReplacedIds.blocks ?? []), ...(dataReplacedIds.subsystems ?? [])].forEach(element => {
             element.x += deltaX;
             element.y += deltaY;
         });
         dataReplacedIds.links = dataReplacedIds.links?.map(link => moveLink(link, deltaX, deltaY));
 
-        log.debug(() => `currentMousePositionX: ${this.currentMousePositionX }`);
-        log.debug(() => `this.getZoomLevelReal(): ${this.getZoomLevelReal()}`);
         this.unselectAll();
-
-        this.communicationManager.freeze();
         this.communicationManager.pasteJson(dataReplacedIds);
-        this.communicationManager.unfreeze();
     }
 
     private snapToGrid = (value: number): number => {

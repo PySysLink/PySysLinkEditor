@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 import { Editor, test } from '../support/Editor';
 import { block, diagram, from, h, link, subsystem, to } from '../support/diagram';
 import { connections, linkProblems } from '../support/geometry';
-import { twoBlocks } from './scenes';
+import { everything, twoBlocks } from './scenes';
 
 test.beforeEach(async ({ context }) => context.grantPermissions(['clipboard-read', 'clipboard-write']));
 test.afterEach(async ({ editor }) => {
@@ -22,7 +22,7 @@ test.describe('the menu', () => {
         await editor.open(twoBlocks());
         await editor.click({ x: 420, y: 215 });
         await editor.rightClick({ x: 120, y: 115 });
-        expect(await editor.menu()).toEqual(['Cut', 'Copy', 'Delete', 'Rotate clockwise', 'Rotate counterclockwise', 'Rename', 'Open']);
+        expect(await editor.menu()).toEqual(['Cut', 'Copy', 'Duplicate', 'Delete', 'Rotate clockwise', 'Rotate counterclockwise', 'Rename', 'Open']);
         expect((await editor.selection()).blocks).toEqual(['A']);
         await editor.screenshot('menu-block');
         await editor.press('Escape');
@@ -35,7 +35,7 @@ test.describe('the menu', () => {
         await editor.selectAll();
         const selection = await editor.selection();
         await editor.rightClick({ x: 120, y: 115 });
-        expect(await editor.menu()).toEqual(['Cut', 'Copy', 'Delete', 'Rotate clockwise', 'Rotate counterclockwise']);
+        expect(await editor.menu()).toEqual(['Cut', 'Copy', 'Duplicate', 'Delete', 'Rotate clockwise', 'Rotate counterclockwise']);
         expect(await editor.selection()).toEqual(selection);
     });
 
@@ -82,7 +82,7 @@ test.describe('the menu', () => {
     test('can be used with the keyboard', async ({ editor }) => {
         await editor.open(twoBlocks());
         await editor.rightClick({ x: 120, y: 115 });
-        for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter']) { await editor.press(key); }
+        for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter']) { await editor.press(key); }
         expect(await labels(editor)).toEqual(['B']);
     });
 
@@ -155,6 +155,123 @@ test.describe('cut, copy and paste', () => {
             await editor.rightClick(EMPTY, 'Paste');
         }
         expect(await editor.messages('updateJson')).toEqual([]);
+    });
+});
+
+test.describe('duplicating', () => {
+    const places = async (editor: Editor) => (await editor.json()).blocks!.map(({ label, x, y }) => `${label} ${x},${y}`);
+
+    test('from the menu and with Ctrl+D, next to the original and without the clipboard', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.page.evaluate(() => navigator.clipboard.writeText('other'));
+        await editor.rightClick({ x: 120, y: 115 }, 'Duplicate');
+        expect(await places(editor)).toEqual(['A 100,100', 'B 400,200', 'A 120,120']);
+        await editor.press('Control+d');
+        expect(await places(editor)).toEqual(['A 100,100', 'B 400,200', 'A 120,120', 'A 140,140']);
+        expect((await editor.selection()).blocks).toEqual(['A']);
+        expect(connections(await editor.json())).toEqual(['A:0 > B:0']);
+        expect(await editor.page.evaluate(() => navigator.clipboard.readText())).toBe('other');
+    });
+
+    test('Ctrl and dragging a block that is not selected moves only a copy of it', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.click({ x: 420, y: 215 });
+        await editor.drag({ x: 120, y: 115 }, { x: 170, y: 285 }, { modifiers: ['Control'], beforeDrop: async () => {
+            await editor.page.waitForTimeout(50);
+            await editor.screenshot('duplicate-drag');
+            expect(await editor.page.locator('.canvas .block').count()).toBe(3);
+            expect((await editor.saved()).blocks).toHaveLength(2);
+        } });
+        expect(await places(editor)).toEqual(['A 100,100', 'B 400,200', 'A 150,270']);
+        expect((await editor.selection()).blocks).toEqual(['A']);
+        expect(connections(await editor.json())).toEqual(['A:0 > B:0']);
+        expect(await editor.messages('updateJson')).toHaveLength(1);
+        // The copy is a normal block
+        await editor.drag({ x: 170, y: 285 }, { x: 180, y: 305 });
+        expect((await places(editor))[2]).toBe('A 160,290');
+    });
+
+    test('Ctrl and dragging the selection copies all of it, with its links', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        const start = await editor.json();
+        await editor.selectAll();
+        await editor.drag({ x: 120, y: 115 }, { x: 140, y: 295 }, { modifiers: ['Control'] });
+        const json = await editor.json();
+        expect(await places(editor)).toEqual(['A 100,100', 'B 400,200', 'A 120,280', 'B 420,380']);
+        const [, , a, b] = json.blocks!.map(item => item.id);
+        expect(connections(json)).toEqual(expect.arrayContaining(['A:0 > B:0', `${a}:0 > ${b}:0`]));
+        expect(json.links).toHaveLength(2);
+        expect(json.links!.find(item => item.id === 'L')).toEqual(start.links![0]);
+        expect(await editor.selection()).toMatchObject({ blocks: ['A', 'B'], segments: 3 });
+    });
+
+    test('is cancelled with Escape, and a click with Ctrl does nothing', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        const start = await editor.json();
+        await editor.drag({ x: 120, y: 115 }, { x: 170, y: 285 }, { modifiers: ['Control'], beforeDrop: () => editor.page.keyboard.press('Escape') });
+        await editor.click({ x: 120, y: 115 }, ['Control']);
+        expect(await editor.json()).toEqual(start);
+        expect(await editor.page.locator('.canvas .block').count()).toBe(2);
+        expect(await editor.messages('updateJson')).toEqual([]);
+    });
+
+    test('a copy dropped on a link is inserted in it', async ({ editor }) => {
+        await editor.open(diagram([block('A', 50, 100), block('B', 500, 100), block('N', 200, 250)], [link('L', from('A'), h(130, to('B')))]));
+        await editor.drag({ x: 220, y: 265 }, { x: 270, y: 117 }, { modifiers: ['Control'] });
+        const id = (await editor.json()).blocks![3].id;
+        expect(connections(await editor.json())).toEqual([`A:0 > ${id}:0`, `${id}:0 > B:0`].sort());
+    });
+
+    test('a subsystem', async ({ editor }) => {
+        await editor.open(diagram([], [], [subsystem('S', 100, 100), subsystem('T', 400, 300)]));
+        await editor.drag({ x: 120, y: 115 }, { x: 220, y: 215 }, { modifiers: ['Control'] });
+        expect((await editor.saved()).subsystems!.map(({ label, x, y }) => `${label} ${x},${y}`)).toEqual(['S 100,100', 'T 400,300', 'S 200,200']);
+    });
+});
+
+test.describe('double click on a link', () => {
+    test('selects all of it, and it can be copied', async ({ editor }) => {
+        await editor.open(everything());
+        await editor.click({ x: 120, y: 115 });
+        for (const point of [{ x: 280, y: 200 }, { x: 330, y: 130 }]) {
+            await editor.doubleClick(point);
+            // It has 4 segments, 3 nodes between them, its source and its two targets
+            expect(await editor.selection()).toMatchObject({ blocks: [], segments: 4, nodes: 6 });
+        }
+        await editor.screenshot('link-selected');
+        await editor.rightClick({ x: 280, y: 200 });
+        expect(await editor.menu()).toContain('Copy');
+        await editor.press('Escape');
+        await editor.press('Control+d');
+        expect((await editor.json()).links).toHaveLength(5);
+        await editor.doubleClick({ x: 280, y: 200 });
+        await editor.press('Delete');
+        expect((await editor.json()).links!.some(item => item.id === 'L')).toBe(false);
+    });
+
+    test('with Shift adds it to the selection, and one click selects only a part', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.click({ x: 120, y: 115 });
+        await editor.page.keyboard.down('Shift');
+        await editor.doubleClick({ x: 280, y: 180 });
+        await editor.page.keyboard.up('Shift');
+        expect(await editor.selection()).toMatchObject({ blocks: ['A'], segments: 3 });
+        await editor.page.waitForTimeout(600); // Not a triple click
+        await editor.click({ x: 280, y: 180 });
+        expect(await editor.selection()).toMatchObject({ blocks: [], segments: 1, nodes: 0 });
+    });
+
+    test('also with its correction previewed, and after applying it', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.click({ x: 420, y: 215 });
+        await editor.rotate();
+        await editor.doubleClick({ x: 280, y: 150 });
+        // It stays selected, so its correction is still a preview
+        expect(await editor.page.locator('.links > .link-line:not(.selected), .links > .link-node:not(.selected)').count()).toBe(0);
+        await editor.press('Escape');
+        await editor.doubleClick({ x: 280, y: 150 });
+        const selection = await editor.selection();
+        expect([selection.segments, selection.nodes]).toEqual([selection.allSegments, selection.allNodes]);
     });
 });
 
@@ -301,7 +418,7 @@ test.describe('searching blocks', () => {
         await editor.press('Enter');
         expect(await added(editor)).toEqual([{ label: 'Gain', x: 220, y: 100 }]);
         const id = (await editor.json()).blocks![2].id;
-        expect(connections(await editor.json())).toEqual([`A:0 > ${id}:0`, `${id}:0 > B:0`]);
+        expect(connections(await editor.json())).toEqual([`A:0 > ${id}:0`, `${id}:0 > B:0`].sort());
     });
 
     test('from the menu, and next to the border of the page', async ({ editor }) => {

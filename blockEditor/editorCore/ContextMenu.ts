@@ -74,6 +74,7 @@ export class ContextMenu {
                 ...(hasElements ? [
                     { label: "Cut", shortcut: `${CTRL}X`, action: () => void manager.cutSelectedToClipboard() },
                     { label: "Copy", shortcut: `${CTRL}C`, action: () => void manager.copySelectedToClipboard() },
+                    { label: "Duplicate", shortcut: `${CTRL}D`, action: () => manager.duplicateSelected() },
                 ] : []),
                 { label: "Delete", shortcut: "Del", action: () => manager.deleteSelected() },
             ],

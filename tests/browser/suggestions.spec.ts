@@ -263,7 +263,7 @@ test.describe('a block of the palette', () => {
         await drop(editor);
         const { blocks } = await editor.json();
         const id = blocks!.find(item => item.blockType === 'Gain')!.id;
-        expect(connections(await editor.json())).toEqual([`A:0 > ${id}:0`, `${id}:0 > B:0`]);
+        expect(connections(await editor.json())).toEqual([`A:0 > ${id}:0`, `${id}:0 > B:0`].sort());
     });
 
     test('is removed with Escape', async ({ editor }) => {
