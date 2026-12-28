@@ -143,5 +143,5 @@ dist
 
 *.vsix
 
-# # Results of the tests
-# test-report/
+# Results of the tests
+test-report/
