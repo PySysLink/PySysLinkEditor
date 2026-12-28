@@ -540,12 +540,14 @@ export class CommunicationManager {
     }
 
     /** Adds a block of the palette with its center in this position, and returns its id */
-    public createFromPalette(library: Library, blockType: BlockType, centerX: number, centerY: number): IdType | undefined {
+    public createFromPalette(
+        library: Library, blockType: BlockType, centerX: number, centerY: number, snap = (value: number) => value
+    ): IdType | undefined {
         // It is the same information that the extension will add, so the block is drawn as it will be
         const blockRenderInformation = blockType.previewRenderInformation;
         const position = {
-            x: centerX - blockRenderInformation.default_width / 2,
-            y: centerY - blockRenderInformation.default_height / 2
+            x: snap(centerX - blockRenderInformation.default_width / 2),
+            y: snap(centerY - blockRenderInformation.default_height / 2)
         };
         if (library.pluginType === 'systemLibrary' && blockType.name === 'subsystem') {
             return this.createSubsystem(position, blockRenderInformation);

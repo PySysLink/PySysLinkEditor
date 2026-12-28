@@ -1,0 +1,323 @@
+// The menu of the right click, and the window to search blocks of the double click
+import { expect } from '@playwright/test';
+import { Editor, test } from '../support/Editor';
+import { block, diagram, from, h, link, subsystem, to } from '../support/diagram';
+import { connections, linkProblems } from '../support/geometry';
+import { twoBlocks } from './scenes';
+
+test.beforeEach(async ({ context }) => context.grantPermissions(['clipboard-read', 'clipboard-write']));
+test.afterEach(async ({ editor }) => {
+    expect(editor.errors).toEqual([]);
+    expect(linkProblems(await editor.json())).toEqual([]);
+    expect(await editor.saved()).toMatchObject({ blocks: (await editor.json()).blocks, links: (await editor.json()).links });
+});
+
+const EMPTY = { x: 180, y: 260 };
+const labels = async (editor: Editor) => (await editor.json()).blocks!.map(item => item.label);
+
+test.describe('the menu', () => {
+    const canvasMenu = ['Paste', 'Add block...', 'Select all', 'Reset zoom'];
+
+    test('of a block selects it, and has its actions', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.click({ x: 420, y: 215 });
+        await editor.rightClick({ x: 120, y: 115 });
+        expect(await editor.menu()).toEqual(['Cut', 'Copy', 'Delete', 'Rotate clockwise', 'Rotate counterclockwise', 'Rename', 'Open']);
+        expect((await editor.selection()).blocks).toEqual(['A']);
+        await editor.screenshot('menu-block');
+        await editor.press('Escape');
+        expect(await editor.menu()).toEqual([]);
+        expect((await editor.selection()).blocks, 'Escape is only for the menu').toEqual(['A']);
+    });
+
+    test('of several elements keeps the selection', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.selectAll();
+        const selection = await editor.selection();
+        await editor.rightClick({ x: 120, y: 115 });
+        expect(await editor.menu()).toEqual(['Cut', 'Copy', 'Delete', 'Rotate clockwise', 'Rotate counterclockwise']);
+        expect(await editor.selection()).toEqual(selection);
+    });
+
+    test('of a part of a link only deletes it', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.rightClick({ x: 280, y: 180 });
+        expect(await editor.menu()).toEqual(['Delete']);
+        await editor.press('Escape');
+        await editor.rightClick({ x: 280, y: 180 }, 'Delete');
+        expect((await editor.json()).links).toEqual([]);
+        expect((await editor.json()).blocks).toHaveLength(2);
+    });
+
+    test('of a subsystem opens it', async ({ editor }) => {
+        await editor.open(diagram([block('A', 300, 100)], [], [subsystem('S', 100, 100)]));
+        await editor.rightClick({ x: 130, y: 115 }, 'Open');
+        expect(await editor.messages('doubleClickOnSubsystem')).toEqual([{ type: 'doubleClickOnSubsystem', subsystemId: 'S' }]);
+    });
+
+    test('of an empty place', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.rightClick(EMPTY);
+        expect(await editor.menu()).toEqual(canvasMenu);
+        await editor.screenshot('menu-canvas');
+        await editor.click({ x: 330, y: 300 });
+        expect(await editor.menu(), 'closed with a click outside').toEqual([]);
+        await editor.rightClick(EMPTY, 'Select all');
+        const selection = await editor.selection();
+        expect([selection.blocks, selection.segments, selection.nodes]).toEqual([['A', 'B'], selection.allSegments, selection.allNodes]);
+    });
+
+    test('is inside of the page next to its border', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        const area = (await editor.page.locator('.canvas-container').boundingBox())!;
+        await editor.page.mouse.click(area.x + area.width - 5, area.y + area.height - 5, { button: 'right' });
+        await editor.page.waitForTimeout(50);
+        const menu = (await editor.page.locator('vscode-context-menu .context-menu').boundingBox())!;
+        const { width, height } = editor.page.viewportSize()!;
+        expect(menu.x + menu.width).toBeLessThanOrEqual(width);
+        expect(menu.y + menu.height).toBeLessThanOrEqual(height);
+        expect(menu.height).toBeGreaterThan(80);
+    });
+
+    test('can be used with the keyboard', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.rightClick({ x: 120, y: 115 });
+        for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter']) { await editor.press(key); }
+        expect(await labels(editor)).toEqual(['B']);
+    });
+
+    test('rotates, renames and opens a block', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        const start = (await editor.json()).links;
+        await editor.rightClick({ x: 120, y: 115 }, 'Rotate clockwise');
+        expect((await editor.json()).blocks![0].rotation).toBe(90);
+        await editor.rightClick({ x: 120, y: 115 }, 'Rotate counterclockwise');
+        expect((await editor.json()).blocks![0].rotation).toBe(0);
+        await editor.press('Escape');
+        expect((await editor.json()).links).toEqual(start);
+        await editor.rightClick({ x: 120, y: 115 }, 'Rename');
+        await editor.page.keyboard.type('Gain 2');
+        await editor.press('Enter');
+        expect(await labels(editor)).toEqual(['Gain 2', 'B']);
+        await editor.rightClick({ x: 120, y: 115 }, 'Open');
+        expect(await editor.messages('doubleClickOnBlock')).toEqual([{ type: 'doubleClickOnBlock', blockId: 'A' }]);
+    });
+});
+
+test.describe('cut, copy and paste', () => {
+    test('from the menu, pasting where it was opened', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.rightClick({ x: 120, y: 115 }, 'Copy');
+        await editor.rightClick(EMPTY, 'Paste');
+        expect((await editor.json()).blocks!.map(({ label, x, y }) => [label, x, y])).toEqual([['A', 100, 100], ['B', 400, 200], ['A', 180, 260]]);
+        expect((await editor.selection()).blocks).toEqual(['A']);
+    });
+
+    for (const [name, cut] of [
+        ['the menu', (editor: Editor) => editor.rightClick({ x: 120, y: 115 }, 'Cut')],
+        ['Ctrl+X', async (editor: Editor) => { await editor.press('Control+x'); await editor.page.waitForTimeout(100); await editor.settle(); }],
+    ] as [string, (editor: Editor) => Promise<void>][]) {
+        test(`${name} cuts everything, and it can be pasted`, async ({ editor }) => {
+            await editor.open(twoBlocks());
+            await editor.press('Control+a');
+            await cut(editor);
+            expect(await editor.saved()).toMatchObject({ blocks: [], links: [] });
+            await editor.rightClick({ x: 280, y: 200 }, 'Paste');
+            expect((await editor.saved()).blocks!.map(item => item.label)).toEqual(['A', 'B']);
+            const ids = (await editor.json()).blocks!.map(item => item.id);
+            expect(connections(await editor.json())).toEqual([`${ids[0]}:0 > ${ids[1]}:0`]);
+        });
+    }
+
+    test('cutting a block leaves its link free', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.rightClick({ x: 120, y: 115 }, 'Cut');
+        expect(await labels(editor)).toEqual(['B']);
+        expect(connections(await editor.json())).toEqual(['free > B:0']);
+    });
+
+    test('nothing is cut, and the clipboard is kept, with only a part of a link', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.click({ x: 120, y: 115 });
+        await editor.press('Control+c');
+        await editor.click({ x: 280, y: 180 });
+        await editor.press('Control+x');
+        await editor.page.waitForTimeout(100);
+        expect((await editor.json()).links).toHaveLength(1);
+        await editor.rightClick(EMPTY, 'Paste');
+        expect(await labels(editor)).toEqual(['A', 'B', 'A']);
+    });
+
+    test('pasting any other text does nothing', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        for (const text of ['hello', '{"blocks": []}', 'null', '']) {
+            await editor.page.evaluate(value => navigator.clipboard.writeText(value), text);
+            await editor.rightClick(EMPTY, 'Paste');
+        }
+        expect(await editor.messages('updateJson')).toEqual([]);
+    });
+});
+
+test.describe('searching blocks', () => {
+    const type = (name: string, inputs = 1, outputs = 1) => ({
+        name, inputPortNumber: inputs, outputPortNumber: outputs, inputPortTypes: [], outputPortTypes: [], configurationValues: [],
+        previewRenderInformation: { ...block(name, 0, 0, { inputs, outputs }).blockRenderInformation, width: undefined, height: undefined },
+    });
+    const libraries = [
+        { name: 'basic', pluginType: 'python', blockTypes: [type('Gain'), type('GainLowLevel'), type('Constant', 0), type('Step', 0), type('Scope', 1, 0), type('Integrator')] },
+        { name: 'other', pluginType: 'python', blockTypes: [type('LowPassFilter'), type('HighPassFilter')] },
+    ];
+    const entry = (name: string, hidden = false) => ({ library: 'basic', blockType: name, hidden });
+    const section = (name: string, blocks: unknown[], subcategories: unknown[] = []) => ({ name, uncategorized: false, blocks, subcategories });
+    const palette = { categories: [
+        section('Basic', [], [
+            section('Sources', [entry('Constant'), entry('Step')]),
+            section('Math', [entry('Gain'), entry('GainLowLevel', true), entry('NotInstalled')]),
+            section('Continuous', [entry('Integrator')]),
+            section('Sinks', [entry('Scope')]),
+        ]),
+        section('Filters', [{ library: 'other', blockType: 'LowPassFilter', hidden: false }, { library: 'other', blockType: 'HighPassFilter', hidden: false }]),
+    ] };
+    const scene = () => diagram([block('A', 50, 100), block('B', 400, 100)], [link('L', from('A'), h(130, to('B')))]);
+    const open = async (editor: Editor, point = { x: 200, y: 260 }) => {
+        await editor.open(scene(), { libraries, palette });
+        await editor.doubleClick(point);
+    };
+    const isOpen = (editor: Editor) => editor.page.locator('.block-search').isVisible();
+    /** The sections that are shown, with + if they are open, and the blocks that are seen */
+    const shown = (editor: Editor) => editor.page.evaluate(() => ({
+        sections: [...document.querySelectorAll('.block-search details')].filter(item => (item as HTMLElement).checkVisibility())
+            .filter(item => item.parentElement!.tagName !== 'DETAILS' || (item.parentElement as HTMLDetailsElement).open)
+            .map(item => `${(item as HTMLDetailsElement).open ? '+' : '-'}${item.querySelector('summary')!.textContent}`),
+        blocks: [...document.querySelectorAll('.block-search .block-palette-item')].filter(item => item.checkVisibility())
+            .map(item => item.querySelector('.block-palette-item-label')!.textContent),
+    }));
+    const added = async (editor: Editor) => (await editor.json()).blocks!.slice(2).map(({ label, x, y }) => ({ label, x, y }));
+
+    test('starts with the sections closed, and ready to write', async ({ editor }) => {
+        await open(editor);
+        expect(await shown(editor)).toEqual({ sections: ['-Basic (5)', '-Filters (2)'], blocks: [] });
+        await editor.screenshot('search-start');
+        await editor.page.keyboard.type('gain');
+        expect(await editor.page.locator('.block-search input').inputValue()).toBe('gain');
+    });
+
+    test('filters the blocks and the sections', async ({ editor }) => {
+        await open(editor);
+        const search = async (text: string) => {
+            await editor.page.keyboard.press('Control+a');
+            await editor.page.keyboard.type(text);
+            return shown(editor);
+        };
+        // Two categories, but three sections with blocks
+        expect(await search('t')).toEqual({ sections: ['+Basic (3)', '-Sources (2)', '-Continuous (1)', '+Filters (2)'], blocks: ['LowPassFilter', 'HighPassFilter'] });
+        // Two sections of the same category
+        expect(await search('in')).toEqual({ sections: ['+Basic (2)', '+Math (1)', '+Continuous (1)'], blocks: ['Gain', 'Integrator'] });
+        await editor.screenshot('search-two-sections');
+        expect(await search('st')).toEqual({ sections: ['+Basic (2)', '+Sources (2)'], blocks: ['Constant', 'Step'] });
+        expect(await search('n')).toEqual({ sections: ['+Basic (3)', '-Sources (1)', '-Math (1)', '-Continuous (1)'], blocks: [] });
+        expect(await search('pass')).toEqual({ sections: ['+Filters (2)'], blocks: ['LowPassFilter', 'HighPassFilter'] });
+        await editor.screenshot('search-filter');
+        expect(await search('filter LOW')).toEqual({ sections: ['+Filters (1)'], blocks: ['LowPassFilter'] });
+        expect(await search('gain')).toEqual({ sections: ['+Basic (1)', '+Math (1)'], blocks: ['Gain'] });
+        expect(await search('zzz')).toEqual({ sections: [], blocks: [] });
+        expect(await editor.page.locator('.block-search').innerText()).toContain('No blocks found');
+        await editor.page.keyboard.press('Control+a');
+        await editor.page.keyboard.press('Delete');
+        expect(await shown(editor)).toEqual({ sections: ['-Basic (5)', '-Filters (2)'], blocks: [] });
+        expect(await labels(editor)).toEqual(['A', 'B']);
+    });
+
+    test('Enter inserts the only block that is left, and nothing with more', async ({ editor }) => {
+        await open(editor);
+        await editor.press('Enter');
+        await editor.page.keyboard.type('pass');
+        await editor.press('Enter');
+        expect([await added(editor), await isOpen(editor)]).toEqual([[], true]);
+        await editor.page.keyboard.type('zzz');
+        await editor.press('Enter');
+        expect([await added(editor), await isOpen(editor)]).toEqual([[], true]);
+        for (let i = 0; i < 7; i++) { await editor.page.keyboard.press('Backspace'); }
+        await editor.page.keyboard.type('integ');
+        await editor.press('Enter');
+        // With its center in the place of the double click
+        expect(await added(editor)).toEqual([{ label: 'Integrator', x: 170, y: 230 }]);
+        expect(await isOpen(editor)).toBe(false);
+        expect((await editor.selection()).blocks).toEqual(['Integrator']);
+        await editor.screenshot('search-inserted');
+        await editor.press('Delete');
+        expect(await added(editor)).toEqual([]);
+    });
+
+    test('a click inserts a block, looking for it by hand', async ({ editor }) => {
+        await open(editor, { x: 203, y: 258 });
+        const search = editor.page.locator('.block-search');
+        await search.getByText('Basic (5)').click();
+        await search.getByText('Sources (2)').click();
+        expect(await shown(editor)).toEqual({ sections: ['+Basic (5)', '+Sources (2)', '-Math (1)', '-Continuous (1)', '-Sinks (1)', '-Filters (2)'], blocks: ['Constant', 'Step'] });
+        await editor.screenshot('search-by-hand');
+        // The text can still be written, and the sections opened by hand stay
+        await editor.page.keyboard.type('t');
+        expect(await shown(editor)).toEqual({ sections: ['+Basic (3)', '+Sources (2)', '-Continuous (1)', '+Filters (2)'], blocks: ['Constant', 'Step', 'LowPassFilter', 'HighPassFilter'] });
+        await search.getByText('Step', { exact: true }).last().click();
+        await editor.settle();
+        expect(await added(editor)).toEqual([{ label: 'Step', x: 170, y: 230 }]);
+    });
+
+    test('Escape or a click outside cancel it', async ({ editor }) => {
+        await open(editor);
+        await editor.click({ x: 70, y: 115 });
+        expect([await isOpen(editor), (await editor.selection()).blocks]).toEqual([false, ['A']]);
+        await editor.doubleClick({ x: 200, y: 260 });
+        await editor.page.keyboard.type('gain');
+        await editor.press('Escape');
+        expect(await isOpen(editor)).toBe(false);
+        await editor.press('Enter');
+        // Again in another place, without the previous text
+        await editor.doubleClick({ x: 300, y: 260 });
+        expect((await shown(editor)).sections).toHaveLength(2);
+        expect(await editor.messages('updateJson')).toEqual([]);
+    });
+
+    test('its keys are not for the diagram', async ({ editor }) => {
+        await open(editor);
+        await editor.page.keyboard.type('gain');
+        for (const key of ['Control+a', 'Control+c', 'Delete', 'Control+v', 'Control+x']) { await editor.page.keyboard.press(key); }
+        await editor.settle();
+        expect((await editor.selection()).blocks).toEqual([]);
+        expect(await editor.messages('updateJson')).toEqual([]);
+    });
+
+    test('only opens on an empty place', async ({ editor }) => {
+        await open(editor, { x: 70, y: 115 });
+        expect(await isOpen(editor)).toBe(false);
+        await editor.doubleClick({ x: 250, y: 130 });
+        expect(await isOpen(editor)).toBe(false);
+    });
+
+    test('next to a link the block is inserted in it, as when it is dropped there', async ({ editor }) => {
+        await open(editor, { x: 250, y: 136 });
+        await editor.page.keyboard.type('gain');
+        await editor.press('Enter');
+        expect(await added(editor)).toEqual([{ label: 'Gain', x: 220, y: 100 }]);
+        const id = (await editor.json()).blocks![2].id;
+        expect(connections(await editor.json())).toEqual([`A:0 > ${id}:0`, `${id}:0 > B:0`]);
+    });
+
+    test('from the menu, and next to the border of the page', async ({ editor }) => {
+        await editor.open(scene(), { libraries, palette });
+        await editor.rightClick({ x: 200, y: 260 }, 'Add block...');
+        await editor.page.keyboard.type('scope');
+        await editor.press('Enter');
+        expect(await added(editor)).toEqual([{ label: 'Scope', x: 170, y: 230 }]);
+        const area = (await editor.page.locator('.canvas-container').boundingBox())!;
+        await editor.page.mouse.dblclick(area.x + area.width - 5, area.y + area.height - 5);
+        // With everything open it has its maximum height
+        for (const name of ['Filters (2)', 'Basic (5)', 'Sources (2)', 'Math (1)', 'Continuous (1)']) { await editor.page.locator('.block-search').getByText(name).click(); }
+        const box = (await editor.page.locator('.block-search').boundingBox())!;
+        expect(box.height).toBe(340);
+        const { width, height } = editor.page.viewportSize()!;
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+        expect(box.y + box.height).toBeLessThanOrEqual(height);
+    });
+});

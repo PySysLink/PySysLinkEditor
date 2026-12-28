@@ -11,6 +11,8 @@ import { LinkJson } from "../../shared/Link";
 import { deleteBlockFromJson, moveLink } from "../../shared/JsonManager";
 import { LinkInteractionManager } from "../managers/LinkInteractionManager";
 import { isResizeable, Resizeable, ResizeMode } from "../interfaces/Resizeable";
+import { BlockType, Library } from "../../shared/BlockPalette";
+import { isFromPopup } from "./Popup";
 import { getLogger } from '../../shared/Log';
 
 const log = getLogger('selection');
@@ -97,6 +99,8 @@ export class SelectableManager extends ElementManager {
     };
 
     private onKeyDown = (e: KeyboardEvent): void => {
+        if (isFromPopup(e)) { return; }
+
         if (e.key === 'Escape') {
             if (this.isDragging) {
                 this.cancelDrag();
@@ -108,15 +112,7 @@ export class SelectableManager extends ElementManager {
 
         if (e.key === 'Delete') {
             log.debug(`Delete called`);
-            const selectedSelectables = this.getSelectedSelectables();
-            this.communicationManager.freeze();
-            selectedSelectables.forEach(selectable => {
-                log.debug(`Delete selectable`);
-                selectable.delete(this.communicationManager);
-            });
-            this.communicationManager.unfreeze();
-            
-            this.unselectAll();
+            this.deleteSelected();
             return;
         } 
 
@@ -126,6 +122,20 @@ export class SelectableManager extends ElementManager {
             e.preventDefault();
             e.stopPropagation();
             this.copySelectedToClipboard();
+            return;
+        }
+
+        if (isCtrlOrCmd && e.key.toLowerCase() === 'x') {
+            e.preventDefault();
+            e.stopPropagation();
+            this.cutSelectedToClipboard();
+            return;
+        }
+
+        if (isCtrlOrCmd && e.key.toLowerCase() === 'a') {
+            e.preventDefault();
+            e.stopPropagation();
+            this.selectAll();
             return;
         }
 
@@ -156,6 +166,32 @@ export class SelectableManager extends ElementManager {
             return;
         }
     };
+
+    public deleteSelected(): void {
+        const selectedSelectables = this.getSelectedSelectables();
+        this.communicationManager.freeze();
+        selectedSelectables.forEach(selectable => {
+            log.debug(`Delete selectable`);
+            selectable.delete(this.communicationManager);
+        });
+        this.communicationManager.unfreeze();
+
+        this.unselectAll();
+    }
+
+    public selectAll(): void {
+        this.getSelectableList().forEach(selectable => selectable.select());
+    }
+
+    /** Selects the element that has this node, if it was not selected before. Returns false if there is none. */
+    public selectForMenu(node: Node): boolean {
+        const selectable = this.getSelectableList().find(candidate => candidate.getElement().contains(node));
+        if (selectable && !selectable.isSelected()) {
+            this.unselectAll();
+            selectable.select();
+        }
+        return selectable !== undefined;
+    }
 
     private setDragging(value: boolean) {
         this.isDragging = value;
@@ -509,6 +545,11 @@ export class SelectableManager extends ElementManager {
         this.communicationManager.unfreezeLocalJsonCallback();
     }
 
+    public rotateOnce(rotationDirection: RotationDirection): void {
+        this.pendingRotations = 1;
+        this.rotateSelectables(rotationDirection);
+    }
+
     public rotateSelectables(rotationDirection: RotationDirection): void {
         this.communicationManager.freeze();
         while (this.pendingRotations > 0) {
@@ -751,20 +792,25 @@ export class SelectableManager extends ElementManager {
             }
         }
 
-        let dataJson = JSON.stringify(json);
-
-        for (const [oldId, newId] of idMap) {
-            dataJson = dataJson.replaceAll(
-                `"${oldId}"`,
-                `"${newId}"`
-            );
-        }
-
-        return JSON.parse(dataJson) as JsonData;
-
+        // Only the ids, as other texts can be the same, like the label of a block
+        const getNew = (id: string): string => idMap.get(id) ?? id;
+        const replace = (value: unknown, key: string): unknown => {
+            if (typeof value === "string") {
+                return ["id", "sourceId", "targetId"].includes(key) ? getNew(value) : value;
+            }
+            if (Array.isArray(value)) {
+                return value.map(item => replace(item, ""));
+            }
+            if (typeof value === "object" && value !== null) {
+                return Object.fromEntries(Object.entries(value).map(([name, item]) => [key === "targetNodes" ? getNew(name) : name, replace(item, name)]));
+            }
+            return value;
+        };
+        return replace(json, "") as JsonData;
     }
 
-    private copySelectedToClipboard(): void {
+    /** The selected elements, or undefined if there are only parts of links */
+    private copySelected(): ClipboardPayload | undefined {
         const selectedSelectables = this.getSelectedSelectables();
 
         const copiedFragments: JsonData[] = [];
@@ -794,8 +840,10 @@ export class SelectableManager extends ElementManager {
             links: copiedFragments.flatMap(f => f.links ?? []),
             subsystems: copiedFragments.flatMap(f => f.subsystems ?? [])
         };
+        if (!merged.blocks?.length && !merged.links?.length && !merged.subsystems?.length) {
+            return undefined;
+        }
 
-        
         const positions: {x: number, y: number}[] = [];
         selectedSelectables.forEach(selectable => {
             if (isMovable(selectable)) {
@@ -824,7 +872,7 @@ export class SelectableManager extends ElementManager {
         }
 
 
-        const payload: ClipboardPayload = {
+        return {
             kind: "pysyslink-copy",
             version: 1,
             center: center,
@@ -832,14 +880,44 @@ export class SelectableManager extends ElementManager {
             data: merged
         };
 
-        navigator.clipboard.writeText(JSON.stringify(payload, null, 2));    
+    }
+
+    public canCopySelected(): boolean {
+        return this.copySelected() !== undefined;
+    }
+
+    /** Returns false if there was nothing to copy, and then the clipboard does not change */
+    public async copySelectedToClipboard(): Promise<boolean> {
+        const payload = this.copySelected();
+        if (payload) {
+            await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+        }
+        return payload !== undefined;
+    }
+
+    public async cutSelectedToClipboard(): Promise<void> {
+        if (await this.copySelectedToClipboard()) {
+            this.deleteSelected();
+        }
     }
 
     private idsToSelect: IdType[] | undefined = undefined;
 
-    private async pasteFromClipboard() {
-        const payloadText = await navigator.clipboard.readText(); 
-        const payload = JSON.parse(payloadText) as ClipboardPayload;
+    private readClipboard(text: string): ClipboardPayload | undefined {
+        try {
+            const payload = JSON.parse(text);
+            return payload?.kind === "pysyslink-copy" ? payload : undefined;
+        } catch {
+            return undefined;
+        }
+    }
+
+    public async pasteFromClipboard(clientX = this.currentMousePositionX, clientY = this.currentMousePositionY): Promise<void> {
+        const payload = this.readClipboard(await navigator.clipboard.readText());
+        if (!payload) {
+            log.warn("The clipboard does not have elements of a diagram, nothing is pasted");
+            return;
+        }
 
         const dataReplacedIds = this.replaceIdsInJson(payload.data, payload.idsToReplace);
         
@@ -854,9 +932,8 @@ export class SelectableManager extends ElementManager {
             .filter(id => !pastedIds.includes(id))
             .forEach(id => deleteBlockFromJson(dataReplacedIds, id));
 
-        const canvasPosition = this.computeCanvasPosition(this.currentMousePositionX, this.currentMousePositionY);
-        const snap = (delta: number) => this.snappingToGrid ? Math.round(delta / this.GRID_SIZE) * this.GRID_SIZE : delta;
-        const [deltaX, deltaY] = [snap(canvasPosition.x - payload.center.x), snap(canvasPosition.y - payload.center.y)];
+        const canvasPosition = this.screenToCanvas(clientX, clientY);
+        const [deltaX, deltaY] = [this.snapToGrid(canvasPosition.x - payload.center.x), this.snapToGrid(canvasPosition.y - payload.center.y)];
         [...(dataReplacedIds.blocks ?? []), ...(dataReplacedIds.subsystems ?? [])].forEach(element => {
             element.x += deltaX;
             element.y += deltaY;
@@ -872,8 +949,23 @@ export class SelectableManager extends ElementManager {
         this.communicationManager.unfreeze();
     }
 
-    private computeCanvasPosition(x: number, y: number): { x: number; y: number } {
-        return this.screenToCanvas(x, y);
+    private snapToGrid = (value: number): number => {
+        return this.snappingToGrid ? Math.round(value / this.GRID_SIZE) * this.GRID_SIZE : value;
+    };
+
+    /** Adds a block with its center in this point of the diagram, as if it was dropped there, and selects it */
+    public addFromPalette(library: Library, blockType: BlockType, center: { x: number, y: number }): void {
+        this.communicationManager.freeze();
+        const id = this.communicationManager.createFromPalette(library, blockType, center.x, center.y, this.snapToGrid);
+        if (id === undefined) {
+            this.communicationManager.discardFreezed();
+            return;
+        }
+        this.communicationManager.snapElementToLink(id);
+        this.communicationManager.insertElementInLink(id);
+        this.communicationManager.updatePortAttachment([id]);
+        this.idsToSelect = [id];
+        this.communicationManager.unfreeze();
     }
 
     public screenToCanvas(x: number, y: number): { x: number; y: number } {

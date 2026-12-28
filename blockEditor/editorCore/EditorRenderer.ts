@@ -198,7 +198,7 @@ export class EditorRenderer {
         this.hasRenderedTopControls = true;
     }
 
-    private fitViewToContent(): void {
+    public fitViewToContent(): void {
         this.zoomController.fitToBounds(
             this.getContentBounds(),
             this.context.canvasContainer

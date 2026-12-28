@@ -158,7 +158,7 @@ export class BlockPalette {
     if (blocks.length > 0) {
       const content = document.createElement('div');
       content.className = 'block-palette-items';
-      content.append(...blocks.map(block => this.createItem(block)).filter(item => item !== null));
+      content.append(...blocks.map(block => this.createItem(block, this.startDragWithMouse)).filter(item => item !== null));
       details.appendChild(content);
     }
 
@@ -181,7 +181,23 @@ export class BlockPalette {
     return null;
   }
 
-  private createItem(block: PaletteBlock): HTMLElement | null {
+  /** The sections with the available blocks that match, without the empty ones */
+  public getFilteredCategories(matches: (block: PaletteBlock) => boolean, categories = this.getCategories()): PaletteCategory[] {
+    return categories.map(category => ({
+      ...category,
+      blocks: category.blocks.filter(block => this.isVisible(block) && matches(block) && this.findBlock(block) !== null),
+      subcategories: this.getFilteredCategories(matches, category.subcategories)
+    })).filter(category => category.blocks.length > 0 || category.subcategories.length > 0);
+  }
+
+  private startDragWithMouse = (item: HTMLElement, library: Library, blockType: BlockType): void => {
+    item.addEventListener('mousedown', e => this.startDrag(e, library, blockType));
+  };
+
+  public createItem(
+    block: PaletteBlock,
+    addListeners: (item: HTMLElement, library: Library, blockType: BlockType) => void
+  ): HTMLElement | null {
     const found = this.findBlock(block);
     if (!found) {
       return null;
@@ -206,7 +222,7 @@ export class BlockPalette {
 
     blockBtn.append(previewStage, blockLabel);
 
-    blockBtn.addEventListener('mousedown', e => this.startDrag(e, library, blockType));
+    addListeners(blockBtn, library, blockType);
     return blockBtn;
   }
 }

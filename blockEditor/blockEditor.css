@@ -882,3 +882,85 @@ body {
   text-align: center;
   overflow-wrap: anywhere;
 }
+
+
+/* The windows over the diagram: the menu of the right click, and the search of blocks */
+.popup {
+  position: fixed;
+  z-index: 2000;
+  margin: 0;
+}
+
+.context-menu {
+  width: max-content;
+}
+
+.block-search {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 260px;
+  max-height: min(340px, calc(100vh - 16px));
+  padding: 6px;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border: 1px solid var(--vscode-editorWidget-border, var(--vscode-panel-border));
+  border-radius: 4px;
+  box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
+  outline: none;
+}
+
+.block-search > input {
+  flex: none;
+  border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
+}
+
+.block-search-list {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.block-search-empty {
+  padding: 0.5rem;
+  font-style: italic;
+}
+
+/* The same sections and blocks of the palette, but smaller */
+.block-search .block-palette-category {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.block-search .block-palette-category > summary {
+  padding: 3px 6px;
+}
+
+.block-search .block-palette-subcategory > summary {
+  padding: 2px 6px 2px 16px;
+}
+
+.block-search .block-palette-items {
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 4px;
+  padding: 4px;
+}
+
+.block-search .block-palette-item {
+  gap: 2px;
+  padding: 3px;
+  cursor: pointer;
+}
+
+.block-search .block-palette-preview-stage {
+  height: 32px;
+}
+
+.block-search .block-palette-preview-block {
+  transform: translate(-50%, -50%) scale(calc(var(--block-palette-preview-scale) * 0.65));
+}
+
+.block-search .block-palette-item-label {
+  font-size: 0.8em;
+}

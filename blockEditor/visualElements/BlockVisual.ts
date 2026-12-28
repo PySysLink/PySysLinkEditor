@@ -506,7 +506,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         });
     }
 
-    private beginLabelEdit(): void {
+    public beginLabelEdit(): void {
         if (this.isEditingLabel) {
             return;
         }

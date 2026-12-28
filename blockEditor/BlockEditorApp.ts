@@ -1,5 +1,7 @@
 import { BlockPalette } from "./editorCore/BlockPalette";
+import { BlockSearch } from "./editorCore/BlockSearch";
 import { CanvasPanning } from "./editorCore/CanvasPanning";
+import { ContextMenu } from "./editorCore/ContextMenu";
 import { EditorContext } from "./editorCore/EditorContext";
 import { EditorSystems } from "./editorCore/EditorSystems";
 import { EditorRenderer } from "./editorCore/EditorRenderer";
@@ -60,6 +62,10 @@ export class BlockEditorApp {
         this.renderer = new EditorRenderer(this.context, this.systems, this.zoomController);
         // this.synchronizer = new EditorSynchronizer(this.systems);
         // this.scheduler = new UpdateScheduler();
+
+        const { blockPalette, communicationManager, selectableManager } = this.systems;
+        const blockSearch = new BlockSearch(blockPalette, selectableManager, this.context.canvas);
+        new ContextMenu(communicationManager, selectableManager, blockSearch, () => this.renderer.fitViewToContent(), this.context.canvasContainer);
 
         this.canvasPanning = new CanvasPanning(
             this.context.canvasContainer,

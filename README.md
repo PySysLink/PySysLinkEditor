@@ -30,6 +30,8 @@ This extension provides:
 3. **Draw your Diagram**:
 
    * Drag blocks from the **Block Palette** sidebar onto the canvas.
+   * Or double‑click on an empty place of the canvas, write part of the name of a block, and click on it (or press Enter when it is the only one left).
+   * Right‑click on the elements, or on the canvas, to cut, copy, paste, rotate and more.
    * Connect ports by clicking and dragging between blocks.
 4. **Edit Parameters**:
 

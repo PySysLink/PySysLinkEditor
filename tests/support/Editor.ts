@@ -25,7 +25,7 @@ export class Editor {
     }
 
     /** `replyDelay` is the time that the extension takes to save each change and send the diagram back. */
-    async open(json: JsonData, { replyDelay = 20, libraries = [] as unknown[] } = {}): Promise<void> {
+    async open(json: JsonData, { replyDelay = 20, libraries = [] as unknown[], palette = null as unknown } = {}): Promise<void> {
         const { HtmlBuilder } = require(path.join(BUILD, 'HtmlBuilder.js'));
         const html: string = new HtmlBuilder({ extensionUri: ORIGIN }).getHtmlForWebview({ asWebviewUri: (uri: string) => uri, cspSource: ORIGIN });
         await this.page.route(`${ORIGIN}/**`, route => {
@@ -36,7 +36,7 @@ export class Editor {
             const file = name === '/out/blockEditor/blockEditor.js' ? path.join(BUILD, 'blockEditor.js') : path.join(ROOT, name);
             return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
         });
-        await this.page.addInitScript(({ json, replyDelay, libraries }) => {
+        await this.page.addInitScript(({ json, replyDelay, libraries, palette }) => {
             // Like the extension, each change is saved and sent back with a new version, one after the other
             const copy = (value: any) => JSON.parse(JSON.stringify(value));
             const host = { document: copy(json), messages: [] as any[], pending: 0 };
@@ -60,7 +60,7 @@ export class Editor {
                             host.pending--;
                         });
                     } else if (message.type === 'updateBlockPalette') {
-                        send({ type: 'setBlockLibraries', model: libraries, palette: null });
+                        send({ type: 'setBlockLibraries', model: libraries, palette });
                         send({ type: 'colorThemeKindChanged', kind: 'light' });
                         send({ type: 'update', json: host.document, subsystemIds: [] });
                     }
@@ -71,10 +71,11 @@ export class Editor {
                     'editor-background': '#ffffff', 'editor-foreground': '#333333', 'foreground': '#333333', 'errorForeground': '#e51400',
                     'editorWidget-border': '#c8c8c8', 'panel-border': '#c8c8c8', 'editorCursor-foreground': '#e51400', 'focusBorder': '#007acc',
                     'font-family': 'sans-serif', 'font-size': '13px', 'editorWidget-background': '#f3f3f3',
+                    'menu-background': '#ffffff', 'menu-foreground': '#333333', 'menu-border': '#cecece', 'menu-separatorBackground': '#d4d4d4',
                 };
                 Object.entries(colors).forEach(([name, value]) => document.documentElement.style.setProperty(`--vscode-${name}`, value));
             });
-        }, { json, replyDelay, libraries });
+        }, { json, replyDelay, libraries, palette });
         await this.page.goto(`${ORIGIN}/`);
         await this.page.waitForFunction(() => (window as any).testState()?.text !== undefined);
         await this.settle();
@@ -177,6 +178,23 @@ export class Editor {
         const { x, y } = await this.toScreen(point);
         await this.page.mouse.dblclick(x, y);
         await this.settle();
+    }
+
+    /** Opens the menu there, and chooses one of its items if it is given */
+    async rightClick(point: Point, item?: string): Promise<void> {
+        const { x, y } = await this.toScreen(point);
+        await this.page.mouse.click(x, y, { button: 'right' });
+        await this.page.waitForTimeout(50);
+        if (item) {
+            await this.page.locator('vscode-context-menu').getByText(item, { exact: true }).click();
+            await this.page.waitForTimeout(100); // The clipboard is not immediate
+            await this.settle();
+        }
+    }
+
+    /** The items of the menu that is open, without their shortcuts */
+    async menu(): Promise<string[]> {
+        return this.page.locator('vscode-context-menu .label').allTextContents();
     }
 
     async press(key: string): Promise<void> {
