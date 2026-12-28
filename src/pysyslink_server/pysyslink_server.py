@@ -1,6 +1,7 @@
 import asyncio
 
 from enum import Enum
+import inspect
 import json
 import os
 import sys
@@ -194,14 +195,16 @@ async def get_subsystem_render_information(subsystem: str, pslkPath: str):
     render_information = get_toolkit().get_subsystem_render_information(get_toolkit_config_path(pslkPath), subsystem, pslkPath)
     return render_information.to_json()
 
-async def get_block_html(block: str, pslkPath: str):
+async def get_block_html(block: str, pslkPath: str, subsystemIds: list = []):
     toolkit = get_toolkit()
     # Older versions of the toolkit do not have this error
     user_error = getattr(toolkit, "BlockHtmlError", ())
+    supports_subsystems = "parent_ids" in inspect.signature(toolkit.get_block_html).parameters
+    arguments = { "parent_ids": subsystemIds } if supports_subsystems else {}
     try:
         # In a thread, as it may run a script of the user, and other requests can not wait for it
         html_str = await asyncio.to_thread(
-            toolkit.get_block_html, get_toolkit_config_path(pslkPath), block, pslkPath
+            toolkit.get_block_html, get_toolkit_config_path(pslkPath), block, pslkPath, **arguments
         )
     except user_error as e:
         return { "error": str(e) }

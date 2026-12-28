@@ -556,7 +556,7 @@ export class CommunicationManager {
         if (library.pluginType === 'systemLibrary' && blockType.name === 'subsystem') {
             return this.createSubsystem(position, blockRenderInformation);
         }
-        if (library.pluginType === 'systemLibrary' && blockType.name !== 'input_port' && blockType.name !== 'output_port') {
+        if (library.pluginType === 'systemLibrary' && !['input_port', 'output_port', 'submodel'].includes(blockType.name)) {
             return undefined;
         }
         return this.createBlock(library, blockType, position);

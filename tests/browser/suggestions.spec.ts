@@ -221,6 +221,10 @@ test.describe('a block of the palette', () => {
     }] }, { name: 'system', pluginType: 'systemLibrary', blockTypes: [{
         name: 'subsystem', inputPortNumber: 0, outputPortNumber: 0, inputPortTypes: [], outputPortTypes: [], configurationValues: [],
         previewRenderInformation: { ...block('Subsystem', 0, 0, { inputs: 0, outputs: 0 }).blockRenderInformation, width: undefined, height: undefined },
+    }, {
+        name: 'submodel', inputPortNumber: 0, outputPortNumber: 0, inputPortTypes: [], outputPortTypes: [],
+        configurationValues: { SubmodelPath: { name: 'SubmodelPath', type: 'file', defaultValue: '' } },
+        previewRenderInformation: { ...block('Submodel', 0, 0, { inputs: 0, outputs: 0 }).blockRenderInformation, width: undefined, height: undefined },
     }] }];
     const scene = () => diagram([block('A', 50, 100), block('B', 400, 100)], [link('L', from('A'), h(130, to('B')))]);
 
@@ -291,6 +295,15 @@ test.describe('a block of the palette', () => {
         expect((await editor.json()).blocks).toHaveLength(2);
         expect(await editor.page.locator('.block-palette-ghost').count()).toBe(0);
         expect(await editor.messages('updateJson')).toEqual([]);
+    });
+
+    test('can be a submodel, that is a block', async ({ editor }) => {
+        await editor.open(scene(), { libraries });
+        await dragTo(editor, { x: 240, y: 280 }, 'submodel');
+        await drop(editor);
+        const saved = await editor.saved();
+        expect(saved.subsystems ?? []).toEqual([]);
+        expect(saved.blocks!.find(item => item.blockType === 'submodel')?.properties).toEqual({ SubmodelPath: { type: 'file', value: '' } });
     });
 
     test('can be a subsystem', async ({ editor }) => {

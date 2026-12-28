@@ -218,7 +218,9 @@ export class PySysLinkBlockEditorSession {
     };
 
     public displayBlockHTML = async (blockId: IdType): Promise<void> => {
-        const json = this.documentManager.getJson(this.currentSubsystemIds);
+        // A copy, as another subsystem can be opened while the panel is open
+        const subsystemIds = [...this.currentSubsystemIds];
+        const json = this.documentManager.getJson(subsystemIds);
         const block = getBlockData(json, blockId);
         if (!block) {
             vscode.window.showErrorMessage(`Block with id: ${blockId} not found on document json`);
@@ -229,7 +231,7 @@ export class PySysLinkBlockEditorSession {
             let blockHtml = '';
             let previewError = '';
             try {
-                blockHtml = await this.requestBlockHTML(block);
+                blockHtml = await this.requestBlockHTML(block, subsystemIds);
             } catch (error) {
                 // The panel has to open anyway, as the error can be in one of the properties
                 serverLog.error('Error on python server while getting block HTML:', error);
@@ -338,7 +340,7 @@ export class PySysLinkBlockEditorSession {
                             break;
                         }
                         try {
-                            const html = await this.requestBlockHTML(msg.block);
+                            const html = await this.requestBlockHTML(msg.block, subsystemIds);
                             await panel.webview.postMessage({
                                 type: 'setBlockHTML',
                                 requestId: msg.requestId,
@@ -356,7 +358,7 @@ export class PySysLinkBlockEditorSession {
                         break;
                     case 'update':
                         try {
-                            await this.documentManager.updateBlockParameters(msg.block, this.currentSubsystemIds);
+                            await this.documentManager.updateBlockParameters(msg.block, subsystemIds);
                             this.updateWebview();
                             if (msg.action === 'applyAndClose') {
                                 panel.dispose();
@@ -387,11 +389,12 @@ export class PySysLinkBlockEditorSession {
         }
     };
 
-    private async requestBlockHTML(block: BlockData): Promise<string> {
+    private async requestBlockHTML(block: BlockData, subsystemIds: IdType[]): Promise<string> {
         const result = await this.pythonServer.sendRequestAsync({
             method: 'getBlockHTML',
             params: {
                 block,
+                subsystemIds,
                 pslkPath: this.documentManager.documentUri.fsPath
             }
         }, 30000);

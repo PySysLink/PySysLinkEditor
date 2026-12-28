@@ -113,7 +113,11 @@ expression**, the whole array or matrix is a single one, such as `np.eye(3)`:
 ```
 
 The errors of the expressions are shown on the properties window while editing.
-The text of `string[]`, `enum[]`, `file[]` and `directory[]` is not evaluated.
+
+The text of `string`, `enum`, `file`, `directory` and `color`, and of their arrays,
+is used as it is, except for the expressions inside of `${}`: `${name}.csv` uses the
+variable `name`. `$${` is the text `${`. The rest of the types, like `code`, are
+never evaluated.
 
 ### Enumerations
 
