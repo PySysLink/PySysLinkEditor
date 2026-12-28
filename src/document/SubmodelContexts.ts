@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { JsonData } from '../../shared/JsonTypes';
-import { SubmodelContext, isSubmodelFile } from '../../shared/Submodels';
+import { SubmodelContext } from '../../shared/Submodels';
 import { describeContext, findSubmodelUses, findUseOfContext, sortByProximity } from './submodelUses';
 import { getLogger } from '../../shared/Log';
 
@@ -34,8 +34,8 @@ export class SubmodelContexts implements vscode.Disposable {
     private readonly contexts = new Map<string, SubmodelContext | null>();
 
     private readonly saved = new vscode.EventEmitter<string>();
-    /** With the path of the model or submodel, that can also have been changed out of VS Code */
-    public readonly onDidSaveModel = this.saved.event;
+    /** With the path of any file. The models and submodels can also have been changed out of VS Code. */
+    public readonly onDidSaveFile = this.saved.event;
     private readonly disposables: vscode.Disposable[] = [this.changed, this.saved];
 
     constructor(private readonly state: vscode.Memento) {
@@ -44,11 +44,7 @@ export class SubmodelContexts implements vscode.Disposable {
         this.disposables.push(
             watcher, watcher.onDidChange(notify), watcher.onDidCreate(notify), watcher.onDidDelete(notify),
             // The watcher only has the files of the workspace
-            vscode.workspace.onDidSaveTextDocument(({ uri }) => {
-                if (isSubmodelFile(uri.fsPath) || uri.fsPath.toLowerCase().endsWith('.pslk')) {
-                    notify(uri);
-                }
-            })
+            vscode.workspace.onDidSaveTextDocument(({ uri }) => notify(uri))
         );
     }
 
@@ -82,6 +78,11 @@ export class SubmodelContexts implements vscode.Disposable {
         if (!this.contexts.has(submodelPath)) {
             this.contexts.set(submodelPath, context ?? null);
         }
+    }
+
+    public getInitializationScript(pslkPath: string): string | undefined {
+        const script = readModel(pslkPath)?.initialization_python_script_path;
+        return script ? vscode.Uri.file(path.resolve(path.dirname(pslkPath), script)).fsPath : undefined;
     }
 
     public describe(submodelPath: string): string {

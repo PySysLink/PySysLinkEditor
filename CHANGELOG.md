@@ -17,4 +17,5 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - Enumerations and booleans can be expressions in the properties window
 - The new input and output ports have the next free index
 - The document is only marked as modified when something of the diagram changes
+- The blocks whose expressions can not be evaluated show them as they are written, and their errors are in the properties window. They are drawn again when the initialization script is saved
 - An error of a block is shown once, instead of after each change of the diagram

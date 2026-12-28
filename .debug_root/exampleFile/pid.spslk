@@ -1,5 +1,5 @@
 {
-  "version": 378,
+  "version": 81,
   "blocks": [
     {
       "id": "FcVTpXHnDFlcwi3LJaIMzkItVFy1DNNw",
@@ -559,7 +559,7 @@
         },
         "Gain": {
           "type": "DataType",
-          "value": "Kp"
+          "value": "Kp "
         },
         "Multiplication": {
           "type": "enum",
@@ -614,7 +614,9 @@
         "output_port_labels": [
           null
         ],
-        "additional_properties": {}
+        "additional_properties": {},
+        "width": 80,
+        "height": 60
       }
     },
     {

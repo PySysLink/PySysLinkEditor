@@ -34,6 +34,7 @@ export class PySysLinkBlockEditorSession {
 
     private currentSubsystemIds: IdType[] = [];
     private updateSubmodelsTimer: NodeJS.Timeout | undefined;
+    private isScriptSaved = false;
 
     public get documentUri(): vscode.Uri {
         return this.documentManager.documentUri;
@@ -115,7 +116,7 @@ export class PySysLinkBlockEditorSession {
                 void this.handleContextChanged();
             }
         });
-        const savedSubscription = this.submodelContexts.onDidSaveModel(this.handleModelSaved);
+        const savedSubscription = this.submodelContexts.onDidSaveFile(this.handleFileSaved);
 
         this.webviewPanel.onDidDispose(() => {
             logsSubscription.dispose();
@@ -376,14 +377,14 @@ export class PySysLinkBlockEditorSession {
     }
 
     /** Draws the blocks again after a change in another file */
-    private updateSubmodels = async (): Promise<void> => {
+    private updateSubmodels = async (always = this.documentManager.isSubmodel): Promise<void> => {
         if (this.documentUri.scheme !== 'file') {
             return; // An old version of the file, that can not be modified
         }
         const subsystemIds = [...this.currentSubsystemIds];
         const hasSubmodels = () => this.documentManager.getJson(subsystemIds).blocks?.some(isSubmodelBlock);
         try {
-            if (this.pythonServer.isRunning() && (this.documentManager.isSubmodel || hasSubmodels())) {
+            if (this.pythonServer.isRunning() && (always || hasSubmodels())) {
                 await this.documentManager.updateBlockRenderInformation(subsystemIds, true);
             }
         } catch (error) {
@@ -396,20 +397,23 @@ export class PySysLinkBlockEditorSession {
         await this.updateSubmodels();
     };
 
-    private handleModelSaved = (filePath: string): void => {
+    private handleFileSaved = (filePath: string): void => {
         const documentPath = this.documentUri.fsPath;
-        const isUsed = isSubmodelFile(filePath) ||
-            (this.documentManager.isSubmodel && this.submodelContexts.get(documentPath)?.pslkPath === filePath);
-        if (filePath === documentPath || !isUsed) {
+        const modelPath = this.documentManager.isSubmodel ? this.submodelContexts.get(documentPath)?.pslkPath : documentPath;
+        const isScript = modelPath !== undefined && filePath === this.submodelContexts.getInitializationScript(modelPath);
+        if (filePath === documentPath || !(isSubmodelFile(filePath) || filePath === modelPath || isScript)) {
             return;
         }
+        this.isScriptSaved ||= isScript;
         // The same change can be notified several times
         clearTimeout(this.updateSubmodelsTimer);
         this.updateSubmodelsTimer = setTimeout(() => {
             if (this.documentManager.isSubmodel) {
                 this.showSubmodelContext(); // The names of the blocks can be other ones
             }
-            void this.updateSubmodels();
+            // Any block can use the variables of the script
+            void this.updateSubmodels(this.documentManager.isSubmodel || this.isScriptSaved);
+            this.isScriptSaved = false;
         }, 200);
     };
 

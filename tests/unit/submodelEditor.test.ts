@@ -7,7 +7,7 @@ import { BlockProperty, JsonData } from '../../shared/JsonTypes';
 import { SubmodelContexts } from '../../src/document/SubmodelContexts';
 import { block, diagram } from '../support/diagram';
 import { FakeServer, Request, createState, openEditor, writeJson } from '../support/session';
-import { test as host, workspace } from '../support/vscodeStub';
+import { TextDocument, test as host, workspace } from '../support/vscodeStub';
 
 let directory: string;
 let contexts: SubmodelContexts;
@@ -165,6 +165,22 @@ describe('the block of a submodel', () => {
             SubmodelPath: { type: 'file', value: 'pid.spslk' }, gain: { type: 'int', value: 7 }
         });
         expect(editor.posted('update').at(-1).json.blocks[0].inputPorts).toBe(3);
+    });
+
+    it('and the rest of the blocks are updated when the initialization script is saved', async () => {
+        const blocks = system([block('A', 0, 0)]);
+        const model = open(writeJson(directory, 'model.pslk', { ...blocks, initialization_python_script_path: 'scripts/init.py' }));
+        const file = writeJson(directory, 'pid.spslk', blocks);
+        await contexts.set(file, { pslkPath: model.document.uri.fsPath, blockIds: [] });
+        const inner = open(file);
+        await start(model);
+        await start(inner);
+        inputPorts = 4;
+        workspace.save(new TextDocument(path.join(directory, 'other.py')));
+        await new Promise(resolve => setTimeout(resolve, 260));
+        expect(model.json().blocks![0].inputPorts).toBe(1);
+        workspace.save(new TextDocument(path.join(directory, 'scripts', 'init.py')));
+        await vi.waitFor(() => expect([model, inner].map(editor => editor.json().blocks![0].inputPorts)).toEqual([4, 4]));
     });
 
     it('shows its parameters in the window after its file is chosen', async () => {
