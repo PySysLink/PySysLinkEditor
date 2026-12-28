@@ -8,6 +8,10 @@ const log = getLogger('links');
 
 // Length of the segment that enters an input port, when it has to be added
 const PORT_ENTRY_LENGTH = 20;
+// Distance to the block of a link that goes around it. Its label is closer.
+const AROUND_DISTANCE = 30;
+
+export interface Bounds { minX: number, minY: number, maxX: number, maxY: number }
 
 export interface SegmentNode {
     id: IdType;
@@ -54,6 +58,30 @@ export function collectIdsInLinkData(linkData: LinkJson): IdType[] {
     collectedIds.push(linkData.id, linkData.sourceId);
 
     return collectedIds;
+}
+
+/**
+ * A segment with children has at most two: one that continues in the same line, and a perpendicular one at the junction.
+ * Diagrams written by hand can have more perpendicular ones, and this adds between them the segments that are missing.
+ * The new ids only depend on the previous ones, so it gives always the same result.
+ */
+export function normalizeJunctions(link: LinkJson): LinkJson {
+    const process = (node: SegmentNode, start: number): SegmentNode => {
+        const branches = node.children
+            .filter(child => child.orientation !== node.orientation)
+            .sort((a, b) => Math.abs(a.xOrY - start) - Math.abs(b.xOrY - start))
+            .map(child => process(child, node.xOrY));
+        const next = node.children
+            .filter(child => child.orientation === node.orientation)
+            .map(child => process(child, branches[0]?.xOrY ?? start));
+        let children = [...branches.slice(-1), ...next];
+        for (let i = branches.length - 2; i >= 0; i--) {
+            children = [branches[i], { id: `${node.id}_${i + 1}`, orientation: node.orientation, xOrY: node.xOrY, children }];
+        }
+        return { ...node, children };
+    };
+    const { segmentNode, sourceX, sourceY } = link;
+    return { ...link, segmentNode: process(segmentNode, segmentNode.orientation === "Horizontal" ? sourceX : sourceY) };
 }
 
 export class Link {
@@ -798,44 +826,79 @@ export class Link {
         }
     }
 
-    // If the link arrives at an input port sideways, adds a segment that enters the block straight. The target keeps its id.
-    enterInputPort(segmentId: IdType, blockRotation: Rotation) {
+    /**
+     * If the link does not arrive at an input port straight from outside, adds the segments to do it. The target keeps its id.
+     * A link that comes from the back of the block only changes with the bounds of the block, to go around it.
+     */
+    enterInputPort(segmentId: IdType, blockRotation: Rotation, blockBounds?: Bounds, source?: { rotation: Rotation, bounds: Bounds }): boolean {
         const last = this.findSegmentNodeById(segmentId);
         const target = this.targetNodes[segmentId];
         const start = this.getLimitsOfSegment(segmentId)?.before;
+        if (!last || !target || !start) {return false;}
         const entryOrientation: Orientation = blockRotation % 180 === 0 ? "Horizontal" : "Vertical";
-        if (!last || !target || !start || last.orientation === entryOrientation) {return;}
-
         const entersHorizontally = entryOrientation === "Horizontal";
+        const isSideways = last.orientation !== entryOrientation;
+        // The coordinates in the direction of the entry, and across it
+        const [along, across] = entersHorizontally ? ["x", "y"] as const : ["y", "x"] as const;
         // The input ports are on the left without rotation, and then on the top, the right and the bottom
-        const outwards = blockRotation === 0 || blockRotation === 90 ? -PORT_ENTRY_LENGTH : PORT_ENTRY_LENGTH;
-        const approach: SegmentNode = {
-            id: getNonce(),
-            orientation: last.orientation,
-            xOrY: (entersHorizontally ? target.x : target.y) + outwards,
-            children: [last]
-        };
+        const outwards = blockRotation === 0 || blockRotation === 90 ? -1 : 1;
+        const entry = target[along] + outwards * PORT_ENTRY_LENGTH;
+
+        if (!isSideways && (!blockBounds || (start[along] - target[along]) * outwards > 0)) {return false;}
 
         const parent = this.findParentSegmentNode(segmentId);
-        let replacement = approach;
-        if (!parent || parent.orientation === last.orientation) {
-            // The previous part is in the same line, so it can not follow the approach segment when it moves to the side
-            const middle: SegmentNode = {
-                id: getNonce(),
-                orientation: entryOrientation,
-                xOrY: entersHorizontally ? (start.y + target.y) / 2 : (start.x + target.x) / 2,
-                children: [approach]
-            };
-            replacement = { id: getNonce(), orientation: last.orientation, xOrY: entersHorizontally ? start.x : start.y, children: [middle] };
+        const isCorner = parent !== undefined && parent.orientation !== last.orientation;
+        // In a branch, the junction could end outside of the line of the parent
+        const followsParent = isCorner && parent.children.length === 1;
+        const segment = (orientation: Orientation, xOrY: number, child: SegmentNode): SegmentNode => ({ id: getNonce(), orientation, xOrY, children: [child] });
+        const crossOrientation: Orientation = entersHorizontally ? "Vertical" : "Horizontal";
+
+        let replacement: SegmentNode;
+        if (isSideways) {
+            replacement = segment(crossOrientation, entry, last);
+            if (!isCorner) {
+                // The previous part is in the same line, so it can not follow the new segment when it moves to the side
+                replacement = segment(crossOrientation, start[along], segment(entryOrientation, (start[across] + target[across]) / 2, replacement));
+            }
+        } else if (followsParent && start[along] === target[along] && this.findParentSegmentNode(parent.id)) {
+            // It arrives exactly at the port, and it only has to be moved out
+            parent.xOrY = entry;
+            return true;
+        } else {
+            const { minX, minY, maxX, maxY } = blockBounds!;
+            let sides = entersHorizontally ? [minY, maxY] : [minX, maxX];
+            const isAtSource = !parent && source !== undefined;
+            if (isAtSource) {
+                sides = entersHorizontally
+                    ? [Math.min(minY, source.bounds.minY), Math.max(maxY, source.bounds.maxY)]
+                    : [Math.min(minX, source.bounds.minX), Math.max(maxX, source.bounds.maxX)];
+            }
+            const origin = followsParent ? this.getLimitsOfSegment(parent.id)!.before[across] : start[across];
+            const [before, after] = [sides[0] - AROUND_DISTANCE, sides[1] + AROUND_DISTANCE];
+            const length = (position: number) => Math.abs(position - origin) + Math.abs(position - target[across]);
+            const around = length(before) <= length(after) ? before : after;
+            replacement = segment(entryOrientation, around, segment(crossOrientation, entry, last));
+
+            if (!followsParent) {
+                // It leaves its line before the block, or after the source if it goes out in this direction
+                const back = outwards < 0 ? (entersHorizontally ? maxX : maxY) : (entersHorizontally ? minX : minY);
+                const distance = (back - start[along]) * outwards;
+                let exit = distance > 2 * PORT_ENTRY_LENGTH ? (start[along] + back) / 2 : back - outwards * AROUND_DISTANCE;
+                if (isAtSource && (source.rotation % 180 === 0) === entersHorizontally) {
+                    exit = start[along] + (source.rotation === 0 || source.rotation === 90 ? 1 : -1) * PORT_ENTRY_LENGTH;
+                }
+                replacement = segment(entryOrientation, start[across], segment(crossOrientation, exit, replacement));
+            }
         }
+
         if (parent) {
             parent.children = parent.children.map(child => child === last ? replacement : child);
         } else {
             this.segmentNode = replacement;
         }
-
         last.orientation = entryOrientation;
-        last.xOrY = entersHorizontally ? target.y : target.x;
+        last.xOrY = target[across];
+        return true;
     }
 
     insertLinkBranch(mergedLink: Link, segmentId: string, mergeX: number, mergeY: number) {

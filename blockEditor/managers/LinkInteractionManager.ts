@@ -11,9 +11,17 @@ import { RotationDirection } from '../interfaces/Rotatable';
 import { ElementManager } from '../interfaces/ElementManager';
 import { SubsystemInteractionManager } from './SubsystemInteractionManager';
 import { getCanvasOrigin } from '../../shared/util';
+import { LinkEnd } from '../../shared/JsonManager';
+import { LinkPreviews } from './LinkPreviews';
 import { getLogger } from '../../shared/Log';
 
 const log = getLogger('links');
+
+// The free ends are over everything else, to see them and to grab them when they are on another link
+function getDrawingOrder(part: LinkSegment | LinkNode): number {
+    if (part instanceof LinkSegment) { return 0; }
+    return part.isFree() ? 2 : 1;
+}
 
 export class LinkInteractionManager extends ElementManager {
     public links: LinkVisual[] = [];
@@ -28,6 +36,7 @@ export class LinkInteractionManager extends ElementManager {
     private blockInteractionManager: BlockInteractionManager;
     private subsystemInteractionManager: SubsystemInteractionManager;
     private selectableManager: SelectableManager;
+    public readonly previews: LinkPreviews;
 
     constructor (communicationManager: CommunicationManager, canvas: HTMLElement, blockInteractionManager: BlockInteractionManager,
         subsystemInteractionManager: SubsystemInteractionManager, selectableManager: SelectableManager, getZoomLevelReal: () => number
@@ -36,6 +45,7 @@ export class LinkInteractionManager extends ElementManager {
         this.communicationManager = communicationManager;
         this.subsystemInteractionManager = subsystemInteractionManager;
         this.selectableManager = selectableManager;
+        this.previews = new LinkPreviews(communicationManager, () => selectableManager.getSelectedSelectables().map(selectable => selectable.getId()));
         this.canvas = canvas;
         this.blockInteractionManager = blockInteractionManager;
         this.getZoomLevelReal = getZoomLevelReal;
@@ -227,10 +237,13 @@ export class LinkInteractionManager extends ElementManager {
 
         this.links.forEach(link => link.updateFromJson(json, this.communicationManager));
         // The previous elements, and the ones of the new links, have been replaced by the update
-        this.linksSvg.replaceChildren();
-        this.links.forEach(link => link.addToSvg(this.linksSvg));
-
         this.highlightNodesNearPorts();
+        const previews = this.previews.createLinks(json, this.links);
+        const parts = this.links.flatMap(link => link.getParts()).sort((a, b) => getDrawingOrder(a) - getDrawingOrder(b));
+        const [segments, nodes] = [parts.filter(part => part instanceof LinkSegment), parts.filter(part => part instanceof LinkNode)];
+        this.linksSvg.replaceChildren(
+            ...this.previews.createConnectArrows(json), ...segments.map(part => part.getElement()), ...previews, ...nodes.map(part => part.getElement())
+        );
     }
 
     private updateLinksSvgViewport = (): void => {
@@ -314,10 +327,10 @@ export class LinkInteractionManager extends ElementManager {
     // Highlights the ends of links that will be connected to a port if the mouse is released now
     public highlightNodesNearPorts = () : void => {
         const selectedIds = this.selectableManager.getSelectedSelectables().map(selectable => selectable.getId());
-        const update = (node: LinkNode | undefined, x: number, y: number, blockId: IdType, portType: "input" | "output") => {
+        const update = (node: LinkNode | undefined, x: number, y: number, blockId: IdType, portType: "input" | "output", end?: LinkEnd) => {
             // The ends that move with their block are already connected
             const isLoose = blockId === "undefined" || (selectedIds.includes(node?.getId() ?? "") && !selectedIds.includes(blockId));
-            if (this.communicationManager.isDragging && isLoose && this.communicationManager.getPortInReach(x, y, portType)) {
+            if (this.communicationManager.isDragging && isLoose && this.communicationManager.getPortInReach(x, y, portType, end)) {
                 node?.highlight();
             } else {
                 node?.unhighlight();
@@ -327,7 +340,7 @@ export class LinkInteractionManager extends ElementManager {
             const visualLink = this.links.find(l => l.id === link.id);
             update(visualLink?.sourceNode, link.sourceX, link.sourceY, link.sourceId, "output");
             for (const [segmentId, target] of Object.entries(link.targetNodes)) {
-                update(visualLink?.targetNodes.find(node => node.segmentId === segmentId), target.x, target.y, target.targetId, "input");
+                update(visualLink?.targetNodes.find(node => node.segmentId === segmentId), target.x, target.y, target.targetId, "input", { linkId: link.id, segmentId });
             }
         });
     };

@@ -119,6 +119,11 @@ export class LinkNode extends Copiable implements Movable {
         }
     }
 
+    /** If it is the end of a link and it is not at the port that it is connected to */
+    public isFree(): boolean {
+        return this.nodeElement.classList.contains('free');
+    }
+
     public highlight(): void {
         this.isHighlighted = true;
         log.debug("Highlighted!");
@@ -176,6 +181,7 @@ export class SourceNode extends LinkNode implements Movable {
             const port = communicationManager.getPortPosition(linkData.sourceId, "output", linkData.sourcePort);
             const isAtPort = port?.x === linkData.sourceX && port?.y === linkData.sourceY;
             const distance = isAtPort ? CONNECTED_SOURCE_GRAB_DISTANCE : 0;
+            this.nodeElement.classList.toggle('free', !isAtPort);
             const [dot, grab] = Array.from(this.getElement().children);
             dot.setAttribute("cx", String(linkData.sourceX));
             dot.setAttribute("cy", String(linkData.sourceY));
@@ -324,6 +330,9 @@ export class TargetNode extends LinkNode implements Movable {
             "transform",
             `translate(${position.x}, ${position.y})`
         );
+        const target = json.links?.find(link => link.id === this.linkId)?.targetNodes[this.segmentId];
+        const port = target && communicationManager.getPortPosition(target.targetId, "input", target.port);
+        this.nodeElement.classList.toggle('free', port?.x !== position.x || port?.y !== position.y);
 
         // Find parent (the segment leading into this target)
         let parent = communicationManager.findParentSegmentNode(this.linkId, segmentNode.id);

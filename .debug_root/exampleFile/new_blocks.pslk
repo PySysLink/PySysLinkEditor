@@ -1,5 +1,5 @@
 {
-  "version": 36,
+  "version": 202,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -709,9 +709,9 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "TableSource",
       "label": "TableSource",
-      "x": 690,
-      "y": 830,
-      "rotation": 180,
+      "x": 460,
+      "y": 840,
+      "rotation": 0,
       "inputPorts": 0,
       "outputPorts": 1,
       "inputPortTypes": [],
@@ -859,9 +859,9 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 360,
-      "y": 960,
-      "rotation": 90,
+      "x": 930,
+      "y": 840,
+      "rotation": 0,
       "inputPorts": 1,
       "outputPorts": 0,
       "inputPortTypes": [
@@ -1560,6 +1560,114 @@
         "output_port_labels": [],
         "additional_properties": {}
       }
+    },
+    {
+      "id": "FcFHY0AoJblrgmkWbPMw1EQYK3lo7diR",
+      "blockLibrary": "composed_blocks",
+      "blockType": "Derivative",
+      "label": "Derivative",
+      "x": 770,
+      "y": 840,
+      "rotation": 0,
+      "inputPorts": 1,
+      "outputPorts": 1,
+      "inputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "outputPortTypes": [
+        {
+          "port_category": "FullySupportedSignalValue",
+          "inheritance_group": 0,
+          "signal_value_type": "double"
+        }
+      ],
+      "properties": {
+        "TimeDomain": {
+          "type": "enum",
+          "value": "continuous",
+          "metadata": {
+            "options": [
+              "continuous",
+              "discrete"
+            ]
+          }
+        },
+        "ContinuousSampleTimeGroup": {
+          "type": "int",
+          "value": 1,
+          "metadata": {
+            "visibleWhen": {
+              "TimeDomain": "continuous"
+            }
+          }
+        },
+        "SampleTime": {
+          "type": "double",
+          "value": 0.1,
+          "metadata": {
+            "visibleWhen": {
+              "TimeDomain": "discrete"
+            }
+          }
+        },
+        "FilterTimeConstant": {
+          "type": "double",
+          "value": 0.01,
+          "metadata": {
+            "unit": "s",
+            "visibleWhen": {
+              "TimeDomain": "continuous"
+            }
+          }
+        },
+        "InitialInput": {
+          "type": "double",
+          "value": 0,
+          "metadata": {
+            "description": "Value of the input before the start"
+          }
+        }
+      },
+      "blockRenderInformation": {
+        "shape": "square",
+        "icon": "",
+        "text": "$\\frac{\\mathrm{d}u}{\\mathrm{d}t}$",
+        "show_image_and_text": false,
+        "figure": null,
+        "default_width": 60,
+        "default_height": 60,
+        "min_width": 60,
+        "min_height": 20,
+        "max_width": 360,
+        "max_height": 160,
+        "input_ports": 1,
+        "output_ports": 1,
+        "input_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "output_port_types": [
+          {
+            "port_category": "FullySupportedSignalValue",
+            "inheritance_group": 0,
+            "signal_value_type": "double"
+          }
+        ],
+        "input_port_labels": [
+          null
+        ],
+        "output_port_labels": [
+          null
+        ],
+        "additional_properties": {}
+      }
     }
   ],
   "links": [
@@ -1648,10 +1756,36 @@
             "xOrY": 590,
             "children": [
               {
+                "id": "ZNrC78Y1rLQYLH9SFgu5Z284kB0rkiuj",
+                "orientation": "Vertical",
+                "xOrY": 400,
+                "children": [
+                  {
+                    "id": "ubIr6rRheqnuttX91YoXzW8Xx2ftx0np",
+                    "orientation": "Horizontal",
+                    "xOrY": 480,
+                    "children": []
+                  }
+                ]
+              },
+              {
                 "id": "808RS9WVIk5EQqbizM1R2Hjh42FQo5Lf",
                 "orientation": "Horizontal",
                 "xOrY": 590,
                 "children": [
+                  {
+                    "id": "j39MDPCkRxsNTTWdACcF0AJrDj83S0wt",
+                    "orientation": "Vertical",
+                    "xOrY": 513.099365830165,
+                    "children": [
+                      {
+                        "id": "FdOz1zWDkFHtvCLVjcMlg9NDyVdUtqgk",
+                        "orientation": "Horizontal",
+                        "xOrY": 710,
+                        "children": []
+                      }
+                    ]
+                  },
                   {
                     "id": "QHx6pncwVkRRb95Ulv0nAaY0uoQdiJID",
                     "orientation": "Horizontal",
@@ -1677,32 +1811,6 @@
                         "children": []
                       }
                     ]
-                  },
-                  {
-                    "id": "j39MDPCkRxsNTTWdACcF0AJrDj83S0wt",
-                    "orientation": "Vertical",
-                    "xOrY": 513.099365830165,
-                    "children": [
-                      {
-                        "id": "FdOz1zWDkFHtvCLVjcMlg9NDyVdUtqgk",
-                        "orientation": "Horizontal",
-                        "xOrY": 710,
-                        "children": []
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "id": "ZNrC78Y1rLQYLH9SFgu5Z284kB0rkiuj",
-                "orientation": "Vertical",
-                "xOrY": 400,
-                "children": [
-                  {
-                    "id": "ubIr6rRheqnuttX91YoXzW8Xx2ftx0np",
-                    "orientation": "Horizontal",
-                    "xOrY": 480,
-                    "children": []
                   }
                 ]
               }
@@ -1737,12 +1845,6 @@
         "xOrY": 590,
         "children": [
           {
-            "id": "Q1HbtYCJgEKXHbf2T7ndpLieJhikzcQP",
-            "orientation": "Horizontal",
-            "xOrY": 590,
-            "children": []
-          },
-          {
             "id": "RtUpcUMhy2pIOoXGRjVL7BLmOp76TtYZ",
             "orientation": "Vertical",
             "xOrY": 870,
@@ -1754,6 +1856,12 @@
                 "children": []
               }
             ]
+          },
+          {
+            "id": "Q1HbtYCJgEKXHbf2T7ndpLieJhikzcQP",
+            "orientation": "Horizontal",
+            "xOrY": 590,
+            "children": []
           }
         ]
       }
@@ -1826,12 +1934,6 @@
         "xOrY": 590,
         "children": [
           {
-            "id": "8eI7wZahA5FLT6zFpZRogd5W2fMDojUk",
-            "orientation": "Horizontal",
-            "xOrY": 590,
-            "children": []
-          },
-          {
             "id": "feKbQK9dVhME8mZ9Iry0YZ9MX35Bs310",
             "orientation": "Vertical",
             "xOrY": 684.4238691414233,
@@ -1843,50 +1945,56 @@
                 "children": []
               }
             ]
+          },
+          {
+            "id": "8eI7wZahA5FLT6zFpZRogd5W2fMDojUk",
+            "orientation": "Horizontal",
+            "xOrY": 590,
+            "children": []
           }
         ]
       }
     },
     {
-      "id": "q0wjal6pWmdy21WpNJ6xRNi3sMnDZUrk",
+      "id": "AcOqlj3DIW2RI09RHS5HioBRI6Wl50xy",
       "sourceId": "C8prbUsY0oywMoKtjAFfrwfJGQsbutk2",
       "sourcePort": 0,
-      "sourceX": 690,
-      "sourceY": 860,
+      "sourceX": 600,
+      "sourceY": 870,
       "targetNodes": {
-        "WVnZag19gSx8qhBD0g8NpNxqAA4En4qU": {
-          "targetId": "ay8ga1LMoWZDWHuKiSvkSheeBczEjW5A",
+        "cdAM2roPZKCx3WERUdYNpYIQ0Ykzu0ZY": {
+          "targetId": "FcFHY0AoJblrgmkWbPMw1EQYK3lo7diR",
           "port": 0,
-          "x": 430,
-          "y": 920
+          "x": 770,
+          "y": 870
         }
       },
       "segmentNode": {
-        "id": "WTOf9W6iqvst3m5T4dBperdUvK1L5re7",
+        "id": "cdAM2roPZKCx3WERUdYNpYIQ0Ykzu0ZY",
         "orientation": "Horizontal",
-        "xOrY": 860,
-        "children": [
-          {
-            "id": "tANHOIemJHwJrih7jY5KdoozLsjR7kfW",
-            "orientation": "Vertical",
-            "xOrY": 660,
-            "children": [
-              {
-                "id": "J6JIrxSu2eDn0rXc0SRbTXO1ZrLsrDCe",
-                "orientation": "Horizontal",
-                "xOrY": 810,
-                "children": [
-                  {
-                    "id": "WVnZag19gSx8qhBD0g8NpNxqAA4En4qU",
-                    "orientation": "Vertical",
-                    "xOrY": 430,
-                    "children": []
-                  }
-                ]
-              }
-            ]
-          }
-        ]
+        "xOrY": 870,
+        "children": []
+      }
+    },
+    {
+      "id": "xoFUZECK5nvfYUGxEkX4rGAV2kp7IEMj",
+      "sourceId": "FcFHY0AoJblrgmkWbPMw1EQYK3lo7diR",
+      "sourcePort": 0,
+      "sourceX": 830,
+      "sourceY": 870,
+      "targetNodes": {
+        "66tmQfBkxcMdn9goDCFJZS7SdXpg5QCt": {
+          "targetId": "ay8ga1LMoWZDWHuKiSvkSheeBczEjW5A",
+          "port": 0,
+          "x": 930,
+          "y": 870
+        }
+      },
+      "segmentNode": {
+        "id": "66tmQfBkxcMdn9goDCFJZS7SdXpg5QCt",
+        "orientation": "Horizontal",
+        "xOrY": 870,
+        "children": []
       }
     }
   ],

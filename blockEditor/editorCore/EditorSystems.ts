@@ -1,4 +1,5 @@
 import { BlockPalette } from "./BlockPalette";
+import { PaletteDrag } from "./PaletteDrag";
 import { BlockInteractionManager } from "../managers/BlockInteractionManager";
 import { CommunicationManager } from "./CommunicationManager";
 import { LinkInteractionManager } from "../managers/LinkInteractionManager";
@@ -91,7 +92,14 @@ export class EditorSystems {
         //     );
 
         this.blockPalette =
-            new BlockPalette(this.communicationManager);
+            new BlockPalette(this.communicationManager, new PaletteDrag(
+                this.communicationManager,
+                this.selectableManager,
+                this.blockManager,
+                this.subsystemManager,
+                this.context.canvas,
+                this.context.canvasContainer
+            ).start);
 
         this.wire();
     }

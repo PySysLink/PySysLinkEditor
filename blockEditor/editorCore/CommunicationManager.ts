@@ -1,7 +1,7 @@
 import { addBlockToJson, addLinkToJson, updatePortAttachment, attachLinkToPort, 
     createNewChildLinkFromNode, createNewChildLinkFromSegment, 
     deleteBlockFromJson, deleteLinkFromJson, getLimitsOfSegment, 
-    checkIfPortInPosition, getPortPosition, MergeJsons, moveBlockInJson, moveLinkDelta, moveLinkNode, moveLinkSegment, moveSourceNode, 
+    checkIfPortInPosition, findElement, getPortPosition, MergeJsons, moveBlockInJson, moveLinkDelta, moveLinkNode, moveLinkSegment, moveSourceNode, 
     moveTargetNode, rotateBlock,  
     updateLinkInJson, 
     deleteLinkFromSegmentFromJson,
@@ -14,12 +14,14 @@ import { addBlockToJson, addLinkToJson, updatePortAttachment, attachLinkToPort,
     addNewJsonToJson,
     resizeBlock,
     resizeSubsystem,
-    updateBlockParameters} from "../../shared/JsonManager";
-import { BlockData, IdType, JsonData, Rotation, SubsystemData } from "../../shared/JsonTypes";
+    updateBlockParameters,
+    LinkEnd} from "../../shared/JsonManager";
+import { BlockData, IdType, JsonData, Rotation, SubsystemData, SubsystemRenderInformation } from "../../shared/JsonTypes";
 import { getNonce } from "../../shared/util";
-import { Library, Palette, PaletteViewState } from "../../shared/BlockPalette";
-import { SegmentNode, LinkJson, TargetNodeInfo, Link, collectIdsInLinkData } from "../../shared/Link";
+import { BlockType, Library, Palette, PaletteViewState } from "../../shared/BlockPalette";
+import { SegmentNode, LinkJson, TargetNodeInfo, Link, collectIdsInLinkData, normalizeJunctions } from "../../shared/Link";
 import { Selectable } from "../interfaces/Selectable";
+import { findInsertion, splitLink } from "../../shared/LinkSuggestions";
 import { getLogger } from '../../shared/Log';
 
 const log = getLogger('document');
@@ -60,7 +62,8 @@ export class CommunicationManager {
         log.debug("Freeze called");
         if (!this.freezed) {
             this.freezed = true;
-            this.serverJsonBeforeFreeze = this.localJson;
+            // A copy, as some changes modify parts of the current one
+            this.serverJsonBeforeFreeze = structuredClone(this.localJson);
         }
     }
 
@@ -95,6 +98,17 @@ export class CommunicationManager {
                 this.serverJson = undefined;
                 this.serverJsonBeforeFreeze = undefined;
             }
+        }
+    }
+
+    /** Goes back to the diagram before the freeze, without sending anything */
+    public discardFreezed() {
+        const json = this.serverJson ?? this.serverJsonBeforeFreeze;
+        this.freezed = false;
+        this.serverJson = undefined;
+        this.serverJsonBeforeFreeze = undefined;
+        if (json) {
+            this.setLocalJson(json, false);
         }
     }
 
@@ -189,6 +203,7 @@ export class CommunicationManager {
 
     public newJsonFromServer(json: JsonData, subsystemIds: IdType[]) {
         // TODO: handle subsystemIds 
+        json = { ...json, links: json.links?.map(normalizeJunctions) };
         if (this.freezed) {
             if (this.serverJson === undefined) {
                 this.serverJson = json;
@@ -476,15 +491,15 @@ export class CommunicationManager {
 
 
     // The port that an end of a link would be connected to if it was dropped here
-    public getPortInReach(x: number, y: number, portType: "input" | "output"): { x: number, y: number } | undefined {
+    public getPortInReach(x: number, y: number, portType: "input" | "output", end?: LinkEnd): { x: number, y: number } | undefined {
         const json = this.getLocalJson();
-        const port = json && checkIfPortInPosition(json, x, y, 10, portType);
+        const port = json && checkIfPortInPosition(json, x, y, 10, portType, end);
         return port && getPortPosition(json, port.blockId, portType, port.portIndex);
     }
 
     // An end that is dragged alone goes to the port in reach. With more elements it would change their shape.
-    private getDraggedEndPosition(x: number, y: number, portType: "input" | "output", selectedSelectableIds: IdType[]): { x: number, y: number } {
-        const port = this.isDragging && selectedSelectableIds.length === 1 ? this.getPortInReach(x, y, portType) : undefined;
+    private getDraggedEndPosition(x: number, y: number, portType: "input" | "output", selectedSelectableIds: IdType[], linkEnd?: LinkEnd): { x: number, y: number } {
+        const port = this.isDragging && selectedSelectableIds.length === 1 ? this.getPortInReach(x, y, portType, linkEnd) : undefined;
         return port ?? { x, y };
     }
 
@@ -500,7 +515,7 @@ export class CommunicationManager {
     public moveTargetNode = (linkId: IdType, segmentIdOfNode: IdType, x: number, y: number, selectedSelectableIds: IdType[]) => {
         let json = this.getLocalJson();
         if (json) {
-            const end = this.getDraggedEndPosition(x, y, "input", selectedSelectableIds);
+            const end = this.getDraggedEndPosition(x, y, "input", selectedSelectableIds, { linkId, segmentId: segmentIdOfNode });
             let newJson = moveTargetNode(json, linkId, segmentIdOfNode, end.x, end.y, selectedSelectableIds, !this.isDragging, !this.isDragging);
             this.setLocalJson(newJson, true);
         }
@@ -524,32 +539,49 @@ export class CommunicationManager {
         this.librariesChangedCallbacks.forEach(callback => callback(this.libraries, palette));
     }
 
-    public createSubsystem = (x: number, y: number) => {
-        let json = this.getLocalJson();
-        if (json) {
-            let newJson = addSubsystemToJson(json, {
-                id: getNonce(),
-                label: "New Subsystem",
-                x,
-                y,
-                rotation: 0,
-                inputPorts: 0,
-                outputPorts: 0,
-                inputPortTypes: [],
-                outputPortTypes: [],
-                jsonData: {
-                    version: 1,
-                    simulation_configuration: "",
-                    initialization_python_script_path: "",
-                    toolkit_configuration_path: "",
-                    blocks: [],
-                    links: [],
-                    subsystems: []
-                }
-            });
-            this.setLocalJson(newJson, true);
+    /** Adds a block of the palette with its center in this position, and returns its id */
+    public createFromPalette(library: Library, blockType: BlockType, centerX: number, centerY: number): IdType | undefined {
+        // It is the same information that the extension will add, so the block is drawn as it will be
+        const blockRenderInformation = blockType.previewRenderInformation;
+        const position = {
+            x: centerX - blockRenderInformation.default_width / 2,
+            y: centerY - blockRenderInformation.default_height / 2
+        };
+        if (library.pluginType === 'systemLibrary' && blockType.name === 'subsystem') {
+            return this.createSubsystem(position, blockRenderInformation);
         }
-    };
+        if (library.pluginType === 'systemLibrary' && blockType.name !== 'input_port' && blockType.name !== 'output_port') {
+            return undefined;
+        }
+        return this.createBlock(library, blockType, position);
+    }
+
+    private createSubsystem(position: { x: number, y: number }, information: SubsystemRenderInformation): IdType | undefined {
+        const json = this.getLocalJson();
+        if (!json) { return undefined; }
+        const id = getNonce();
+        this.setLocalJson(addSubsystemToJson(json, {
+            id,
+            label: "New Subsystem",
+            ...position,
+            rotation: 0,
+            inputPorts: 0,
+            outputPorts: 0,
+            inputPortTypes: [],
+            outputPortTypes: [],
+            jsonData: {
+                version: 1,
+                simulation_configuration: "",
+                initialization_python_script_path: "",
+                toolkit_configuration_path: "",
+                blocks: [],
+                links: [],
+                subsystems: []
+            },
+            subsystemRenderInformation: structuredClone(information)
+        }), true);
+        return id;
+    }
 
     public getIdsOfSubsystem(id: string, selectedSelectables: Selectable[]): [JsonData, IdType[]] {
         const json = this.getLocalJson();
@@ -604,16 +636,7 @@ export class CommunicationManager {
         }, idsToReplace];
     }
 
-    public createBlockOfType(library: string, blockType: string, x: number, y: number) {
-        // Find the block definition from the libraries
-        const lib = this.libraries.find(l => l.name === library && l.blockTypes.some(b => b.name === blockType));
-        const blockDef = lib?.blockTypes.find(b => b.name === blockType);
-
-        if (!lib || !blockDef) {
-            log.debug(() => `Block type ${blockType} not found in library ${library}`);
-            return;
-        }
-
+    private createBlock(library: Library, blockDef: BlockType, position: { x: number, y: number }): IdType {
         let properties: BlockData['properties'] = {};
         if (blockDef.configurationValues) {
             for (const key in blockDef.configurationValues) {
@@ -633,20 +656,21 @@ export class CommunicationManager {
         // Create the BlockData object
         const newBlock: BlockData = {
             id: getNonce(),
-            blockLibrary: library,
-            blockType: blockType,
-            label: blockType,
-            x,
-            y,
+            blockLibrary: library.name,
+            blockType: blockDef.name,
+            label: blockDef.name,
+            ...position,
             rotation: 0,
             inputPorts: blockDef.inputPortNumber,
             outputPorts: blockDef.outputPortNumber,
             inputPortTypes: blockDef.inputPortTypes,
             outputPortTypes: blockDef.outputPortTypes,
-            properties: properties
+            properties: properties,
+            blockRenderInformation: structuredClone(blockDef.previewRenderInformation)
         };
 
         this.addBlock(newBlock);
+        return newBlock.id;
     }
 
     pasteJson(pastedJson: JsonData) {
@@ -687,6 +711,27 @@ export class CommunicationManager {
             log.debug(() => `Move link node ${beforeId}-${afterId} at position (${targetPositionX}, ${targetPositionY})`);
             let newJson = moveLinkNode(json, linkId, beforeId, afterId, targetPositionX, targetPositionY, selectedSelectableIds, !this.isDragging);
             this.setLocalJson(newJson, true);
+        }
+    }
+
+    /** Moves the block to the link where it would be inserted, if there is one in reach */
+    public snapElementToLink(elementId: IdType): void {
+        const json = this.getLocalJson();
+        const insertion = json && findInsertion(json, elementId);
+        const element = json && findElement(json, elementId);
+        if (insertion && element) {
+            const move = "jsonData" in element ? this.moveSubsystem : this.moveBlock;
+            move(elementId, element.x + insertion.deltaX, element.y + insertion.deltaY, [elementId]);
+        }
+    }
+
+    /** Inserts the block in the link that is under it, if there is one */
+    public insertElementInLink(elementId: IdType): void {
+        const json = this.getLocalJson();
+        const insertion = json && findInsertion(json, elementId);
+        const parts = insertion && splitLink(json, elementId, insertion);
+        if (parts) {
+            this.setLocalJson({ ...json, links: json.links?.flatMap(link => link.id === insertion.linkId ? parts : [link]) }, true);
         }
     }
 

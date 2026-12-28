@@ -1,5 +1,4 @@
 import { BlockPalette } from "./editorCore/BlockPalette";
-import { CanvasDropHandler } from "./editorCore/CanvasDropHandler";
 import { CanvasPanning } from "./editorCore/CanvasPanning";
 import { EditorContext } from "./editorCore/EditorContext";
 import { EditorSystems } from "./editorCore/EditorSystems";
@@ -31,7 +30,6 @@ export class BlockEditorApp {
 
     private readonly zoomController: ZoomController;
     private readonly canvasPanning: CanvasPanning;
-    private readonly dropHandler: CanvasDropHandler;
     // private readonly router: WebviewMessageRouter;
 
     private readonly vscode: any;
@@ -69,12 +67,6 @@ export class BlockEditorApp {
                 onPan: (deltaX, deltaY) =>
                     this.zoomController.panBy(deltaX, deltaY)
             }
-        );
-
-        this.dropHandler = new CanvasDropHandler(
-            this.context.canvas,
-            this.systems.communicationManager,
-            this.zoomController
         );
 
         this.systems.communicationManager.registerLocalJsonChangedCallback(this.updateWebView);
@@ -124,7 +116,10 @@ export class BlockEditorApp {
 
         this.lastWebViewUpdateTime = currentTime;
 
-        this.systems.elementManagers.forEach(manager => manager.updateFromJson(json));
+        // The ports are shown as connected to the previewed links too
+        const { elementManagers, linkManager } = this.systems;
+        const shownJson = linkManager.previews.applyTo(json);
+        elementManagers.forEach(manager => manager.updateFromJson(manager === linkManager ? json : shownJson));
 
         if (this.systems.communicationManager.isDragging) {
             return;

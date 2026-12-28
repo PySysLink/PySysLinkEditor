@@ -72,6 +72,8 @@ export class SelectableManager extends ElementManager {
         this.canvas.addEventListener('mousedown', this.onMouseDownInCanvas);
 
         document.addEventListener('keydown', this.onKeyDown);
+        document.addEventListener('keydown', this.applyCorrectionsLater);
+        document.addEventListener('mouseup', this.applyCorrectionsLater);
 
         document.addEventListener('mousemove', this.recordMousePosition);
     }
@@ -85,7 +87,25 @@ export class SelectableManager extends ElementManager {
         this.currentMousePositionY = e.clientY;
     };
 
+    // The mouse and the keyboard can change the selection. This has to go after everything else that they do.
+    private applyCorrectionsLater = (): void => {
+        setTimeout(() => {
+            if (!this.isDragging && !this.isResizing) {
+                this.linkInteractionManager?.previews.applyCorrections();
+            }
+        });
+    };
+
     private onKeyDown = (e: KeyboardEvent): void => {
+        if (e.key === 'Escape') {
+            if (this.isDragging) {
+                this.cancelDrag();
+            } else {
+                this.unselectAll();
+            }
+            return;
+        }
+
         if (e.key === 'Delete') {
             log.debug(`Delete called`);
             const selectedSelectables = this.getSelectedSelectables();
@@ -236,8 +256,6 @@ export class SelectableManager extends ElementManager {
         
                 if (deltaX > this.dragThreshold || deltaY > this.dragThreshold) {
                     // Exceeded drag threshold, start dragging
-                    this.setDragging(true);
-                    this.communicationManager.freeze();
                     log.debug(`Drag started`);
 
                     document.removeEventListener('mousemove', onMouseMoveThreshold);
@@ -247,8 +265,7 @@ export class SelectableManager extends ElementManager {
                         // If the block is not already selected, add it to the selection
                         selectable.select();
                     }
-                    document.addEventListener('mousemove', this.onMouseMoveDrag);
-                    document.addEventListener('mouseup', this.onMouseUpDrag);
+                    this.startDrag();
                 }
             };
         
@@ -278,6 +295,33 @@ export class SelectableManager extends ElementManager {
             document.addEventListener('mouseup', onMouseUpThreshold);
         }
     };
+
+    private startDrag(): void {
+        this.setDragging(true);
+        document.addEventListener('mousemove', this.onMouseMoveDrag);
+        document.addEventListener('mouseup', this.onMouseUpDrag);
+    }
+
+    /** Drags only this element, as if it was grabbed with this event */
+    public startDragOf(selectable: Selectable, e: MouseEvent): void {
+        this.unselectAll();
+        selectable.select();
+        this.dragStartX = e.clientX;
+        this.dragStartY = e.clientY;
+        this.startDrag();
+    }
+
+    /** Leaves everything as it was before the drag */
+    public cancelDrag(): void {
+        document.removeEventListener('mousemove', this.onMouseMoveDrag);
+        document.removeEventListener('mouseup', this.onMouseUpDrag);
+        if (this.isDragging) {
+            this.isDragging = false;
+            this.communicationManager.setIsDragging(false);
+            this.communicationManager.discardFreezed();
+            this.linkInteractionManager?.highlightNodesNearPorts();
+        }
+    }
 
     private onMouseDownInCanvas = (e: MouseEvent): void => {
         if (e.button !== 0) {
@@ -317,7 +361,12 @@ export class SelectableManager extends ElementManager {
         document.removeEventListener('mousemove', this.onMouseMoveDrag);
         document.removeEventListener('mouseup', this.onMouseUpDrag);
 
-        this.communicationManager.updatePortAttachment(this.getSelectedSelectables().map(s => s.getId()));
+        const selectedIds = this.getSelectedSelectables().map(s => s.getId());
+        if (selectedIds.length === 1) {
+            this.communicationManager.insertElementInLink(selectedIds[0]);
+        }
+        this.communicationManager.updatePortAttachment(selectedIds);
+        this.linkInteractionManager?.previews.markSelectedAsEdited();
         this.onMouseUpCallbacks.forEach(callback => callback());
         this.setDragging(false);
         this.linkInteractionManager?.highlightNodesNearPorts();
@@ -452,6 +501,9 @@ export class SelectableManager extends ElementManager {
             }
         });
         this.moveCompleteLinks(totalX, totalY);
+        if (selectedSelectables.length === 1) {
+            this.communicationManager.snapElementToLink(selectedSelectables[0].getId());
+        }
 
         this.communicationManager.unfreezeLinkUpdates(false);
         this.communicationManager.unfreezeLocalJsonCallback();
@@ -517,6 +569,7 @@ export class SelectableManager extends ElementManager {
 
             this.pendingRotations--;
         }
+        this.linkInteractionManager?.previews.markSelectedAsEdited();
         this.communicationManager.unfreeze();
     }
 
@@ -676,6 +729,7 @@ export class SelectableManager extends ElementManager {
     private onResizeMouseUp = (e: MouseEvent): void => {
         document.removeEventListener('mousemove', this.onResizeMouseMove);
         document.removeEventListener('mouseup', this.onResizeMouseUp);
+        this.linkInteractionManager?.previews.markSelectedAsEdited();
         this.communicationManager.unfreeze();
 
         if (!this.isResizing || !this.resizeMode || !this.resizingResizeable) {
@@ -822,7 +876,7 @@ export class SelectableManager extends ElementManager {
         return this.screenToCanvas(x, y);
     }
 
-    private screenToCanvas(x: number, y: number): { x: number; y: number } {
+    public screenToCanvas(x: number, y: number): { x: number; y: number } {
         const rect =
             this.canvas.getBoundingClientRect();
 

@@ -597,6 +597,56 @@ body {
     stroke: none;
 }
 
+/* Its end is not connected to any port */
+.link-node.free {
+    fill: var(--pysyslink-background);
+}
+
+.source-node.free {
+    stroke: var(--pysyslink-link);
+    stroke-width: 2px;
+}
+
+.source-node.free.selected {
+    stroke: var(--pysyslink-link-selected);
+}
+
+/* The previews are drawn as normal links. This is the place to make them different, for example with:
+   --pysyslink-link: var(--pysyslink-link-connecting); stroke-dasharray: 6 4; opacity: 0.6; */
+.link-preview {
+    opacity: 1;
+}
+
+.link-preview .link-line,
+.link-preview .link-node {
+    pointer-events: none;
+}
+
+/* The real links, while a preview is shown instead of them */
+.links .replaced {
+    opacity: 0;
+}
+
+.links .moved {
+    pointer-events: none;
+}
+
+/* Links two ports that face/* Links two ports that face each other when it is clicked */
+.connect-arrow {
+    fill: var(--pysyslink-link-connecting);
+    stroke: var(--pysyslink-link-connecting);
+    stroke-dasharray: 4 3;
+    fill-opacity: 0.08;
+    stroke-opacity: 0.6;
+    pointer-events: all;
+    cursor: pointer;
+}
+
+.connect-arrow:hover {
+    fill-opacity: 0.6;
+    stroke-opacity: 1;
+}
+
 /* It will be connected to a port if it is dropped */
 .link-node.highlighted {
     stroke: var(--pysyslink-link-connecting);
@@ -801,6 +851,13 @@ body {
 .block-palette-item:focus-visible {
   outline: 1px solid var(--vscode-focusBorder);
   outline-offset: 1px;
+}
+
+.block-palette-ghost {
+  position: fixed;
+  z-index: 1000;
+  opacity: 0.7;
+  pointer-events: none;
 }
 
 .block-palette-preview-stage {

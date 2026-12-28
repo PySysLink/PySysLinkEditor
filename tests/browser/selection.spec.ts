@@ -204,18 +204,3 @@ test('a link pasted without its blocks has free ends', async ({ editor, context 
     expect(linkProblems(await editor.json())).toEqual([]);
     expect(connections(await editor.json())).toEqual(['A:0 > B:0', 'free > free']);
 });
-
-test('a block of the palette is added where it is dropped', async ({ editor }) => {
-    await editor.open(twoBlocks(), {
-        libraries: [{ name: 'test', pluginType: 'python', blockTypes: [{ name: 'Gain', inputPortNumber: 1, outputPortNumber: 1, inputPortTypes: [], outputPortTypes: [], configurationValues: [], previewRenderInformation: block('Gain', 0, 0).blockRenderInformation }] }],
-    });
-    const item = (await editor.page.locator('.block-palette-item').boundingBox())!;
-    const place = await editor.toScreen({ x: 250, y: 300 });
-    await editor.page.mouse.move(item.x + 10, item.y + 10);
-    await editor.page.mouse.down();
-    await editor.page.mouse.move(place.x, place.y, { steps: 8 });
-    await editor.page.mouse.up();
-    await editor.settle();
-    const added = (await editor.json()).blocks!.find(candidate => candidate.blockType === 'Gain')!;
-    expect(Math.hypot(added.x - 250, added.y - 300)).toBeLessThan(1);
-});

@@ -303,6 +303,8 @@ test.describe('entering an input port', () => {
             // The arrow is grabbed by its middle
             const grab = rotation % 180 === 0 ? { x: 0, y: -7 } : { x: -7, y: 0 };
             await editor.drag({ x: 300 + grab.x, y: 120 + grab.y }, { x: 400 + grab.x, y: 230 + grab.y });
+            // It is corrected when it is not selected anymore
+            await editor.press('Escape');
             await editor.screenshot(`port-entry-${rotation}`);
             expect(connections(await editor.json())).toEqual(['free > B:0']);
             expect(linkProblems(await editor.json())).toEqual([]);

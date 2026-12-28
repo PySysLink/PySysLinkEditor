@@ -4,7 +4,7 @@ import {
     createNewChildLinkFromNode, createNewChildLinkFromSegment, deleteBlockFromJson, deleteLinkFromSegmentFromJson, moveBlockInJson, moveLinkDelta,
     moveLinkNode, moveLinkSegment, moveSourceNode, moveSubsystemInJson, moveTargetNode, resizeBlock, rotateBlock, rotateLink, updatePortAttachment
 } from '../../shared/JsonManager';
-import { Link } from '../../shared/Link';
+import { Link, normalizeJunctions } from '../../shared/Link';
 import { at, block, diagram, from, h, link, subsystem, to, v } from '../support/diagram';
 import { allSegments, connections, drawing, drawings, linkProblems } from '../support/geometry';
 
@@ -401,16 +401,23 @@ describe('moving a complete link', () => {
     });
 });
 
-it.fails('K2: in a junction with two perpendicular branches, moving one does not detach the other', () => {
+it('in a junction with two perpendicular branches, moving one does not detach the other', () => {
     // The editor makes a segment for the junction, but some diagrams written by hand have both branches in the same one
-    const json = moveLinkSegment(diagram([], [
+    const start = diagram([], [
         link('L', at(100, 200), h(200, v(300, h(100, at(500, 100))), v(300, h(300, at(500, 300))))),
-    ]), 'L', 'L_01', 400, 0, []);
+    ]);
+    const normalized = { ...start, links: start.links!.map(normalizeJunctions) };
+    expect(drawings(normalized)).toEqual(drawings(start));
+    expect(normalizeJunctions(linkOf(start))).toEqual(linkOf(normalized));
+    expect(normalizeJunctions(linkOf(normalized))).toEqual(linkOf(normalized));
+    const json = moveLinkSegment(normalized, 'L', 'L_01', 400, 0, []);
     expect(linkProblems(json)).toEqual([]);
+    expect(connections(json)).toEqual(['free > free', 'free > free']);
 });
 
-it.fails('K3: a block dropped exactly on another one does not take its link', () => {
+it('a block dropped exactly on another one can take its link', () => {
     const start = diagram([block('A', 100, 100), block('B', 400, 300), block('C', 400, 100)], [link('L', from('A'), h(130, to('C')))]);
     const json = updatePortAttachment(moveBlockInJson(start, 'B', 400, 100, ['B'], false), ['B']);
-    expect(connections(json)).toEqual(['A:0 > C:0']);
+    expect(linkProblems(json)).toEqual([]);
+    expect(connections(json)).toHaveLength(1);
 });

@@ -3,7 +3,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { JsonData, Rotation } from '../../shared/JsonTypes';
 import {
-    createNewChildLinkFromSegment, getLimitsOfSegment, getPortPosition, moveBlockInJson, moveLinkSegment, moveSourceNode, moveTargetNode, resizeBlock, rotateBlock, updatePortAttachment
+    correctPortEntries, createNewChildLinkFromSegment, getLimitsOfSegment, moveBlockInJson, moveLinkSegment, moveSourceNode, moveTargetNode, resizeBlock, rotateBlock, updatePortAttachment
 } from '../../shared/JsonManager';
 import { Link } from '../../shared/Link';
 import { block, diagram, from, h, link, to, v } from '../support/diagram';
@@ -77,18 +77,11 @@ function apply(json: JsonData, change: Change): JsonData {
     return createNewChildLinkFromSegment(json, linkId, segment.id, middle(limits.before.x, limits.after.x), middle(limits.before.y, limits.after.y))[0];
 }
 
-/** With two input ports exactly in the same place the link can go to any of them (known failure K3). */
-function portsOverlap(json: JsonData): boolean {
-    const places = json.blocks!.filter(item => item.inputPorts > 0).map(item => JSON.stringify(getPortPosition(json, item.id, 'input', 0)));
-    return new Set(places).size < places.length;
-}
-
 function check(changes: Change[]): void {
     let json = start();
     for (const change of changes) {
         const before = connections(json);
         json = JSON.parse(JSON.stringify(apply(json, change)));
-        if (portsOverlap(json)) { return; }
         expect(linkProblems(json), `after ${JSON.stringify(change)}`).toEqual([]);
         // The ends that are moved, or that were already free, can be connected to other ports or links
         if (change.type !== 'branch' && change.type !== 'target' && change.type !== 'source' && !before.some(text => text.includes('free'))) {
@@ -115,7 +108,7 @@ describe('any sequence of changes leaves valid links with the same connections',
         return fc.assert(fc.property(fc.array(fc.oneof(...moves, ...shapes, ...branches), { minLength: 1, maxLength: 8 }), check), options);
     });
     it('also disconnecting and connecting the ends', () => {
-        return fc.assert(fc.property(fc.array(fc.oneof(...moves, ...branches, ...ends), { minLength: 1, maxLength: 8 }), check), options);
+        return fc.assert(fc.property(fc.array(fc.oneof(...moves, ...shapes, ...branches, ...ends), { minLength: 1, maxLength: 8 }), check), options);
     });
 });
 
@@ -124,5 +117,15 @@ it('cleaning a link again does not change it', () => {
         const json = changes.reduce(apply, start());
         const cleaned = { ...json, links: json.links!.map(item => new Link(JSON.parse(JSON.stringify(item))).toJson()) };
         expect(drawings(cleaned)).toEqual(drawings(json));
+    }), options);
+});
+
+it('correcting how the links enter their ports leaves valid links, that need no more corrections', () => {
+    return fc.assert(fc.property(fc.array(fc.oneof(...moves, ...shapes, ...branches, ...ends), { minLength: 1, maxLength: 8 }), changes => {
+        const json = changes.reduce(apply, start());
+        const corrected: JsonData = { ...json, links: json.links!.map(item => correctPortEntries(json, item) ?? item) };
+        expect(linkProblems(corrected)).toEqual([]);
+        expect(connections(corrected)).toEqual(connections(json));
+        expect(corrected.links!.map(item => correctPortEntries(corrected, item))).toEqual(corrected.links!.map(() => undefined));
     }), options);
 });

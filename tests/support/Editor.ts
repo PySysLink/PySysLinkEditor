@@ -207,7 +207,7 @@ export class Editor {
 
     /** Where the arrows are and where they point to */
     async arrows(): Promise<{ x: number, y: number, direction: string }[]> {
-        return this.page.evaluate(() => [...document.querySelectorAll('.links .target-node')].map(arrow => {
+        return this.page.evaluate(() => [...document.querySelectorAll('.links > .target-node')].map(arrow => {
             const [x, y] = (arrow.getAttribute('transform') ?? '').match(/-?[\d.]+/g)?.map(Number) ?? [NaN, NaN];
             const [, back] = (arrow.getAttribute('points') ?? '').split(' ').map(pair => pair.split(',').map(Number));
             const direction = !back ? 'none' : Math.abs(back[0]) > Math.abs(back[1])
@@ -219,7 +219,7 @@ export class Editor {
 
     /** The lines of the links as they are in the page, to compare them with the data */
     async lines(): Promise<string[]> {
-        return this.page.evaluate(() => [...document.querySelectorAll('.links .link-line')].map(line => line.getAttribute('points') ?? '').sort());
+        return this.page.evaluate(() => [...document.querySelectorAll('.links > .link-line')].map(line => line.getAttribute('points') ?? '').sort());
     }
 
     async screenshot(name: string): Promise<void> {

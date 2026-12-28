@@ -3,9 +3,6 @@
 import { BlockType, Library, Palette, PaletteBlock, PaletteCategory } from "../../shared/BlockPalette";
 import { CommunicationManager } from "./CommunicationManager";
 import { createBlockPalettePreview } from "../visualElements/BlockVisual";
-import { getLogger } from '../../shared/Log';
-
-const log = getLogger('selection');
 
 export class BlockPalette {
   public libraries: Library[] = [];
@@ -14,7 +11,10 @@ export class BlockPalette {
   private sectionsContainer: HTMLElement | undefined = undefined;
   private showHiddenCheckbox: any = undefined;
 
-  constructor(communicationManager: CommunicationManager) {
+  constructor(
+    communicationManager: CommunicationManager,
+    private readonly startDrag: (e: MouseEvent, library: Library, blockType: BlockType) => void
+  ) {
     this.communicationManager = communicationManager;
   }
 
@@ -192,7 +192,6 @@ export class BlockPalette {
     blockBtn.type = 'button';
     blockBtn.className = 'block-palette-item';
     blockBtn.classList.toggle('block-palette-item--hidden', block.hidden);
-    blockBtn.setAttribute('draggable', 'true');
     blockBtn.setAttribute('aria-label', `Add ${blockType.name} block`);
     // As it has to be written on the palette file
     blockBtn.title = `${library.name}/${blockType.name}`;
@@ -207,17 +206,7 @@ export class BlockPalette {
 
     blockBtn.append(previewStage, blockLabel);
 
-    blockBtn.addEventListener('dragstart', (e: DragEvent) => {
-      log.debug(() => `Dragging block: ${blockType.name} from library: ${library.name}`);
-      e.dataTransfer?.setData(
-        'application/vnd.codeblock',
-        JSON.stringify({
-          library: library.name,
-          blockType: blockType.name,
-          pluginType: library.pluginType
-        })
-      );
-    });
+    blockBtn.addEventListener('mousedown', e => this.startDrag(e, library, blockType));
     return blockBtn;
   }
 }
