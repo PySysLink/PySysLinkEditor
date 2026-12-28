@@ -33,6 +33,9 @@
         "selector": [
           {
             "filenamePattern": "*.pslk"
+          },
+          {
+            "filenamePattern": "*.spslk"
           }
         ],
         "priority": "default"
@@ -40,7 +43,8 @@
     ],
     "configurationDefaults": {
       "files.associations": {
-        "*.pslk": "json"
+        "*.pslk": "json",
+        "*.spslk": "json"
       }
     },
     "configuration": {
@@ -88,7 +92,7 @@
       "editor/title": [
         {
           "command": "pysyslink-editor.runSimulation",
-          "when": "activeCustomEditorId == pysyslink-editor.modelBlockEditor",
+          "when": "activeCustomEditorId == pysyslink-editor.modelBlockEditor && resourceExtname == .pslk",
           "group": "navigation"
         }
       ]

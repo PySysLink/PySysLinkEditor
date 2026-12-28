@@ -4,7 +4,7 @@ import { getNonce } from '../../shared/util';
 export class HtmlBuilder {
     constructor(private readonly context: vscode.ExtensionContext) {}
 
-    public getHtmlForWebview(webview: vscode.Webview): string {
+    public getHtmlForWebview(webview: vscode.Webview, isSubmodel = false): string {
         const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(
             this.context.extensionUri,
             'out',
@@ -63,7 +63,7 @@ export class HtmlBuilder {
                 <link id="vscode-codicon-stylesheet" href="${codiconsUri}" rel="stylesheet" />
                 <title>PySysLink</title>
             </head>
-            <body>
+            <body data-document-kind="${isSubmodel ? 'submodel' : 'model'}">
                 <div class="main">
                     <div class="top-controls"></div>
                     <div class="subsystem-navigation"></div>

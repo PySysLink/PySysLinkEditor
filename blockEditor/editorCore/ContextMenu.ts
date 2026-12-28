@@ -1,4 +1,5 @@
 import type { VscodeContextMenu } from "@vscode-elements/elements/dist/vscode-context-menu/vscode-context-menu.js";
+import { isSubmodelBlock } from "../../shared/Submodels";
 import { BlockVisual } from "../visualElements/BlockVisual";
 import { SubsystemVisual } from "../visualElements/SubsystemVisual";
 import { BlockSearch } from "./BlockSearch";
@@ -67,6 +68,7 @@ export class ContextMenu {
         const manager = this.selectableManager;
         const selected = manager.getSelectedSelectables();
         const single = selected.length === 1 ? selected[0] : undefined;
+        const block = this.communicationManager.getLocalJson()?.blocks?.find(({ id }) => id === single?.getId());
         // With only some parts of a link there is nothing to copy or rotate
         const hasElements = manager.canCopySelected();
         return [
@@ -86,6 +88,9 @@ export class ContextMenu {
                 ...(single instanceof BlockVisual ? [
                     { label: "Rename", shortcut: "Double click on label", action: () => single.beginLabelEdit() },
                     { label: "Open", shortcut: "Double click", action: () => this.communicationManager.notifyDoubleClickOnBlock(single.id) },
+                ] : []),
+                ...(single && block && isSubmodelBlock(block) ? [
+                    { label: "Open submodel", action: () => this.communicationManager.openSubmodel(block.id) },
                 ] : []),
                 ...(single instanceof SubsystemVisual ? [
                     { label: "Open", shortcut: "Double click", action: () => this.communicationManager.notifyDoubleClickOnSubsystem(single.id) },

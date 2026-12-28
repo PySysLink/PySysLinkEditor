@@ -45,6 +45,34 @@ This extension provides:
 
 ---
 
+## 🧩 Submodels
+
+A submodel is a system in its own `.spslk` file, that is used as a block in any number of models. It can not be simulated by itself: the simulation options, the toolkit configuration and the initialization script are the ones of the model that uses it.
+
+1. **Add** the block *submodel* of the palette, and double‑click on it to choose its file. To create a new one, write its name (for example `pid.spslk`) and click on **Open submodel**. The parameters of the submodel appear after **Apply**.
+2. **Draw** its content in the same editor. The blocks *input_port* and *output_port* are the ports of the submodel.
+3. **Edit mask** defines the parameters of the block, with the same YAML as the blocks of the plugins, and a Python script that can calculate more variables from them:
+
+   ```yaml
+   blockText: PI
+   configurationValues:
+     - {name: Kp, type: double, defaultValue: 1.0}
+     - {name: Ti, type: double, defaultValue: 0.5, unit: s}
+   ```
+
+   ```python
+   Ki = Kp / Ti
+   ```
+
+   The window shows the errors and the resulting variables while they are edited.
+4. **Save** it, and the blocks that use it get its ports and parameters. The parameters that they already had keep their values.
+
+The blocks of a submodel can use its parameters, the variables of its script, and the variables of the model. If they have the same name, the ones of the submodel are used.
+
+The **Context** of the toolbar is the block whose variables, toolkit configuration and scope results are used while the submodel is edited. It is the one that it was opened from, and it can be changed. It is not saved in the file. The diagram is always drawn with the default values of the parameters.
+
+---
+
 ## 📄 Model JSON Format
 
 Your `.pslk` file is plain JSON:

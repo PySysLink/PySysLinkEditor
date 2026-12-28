@@ -2,9 +2,11 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 import { PySysLinkBlockEditorProvider } from './PySysLinkBlockEditorProvider';
+import { EDITOR_VIEW_TYPE } from './PySysLinkBlockEditorSession';
 import { SimulationManager } from './SimulationManager';
 import { PythonServerManager } from './simulation/PythonServerManager';
 import { SimulationTerminalManager } from './SimulationTerminalManager';
+import { isSubmodelFile } from '../shared/Submodels';
 import { getLogSettings, getToolkitLogArguments, startLogging } from './logging';
 
 // This method is called when your extension is activated
@@ -36,6 +38,10 @@ export function activate(context: vscode.ExtensionContext) {
                 }
 
                 const pslkPath = session.documentUri.fsPath;
+                if (isSubmodelFile(pslkPath)) {
+                    vscode.window.showErrorMessage('A submodel can not be simulated on its own. Run a model that uses it.');
+                    return;
+                }
 
                 const command = ['pysyslink', 'run', ...getToolkitLogArguments(getLogSettings()), `"${pslkPath}"`].join(' ');
                 simulationTerminal.runCommand(command);
@@ -49,7 +55,7 @@ export function activate(context: vscode.ExtensionContext) {
         pythonServer
     );
     const disposable = vscode.window.registerCustomEditorProvider(
-        'pysyslink-editor.modelBlockEditor', // viewType
+        EDITOR_VIEW_TYPE,
         pySysLinkBlockEditorProvider,
         {
             webviewOptions: {

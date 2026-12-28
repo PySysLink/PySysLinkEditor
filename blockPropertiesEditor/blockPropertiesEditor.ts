@@ -1,4 +1,5 @@
 import { BlockData } from '../shared/JsonTypes';
+import { SUBMODEL_PATH_PROPERTY, isSubmodelBlock } from '../shared/Submodels';
 import '@vscode-elements/elements/dist/bundled.js';
 import {
     disposeCodeEditors,
@@ -25,6 +26,8 @@ let pickerRequestId = 0;
 let previewRequestId = 0;
 let previewTimer: number | undefined;
 const codePreviewInterval = 5000;
+// The mask of a submodel is edited in this window too, and it does not have a position nor a name
+const onlyProperties = document.getElementById('props-area')?.dataset.onlyProperties === 'true';
 
 // Request that has not been answered yet. Silent requests do not show their errors.
 let pendingPreview: { id: string; block: string; silent: boolean } | undefined;
@@ -79,24 +82,45 @@ function propertyLabel(key: string, property: PropertyDefinition): string {
     return property.label ?? metadata?.label ?? key;
 }
 
+function createOpenSubmodelButton(block: BlockData): HTMLElement {
+    const button = document.createElement('vscode-button');
+    button.className = 'open-submodel';
+    button.textContent = 'Open submodel';
+    button.setAttribute('type', 'button');
+    button.setAttribute('secondary', '');
+    button.addEventListener('click', () => {
+        // The file can be opened before applying the changes
+        const property = block.properties[SUBMODEL_PATH_PROPERTY];
+        const wrapper = getPropertyWrapper(SUBMODEL_PATH_PROPERTY);
+        const value = wrapper ? readPropertyValue(wrapper, property as PropertyDefinition).value : property.value;
+        vscode.postMessage({
+            type: 'openSubmodel',
+            block: { ...block, properties: { ...block.properties, [SUBMODEL_PATH_PROPERTY]: { ...property, value } } },
+        });
+    });
+    return button;
+}
+
 function buildForm(block: BlockData): void {
     disposeCodeEditors();
     const container = document.createElement('vscode-form-container');
     const scrollArea = document.createElement('div');
     scrollArea.className = 'property-form-scroll';
 
-    appendInformation(scrollArea, 'Block Library', block.blockLibrary);
-    appendInformation(scrollArea, 'Block Type', block.blockType);
-    appendInformation(scrollArea, 'Block ID', block.id);
+    if (!onlyProperties) {
+        appendInformation(scrollArea, 'Block Library', block.blockLibrary);
+        appendInformation(scrollArea, 'Block Type', block.blockType);
+        appendInformation(scrollArea, 'Block ID', block.id);
 
-    scrollArea.append(
-        createFieldGroup('Label', block.label),
-        createFieldGroup('X', block.x, 'number'),
-        createFieldGroup('Y', block.y, 'number')
-    );
+        scrollArea.append(
+            createFieldGroup('Label', block.label),
+            createFieldGroup('X', block.x, 'number'),
+            createFieldGroup('Y', block.y, 'number')
+        );
+    }
 
     const properties = Object.entries(block.properties ?? {});
-    if (properties.length > 0) {
+    if (properties.length > 0 && !onlyProperties) {
         const propertyDivider = document.createElement('vscode-divider');
         propertyDivider.className = 'property-section-divider';
         scrollArea.appendChild(propertyDivider);
@@ -118,6 +142,9 @@ function buildForm(block: BlockData): void {
             label,
             renderPropertyEditor(key, definition, requestPath)
         );
+        if (key === SUBMODEL_PATH_PROPERTY && isSubmodelBlock(block)) {
+            group.append(createOpenSubmodelButton(block));
+        }
         scrollArea.appendChild(group);
     }
 
@@ -181,6 +208,9 @@ function isPropertyVisible(property: PropertyDefinition): boolean {
         } catch {
             return false; // Being edited, and not valid yet
         }
+        if (typeof value === 'string' && (other.type === 'bool' || value.includes('${'))) {
+            return true; // Only the toolkit knows the result of the expression
+        }
         return Array.isArray(expected) ? expected.includes(value) : value === expected;
     });
 }
@@ -201,11 +231,7 @@ function updateVisibility(): void {
     }
 }
 
-function readUpdatedBlockFromForm(): BlockData {
-    if (!currentBlock) {
-        throw new Error('No block is selected.');
-    }
-
+function readStandardFields(): { label: string, x: number, y: number } {
     const label = document.querySelector<HTMLInputElement>('#standard-label');
     const x = document.querySelector<HTMLInputElement>('#standard-x');
     const y = document.querySelector<HTMLInputElement>('#standard-y');
@@ -218,12 +244,17 @@ function readUpdatedBlockFromForm(): BlockData {
     if (!Number.isFinite(xValue) || !Number.isFinite(yValue)) {
         throw new Error('Block coordinates must be valid numbers.');
     }
+    return { label: label.value, x: xValue, y: yValue };
+}
+
+function readUpdatedBlockFromForm(): BlockData {
+    if (!currentBlock) {
+        throw new Error('No block is selected.');
+    }
 
     const updatedBlock: BlockData = {
         ...currentBlock,
-        label: label.value,
-        x: xValue,
-        y: yValue,
+        ...(onlyProperties ? {} : readStandardFields()),
         properties: {},
     };
     for (const [key, property] of Object.entries(currentBlock.properties ?? {})) {

@@ -25,9 +25,9 @@ export class Editor {
     }
 
     /** `replyDelay` is the time that the extension takes to save each change and send the diagram back. */
-    async open(json: JsonData, { replyDelay = 20, libraries = [] as unknown[], palette = null as unknown } = {}): Promise<void> {
+    async open(json: JsonData, { replyDelay = 20, libraries = [] as unknown[], palette = null as unknown, isSubmodel = false } = {}): Promise<void> {
         const { HtmlBuilder } = require(path.join(BUILD, 'HtmlBuilder.js'));
-        const html: string = new HtmlBuilder({ extensionUri: ORIGIN }).getHtmlForWebview({ asWebviewUri: (uri: string) => uri, cspSource: ORIGIN });
+        const html: string = new HtmlBuilder({ extensionUri: ORIGIN }).getHtmlForWebview({ asWebviewUri: (uri: string) => uri, cspSource: ORIGIN }, isSubmodel);
         await this.page.route(`${ORIGIN}/**`, route => {
             const name = decodeURIComponent(new URL(route.request().url()).pathname);
             if (name === '/') {

@@ -13,3 +13,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - Duplicate the selection with `Ctrl+D`, or dragging it with `Ctrl` pressed
 - Double click on a link selects all of it
 - Pasted blocks keep their name when it was the same as their id
+- Submodels: systems in their own `.spslk` file, that are used as a block with parameters. They need a version of the toolkit with submodels
+- Enumerations and booleans can be expressions in the properties window
+- The new input and output ports have the next free index
+- The document is only marked as modified when something of the diagram changes
+- An error of a block is shown once, instead of after each change of the diagram

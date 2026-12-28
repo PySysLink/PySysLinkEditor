@@ -75,6 +75,79 @@ function markAsExpression(input: HTMLInputElement, type: string): void {
     input.title = input.title ? `${input.title}\n${help}` : help;
 }
 
+const EXPRESSION_OPTION = 'Expression…';
+
+/** Text input for the values that can not be written in the normal editor, that is hidden meanwhile */
+function createExpressionInput(property: PropertyDefinition, value: string | undefined, help: string): HTMLInputElement {
+    const input = createInput('text', value, Boolean(getPropertyMetadata(property).readonly), help);
+    input.dataset.scalarExpression = 'true';
+    input.spellcheck = false;
+    input.hidden = value === undefined;
+    return input;
+}
+
+/** A dropdown, whose last option is to write an expression, for example with a parameter of a submodel */
+function renderEnum(property: PropertyDefinition): HTMLElement {
+    const metadata = getPropertyMetadata(property);
+    const expression = typeof property.value === 'string' && property.value.includes('${') ? property.value : undefined;
+    const select = document.createElement('select');
+    select.className = 'property-input';
+    select.disabled = Boolean(metadata.readonly);
+    select.title = metadata.description ?? '';
+    addOptions(select, getEnumOptions(metadata.options), expression === undefined ? property.value : undefined);
+    select.add(new Option(EXPRESSION_OPTION, EXPRESSION_OPTION));
+
+    const input = createExpressionInput(property, expression, 'The name of an option, where ${name} is the value of a variable');
+    if (expression !== undefined) {
+        select.value = EXPRESSION_OPTION;
+    }
+    select.addEventListener('change', () => {
+        input.hidden = select.value !== EXPRESSION_OPTION;
+        if (!input.hidden) {
+            input.value ||= '${}';
+            input.focus();
+            input.setSelectionRange(input.value.length - 1, input.value.length - 1);
+        }
+    });
+
+    const host = document.createElement('div');
+    host.className = 'expression-host';
+    host.append(select, input);
+    return host;
+}
+
+function renderBool(property: PropertyDefinition): HTMLElement {
+    const metadata = getPropertyMetadata(property);
+    const text = String(property.value ?? '');
+    const expression = typeof property.value === 'string' && !/^(true|false|)$/i.test(text.trim()) ? text : undefined;
+    const checkbox = document.createElement('vscode-checkbox');
+    checkbox.checked = text.trim().toLowerCase() === 'true';
+    checkbox.disabled = Boolean(metadata.readonly);
+    checkbox.title = metadata.description ?? '';
+    const input = createExpressionInput(property, expression, 'An expression, that can use the variables of the initialization script');
+
+    const modeButton = document.createElement('vscode-button');
+    modeButton.setAttribute('type', 'button');
+    modeButton.setAttribute('secondary', '');
+    modeButton.dataset.previewChange = 'true';
+    setDisabled(modeButton, Boolean(metadata.readonly));
+    const update = (): void => {
+        checkbox.hidden = !input.hidden;
+        modeButton.textContent = input.hidden ? 'Edit as expression' : 'Edit as checkbox';
+    };
+    modeButton.addEventListener('click', () => {
+        input.hidden = !input.hidden;
+        input.value ||= checkbox.checked ? 'True' : 'False';
+        update();
+    });
+    update();
+
+    const host = document.createElement('div');
+    host.className = 'expression-host';
+    host.append(checkbox, input, modeButton);
+    return host;
+}
+
 function addOptions(select: HTMLSelectElement, options: EnumOption[], currentValue: unknown): void {
     for (const option of options) {
         const element = document.createElement('option');
@@ -370,18 +443,9 @@ export function renderPropertyEditor(
     } else if (isMatrixType(type) || isArrayType(type)) {
         control = renderCollection(property, pathPicker);
     } else if (type === 'bool') {
-        const checkbox = document.createElement('vscode-checkbox');
-        checkbox.checked = property.value === true || property.value === 'true';
-        checkbox.disabled = Boolean(metadata.readonly);
-        checkbox.title = metadata.description ?? '';
-        control = checkbox;
+        control = renderBool(property);
     } else if (type === 'enum' && metadata.options?.length) {
-        const select = document.createElement('select');
-        select.className = 'property-input';
-        select.disabled = Boolean(metadata.readonly);
-        select.title = metadata.description ?? '';
-        addOptions(select, getEnumOptions(metadata.options), property.value);
-        control = select;
+        control = renderEnum(property);
     } else if (type === 'file' || type === 'directory') {
         const pathRow = document.createElement('div');
         pathRow.className = 'path-editor';
@@ -541,6 +605,14 @@ export function readPropertyValue(
     }
     if (wrapper.dataset.readonlyObject === 'true') {
         return { value: property.value };
+    }
+    const scalarExpression = wrapper.querySelector<HTMLInputElement>('[data-scalar-expression="true"]:not([hidden])');
+    if (scalarExpression) {
+        const expression = scalarExpression.value.trim();
+        if (!expression) {
+            throw new Error(`${getPropertyMetadata(property).label ?? wrapper.dataset.propertyKey} must have an expression.`);
+        }
+        return { value: expression };
     }
     const collectionExpression = wrapper.querySelector<HTMLInputElement>(
         '[data-expression-mode="true"] > [data-collection-expression="true"]'

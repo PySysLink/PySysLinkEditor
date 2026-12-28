@@ -1,0 +1,88 @@
+// The window with the properties of a block, that is also the one of the mask of a submodel
+import { expect } from '@playwright/test';
+import { BlockProperty } from '../../shared/JsonTypes';
+import { block } from '../support/diagram';
+import { IMAGES } from '../support/Editor';
+import { test } from '../support/PropertiesWindow';
+
+const create = (properties: Record<string, BlockProperty>) => ({ ...block('A', 10, 20), properties });
+const code = (value: string, language: string): BlockProperty => ({ type: 'code', value, metadata: { language } });
+
+test('an option can be an expression', async ({ properties }) => {
+    const metadata = { options: ['euler', { label: 'Runge-Kutta', value: 'rk4' }] };
+    await properties.open(create({
+        method: { type: 'enum', value: 'rk4', metadata }, computed: { type: 'enum', value: '${name}', metadata }, old: { type: 'enum', value: 'removed', metadata },
+    }));
+    expect(await properties.apply()).toEqual({ method: 'rk4', computed: '${name}', old: 'removed' });
+    const method = properties.group('method');
+    await expect(method.locator('input')).toBeHidden();
+    await expect(properties.group('computed').locator('input')).toHaveValue('${name}');
+
+    await method.locator('select').selectOption('Expression…');
+    await properties.page.keyboard.type('solver');
+    expect(await properties.apply()).toMatchObject({ method: '${solver}' });
+    await method.locator('select').selectOption('euler');
+    expect(await properties.apply()).toMatchObject({ method: 'euler' });
+});
+
+test('a boolean can be an expression', async ({ properties }) => {
+    await properties.open(create({
+        enabled: { type: 'bool', value: true }, computed: { type: 'bool', value: 'k > 1' },
+        gain: { type: 'double', value: 2, metadata: { visibleWhen: { enabled: false } } },
+    }));
+    expect(await properties.apply()).toEqual({ enabled: true, computed: 'k > 1', gain: 2 });
+    await expect(properties.group('gain')).toBeHidden();
+    const enabled = properties.group('enabled');
+    await enabled.getByText('Edit as expression').click();
+    await expect(enabled.locator('input:visible')).toHaveValue('True');
+    await enabled.locator('[data-scalar-expression]').fill('not other');
+    await expect(properties.group('gain')).toBeVisible(); // It can be false
+    expect(await properties.apply()).toMatchObject({ enabled: 'not other' });
+    await enabled.getByText('Edit as checkbox').click();
+    await enabled.locator('vscode-checkbox').click();
+    expect(await properties.apply()).toMatchObject({ enabled: false });
+    await properties.page.screenshot({ path: `${IMAGES}/properties-expressions.png` });
+});
+
+test('a submodel shows its parameters when they change, and opens its file', async ({ properties }) => {
+    const submodel = {
+        ...create({ SubmodelPath: { type: 'file', value: '', metadata: { label: 'File' } } }), blockLibrary: 'subsystems_library', blockType: 'submodel',
+    };
+    await properties.open(submodel, {
+        save: async saved => ({ ...saved, properties: { ...saved.properties, k: { type: 'double', value: 3 } } }),
+    });
+    await properties.group('SubmodelPath').locator('input').fill('pid.spslk');
+    await properties.page.getByText('Open submodel').click();
+    await expect.poll(() => properties.opened.map(({ properties }) => properties.SubmodelPath.value)).toEqual(['pid.spslk']);
+    expect(await properties.apply()).toEqual({ SubmodelPath: 'pid.spslk' });
+    await expect(properties.group('k').locator('input')).toHaveValue('3');
+    await properties.page.screenshot({ path: `${IMAGES}/properties-submodel.png` });
+    expect(await properties.apply()).toEqual({ SubmodelPath: 'pid.spslk', k: 3 });
+});
+
+test('the mask of a submodel is checked while it is edited', async ({ properties }) => {
+    await properties.open(create({ mask: code('blockText: PID', 'yaml'), initialization_script: code('b = 2', 'python') }), {
+        onlyProperties: true, previewLabel: 'Check mask', save: async () => undefined,
+        requestHtml: async ({ properties }) => {
+            if (properties.mask.value.includes('wrong')) { throw new Error('The mask is not valid'); }
+            return `<table><tr><td>${properties.initialization_script.value}</td></tr></table>`;
+        },
+    });
+    const { page } = properties;
+    await expect(page.locator('#plot-area')).toHaveText('b = 2');
+    await expect(page.locator('.block-information, #standard-label, .code-language-row:visible')).toHaveCount(0);
+
+    const write = async (name: string, text: string) => {
+        await properties.group(name).locator('.view-lines').click();
+        await page.keyboard.press('Control+End');
+        await page.keyboard.type(text);
+        await page.getByText('Check mask').click();
+    };
+    await write('initialization_script', '1');
+    await expect(page.locator('#plot-area')).toHaveText('b = 21');
+    await page.screenshot({ path: `${IMAGES}/properties-mask.png` });
+    await write('mask', ' wrong');
+    await expect(page.locator('#preview-status')).toContainText('The mask is not valid');
+    // It can be saved to continue later
+    expect(await properties.apply()).toEqual({ mask: 'blockText: PID wrong', initialization_script: 'b = 21' });
+});

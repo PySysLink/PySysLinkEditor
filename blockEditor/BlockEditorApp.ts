@@ -96,6 +96,8 @@ export class BlockEditorApp {
             this.systems.communicationManager.newJsonFromServer(e.data.json, e.data.subsystemIds);
         }else if (e.data.type === 'colorThemeKindChanged') {
             this.applyThemeClass(e.data.kind);
+        } else if (e.data.type === 'submodelContext') {
+            this.renderer.setSubmodelContext(e.data.label);
         } else if (e.data.type === 'setBlockLibraries') {
             this.systems.communicationManager.setBlockLibraries(e.data.model as Library[], e.data.palette as Palette | null);
         }

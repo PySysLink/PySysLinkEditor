@@ -97,6 +97,10 @@ export interface JsonData {
     simulation_configuration: string;
     initialization_python_script_path: string;
     toolkit_configuration_path: string;
+    /** Only in the submodels. It is YAML, as the definition of a block of a plugin. */
+    mask?: string;
+    /** Only in the submodels. Python code that has the parameters of the mask. */
+    initialization_script?: string;
     blocks: BlockData[] | undefined;
     links: LinkJson[] | undefined;
     subsystems: SubsystemData[] | undefined;

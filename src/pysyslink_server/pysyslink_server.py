@@ -46,10 +46,15 @@ def get_simulation_configuration(pslkPath: str):
     
     return sim_config, sim_config_path
 
-def get_toolkit_config_path(pslkPath: str) -> str | None:
+def get_toolkit_config_path(pslkPath: str, context: dict | None = None) -> str | None:
     """
-    Get the toolkit configuration path from the PSLK file.
+    Get the toolkit configuration path from the PSLK file. A submodel uses the one of the model of its context.
     """
+    if context is not None:
+        pslkPath = context.get("pslkPath") or pslkPath
+    if pslkPath.lower().endswith(".spslk"):
+        return None
+
     with open(pslkPath, "r") as f:
         try:
             system_json = json.load(f)
@@ -91,6 +96,17 @@ def get_toolkit():
         raise RuntimeError("Tried to access the toolkit before importing it")
     return _toolkit
 
+
+def get_context_arguments(context: dict | None) -> dict:
+    """Older versions of the toolkit do not have submodels, so the argument is only given when there is a context"""
+    if context is None:
+        return {}
+    return { "context": get_toolkit().SubmodelContext(
+        pslk_path=context.get("pslkPath"),
+        block_ids=context.get("blockIds", []),
+        mask=context.get("mask"),
+        initialization_script=context.get("initializationScript"),
+    ) }
 
 async def set_log_settings(level: str, topics: list):
     try:
@@ -168,9 +184,9 @@ class EnumEncoder(json.JSONEncoder):
             return obj.value
         return super().default(obj)
 
-async def get_libraries(pslkPath: str):
+async def get_libraries(pslkPath: str, context: dict | None = None):
     toolkit = get_toolkit()
-    toolkit_config_path = get_toolkit_config_path(pslkPath)
+    toolkit_config_path = get_toolkit_config_path(pslkPath, context)
     libraries = toolkit.get_available_block_libraries_with_previews(toolkit_config_path)
 
     palette = None
@@ -187,29 +203,43 @@ async def get_libraries(pslkPath: str):
         { "libraries": libraries, "palette": palette, "paletteError": palette_error }, cls=EnumEncoder
     )
 
-async def get_block_render_information(block: str, pslkPath: str):
-    render_information = get_toolkit().get_block_render_information(get_toolkit_config_path(pslkPath), block, pslkPath)
+async def get_block_render_information(block: str, pslkPath: str, context: dict | None = None):
+    render_information = get_toolkit().get_block_render_information(
+        get_toolkit_config_path(pslkPath, context), block, pslkPath, **get_context_arguments(context)
+    )
     return render_information.to_json()
 
-async def get_subsystem_render_information(subsystem: str, pslkPath: str):
-    render_information = get_toolkit().get_subsystem_render_information(get_toolkit_config_path(pslkPath), subsystem, pslkPath)
+async def get_subsystem_render_information(subsystem: str, pslkPath: str, context: dict | None = None):
+    render_information = get_toolkit().get_subsystem_render_information(
+        get_toolkit_config_path(pslkPath, context), subsystem, pslkPath, **get_context_arguments(context)
+    )
     return render_information.to_json()
 
-async def get_block_html(block: str, pslkPath: str, subsystemIds: list = []):
+async def get_block_html(block: str, pslkPath: str, subsystemIds: list = [], context: dict | None = None):
     toolkit = get_toolkit()
     # Older versions of the toolkit do not have this error
     user_error = getattr(toolkit, "BlockHtmlError", ())
     supports_subsystems = "parent_ids" in inspect.signature(toolkit.get_block_html).parameters
     arguments = { "parent_ids": subsystemIds } if supports_subsystems else {}
+    arguments.update(get_context_arguments(context))
     try:
         # In a thread, as it may run a script of the user, and other requests can not wait for it
         html_str = await asyncio.to_thread(
-            toolkit.get_block_html, get_toolkit_config_path(pslkPath), block, pslkPath, **arguments
+            toolkit.get_block_html, get_toolkit_config_path(pslkPath, context), block, pslkPath, **arguments
         )
     except user_error as e:
         return { "error": str(e) }
     return { "html": html_str }
-    
+
+async def get_mask_html(pslkPath: str, context: dict):
+    toolkit = get_toolkit()
+    try:
+        return { "html": await asyncio.to_thread(toolkit.get_mask_html, pslkPath, **get_context_arguments(context)) }
+    except toolkit.BlockHtmlError as e:
+        return { "error": str(e) }
+
+async def get_submodel_path(block: dict, pslkPath: str, context: dict | None = None):
+    return { "path": get_toolkit().get_submodel_path(block, pslkPath, **get_context_arguments(context)) }
 
 
 server = RPCServer(before_request)
@@ -219,6 +249,8 @@ server.register_method("getLibraries", get_libraries)
 server.register_method("getBlockRenderInformation", get_block_render_information)
 server.register_method("getSubsystemRenderInformation", get_subsystem_render_information)
 server.register_method("getBlockHTML", get_block_html)
+server.register_method("getMaskHTML", get_mask_html)
+server.register_method("getSubmodelPath", get_submodel_path)
 
 if __name__ == "__main__":
     asyncio.run(server.start())

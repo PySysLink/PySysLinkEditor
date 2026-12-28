@@ -17,6 +17,7 @@ import { addBlockToJson, addLinkToJson, updatePortAttachment, attachLinkToPort,
     updateBlockParameters,
     LinkEnd} from "../../shared/JsonManager";
 import { BlockData, IdType, JsonData, Rotation, SubsystemData, SubsystemRenderInformation } from "../../shared/JsonTypes";
+import { getFreePortIndex } from "../../shared/Submodels";
 import { getNonce } from "../../shared/util";
 import { BlockType, Library, Palette, PaletteViewState } from "../../shared/BlockPalette";
 import { SegmentNode, LinkJson, TargetNodeInfo, Link, collectIdsInLinkData, normalizeJunctions } from "../../shared/Link";
@@ -237,6 +238,18 @@ export class CommunicationManager {
 
     public notifyDoubleClickOnBlock(id: string) {
         this.vscode.postMessage({ type: 'doubleClickOnBlock', blockId: id});
+    }
+
+    public openSubmodel(blockId: IdType) {
+        this.vscode.postMessage({ type: 'openSubmodel', blockId: blockId });
+    }
+
+    public editMask() {
+        this.vscode.postMessage({ type: 'editMask' });
+    }
+
+    public selectSubmodelContext() {
+        this.vscode.postMessage({ type: 'selectSubmodelContext' });
     }
 
     public deleteBlock = (blockId: IdType) => {
@@ -655,6 +668,10 @@ export class CommunicationManager {
                         : {}),
                 };
             }
+        }
+
+        if (library.pluginType === 'systemLibrary' && properties.PortIndex) {
+            properties.PortIndex.value = getFreePortIndex(this.getLocalJson(), blockDef.name);
         }
 
         log.debug(() => `Properties are: ${JSON.stringify(properties)}, from configuration values: ${JSON.stringify(blockDef.configurationValues)}`);

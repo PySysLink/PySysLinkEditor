@@ -19,6 +19,9 @@ export interface WebviewMessageHandlerOptions {
     openInitializationScriptFileSelector: () => Promise<void>;
     openToolkitConfigurationFileSelector: () => Promise<void>;
     goToRootSubsystem: () => Promise<void>;
+    openSubmodel: (blockId: IdType) => Promise<void>;
+    editMask: () => Promise<void>;
+    selectSubmodelContext: () => Promise<void>;
 }
 
 export class WebviewMessageHandler {
@@ -64,6 +67,15 @@ export class WebviewMessageHandler {
             case 'goToRootSubsystem':
                 await this.options.goToRootSubsystem();
                 return;
+            case 'openSubmodel':
+                await this.options.openSubmodel(message.blockId);
+                return;
+            case 'editMask':
+                await this.options.editMask();
+                return;
+            case 'selectSubmodelContext':
+                await this.options.selectSubmodelContext();
+                return;
             case 'openSimulationOptionsFileSelector': {
                 this.options.openSimulationOptionsFileSelector();
                 return;
@@ -87,12 +99,7 @@ export class WebviewMessageHandler {
     }
 
     private async handleUpdateJson(json: JsonData, subsystemIds: IdType[]): Promise<void> {
-        const currentJson = this.options.documentManager.getJson(subsystemIds);
-        currentJson.blocks = json.blocks;
-        currentJson.links = json.links;
-        currentJson.subsystems = json.subsystems;
-
-        await this.options.documentManager.writeJson(currentJson, subsystemIds);
+        await this.options.documentManager.writeDiagram(json, subsystemIds);
         this.options.onUpdateWebview();
     }
 }

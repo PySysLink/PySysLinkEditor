@@ -33,6 +33,7 @@ export class EditorRenderer {
     private renderedSubsystemIds: string[] | undefined;
     private hasRenderedBlockPalette = false;
     private hasConfiguredSidebarResizing = false;
+    private submodelContext = '';
     private readonly fileSelectorInputs = new Map<string, HTMLElement & { value: string }>();
 
     constructor(
@@ -112,6 +113,9 @@ export class EditorRenderer {
 
     private renderTopControls(jsonData: JsonData): void {
         if (this.hasRenderedTopControls) {
+            if (this.context.isSubmodel) {
+                return;
+            }
             this.updateFileSelectorInput('simulation_options_file', jsonData.simulation_configuration);
             this.updateFileSelectorInput('initialization_script_file', jsonData.initialization_python_script_path);
             this.updateFileSelectorInput('toolkit_configuration_file', jsonData.toolkit_configuration_path);
@@ -137,7 +141,7 @@ export class EditorRenderer {
 
         const fileSelectors = document.createElement('div');
         fileSelectors.className = 'toolbar-file-selectors';
-        fileSelectors.append(
+        fileSelectors.append(...(this.context.isSubmodel ? this.createSubmodelControls() : [
             this.createFileSelector(
                 'Simulation Options',
                 'simulation_options_file',
@@ -156,7 +160,7 @@ export class EditorRenderer {
                 () => this.systems.communicationManager.openToolkitConfigurationFileSelector(),
                 jsonData.toolkit_configuration_path
             )
-        );
+        ]));
 
         const gridSnappingControl = document.createElement('div');
         gridSnappingControl.className = 'toolbar-grid-snapping';
@@ -196,6 +200,30 @@ export class EditorRenderer {
 
         this.context.topControls.replaceChildren(fileSelectors, gridSnappingControl, paletteControl);
         this.hasRenderedTopControls = true;
+    }
+
+    /** Shows where the submodel is used. It can be received before the controls are drawn. */
+    public setSubmodelContext(label: string): void {
+        this.submodelContext = label;
+        if (this.fileSelectorInputs.has('submodel_context')) {
+            this.updateFileSelectorInput('submodel_context', label);
+        }
+    }
+
+    private createSubmodelControls(): HTMLElement[] {
+        const { communicationManager } = this.systems;
+        const btnEditMask = document.createElement('vscode-button');
+        btnEditMask.id = 'edit-mask';
+        btnEditMask.textContent = 'Edit mask';
+        btnEditMask.title = 'Parameters of the submodel, and its initialization script';
+        btnEditMask.addEventListener('click', () => communicationManager.editMask());
+
+        const context = this.createFileSelector(
+            'Context', 'submodel_context', () => communicationManager.selectSubmodelContext(), this.submodelContext
+        );
+        context.title = 'Where the submodel is used. It gives the variables, the toolkit configuration and the results of the scopes ' +
+            'while it is edited, and it is not saved in the file.';
+        return [btnEditMask, context];
     }
 
     public fitViewToContent(): void {

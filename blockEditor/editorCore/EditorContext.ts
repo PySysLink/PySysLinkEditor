@@ -10,6 +10,9 @@ export class EditorContext {
     readonly blockPaletteContent: HTMLElement;
     
 
+    /** If the document is a submodel, that does not have the files of the simulation, but has a mask */
+    readonly isSubmodel = document.body.dataset.documentKind === 'submodel';
+
     readonly canvasWidth = 16000;
     readonly canvasHeight = 8000;
 

@@ -73,19 +73,21 @@ values:
 }
 ```
 
-Hidden properties keep their value and are saved with the block.
+Hidden properties keep their value and are saved with the block. If the value of
+the other property is an expression, the property is shown, as only the toolkit
+knows the result.
 
 ## Supported property types
 
 | `type` | Editor | Saved value |
 | --- | --- | --- |
-| `bool` | Checkbox | Boolean |
+| `bool` | Checkbox, or an expression | Boolean, or expression string |
 | `int` | Text input for an integer number or an expression | Number, or expression string |
 | `float`, `double` | Text input for a number or an expression | Number, or expression string |
 | `string` or an unknown scalar type | Single-line text input | String |
 | `multiline` | Multiline text area | String |
 | `expression` | Multiline text area | String |
-| `enum` | Dropdown | Selected option string |
+| `enum` | Dropdown, or a text with expressions | Selected option string, or text with `${}` |
 | `file`, `directory` | Text input with native VS Code picker | Path string |
 | `color` | Color input | Color string such as `#336699` |
 | `code` | Monaco editor and language dropdown | Source string and `language` |
@@ -116,8 +118,11 @@ The errors of the expressions are shown on the properties window while editing.
 
 The text of `string`, `enum`, `file`, `directory` and `color`, and of their arrays,
 is used as it is, except for the expressions inside of `${}`: `${name}.csv` uses the
-variable `name`. `$${` is the text `${`. The rest of the types, like `code`, are
-never evaluated.
+variable `name`. `$${` is the text `${`. In a dropdown, choose **Expression…** to
+write it. The rest of the types, like `code`, are never evaluated.
+
+A `bool` is a checkbox, or an expression without `${}`, like the numbers, after
+clicking on **Edit as expression**.
 
 ### Enumerations
 

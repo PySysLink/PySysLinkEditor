@@ -120,6 +120,11 @@ vscode-form-container {
   white-space: normal;
 }
 
+.property-form-group > .open-submodel {
+  grid-column: 2;
+  justify-self: start;
+}
+
 .property-form-group > .property-editor {
   width: 100%;
   min-width: 0;
@@ -251,6 +256,37 @@ vscode-form-group > vscode-label {
 .collection-row > vscode-button:last-child {
   flex: 0 0 6rem;
   width: 6rem;
+}
+
+.expression-host {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.expression-host > input,
+.expression-host > select {
+  flex: 1 1 10rem;
+  max-width: 32rem;
+}
+
+.expression-host > vscode-checkbox {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 4px 0;
+}
+
+.expression-host > [hidden] {
+  display: none;
+}
+
+/* The language of the code of a mask can not be changed */
+[data-only-properties="true"] .code-language-row {
+  display: none;
 }
 
 .collection-host {

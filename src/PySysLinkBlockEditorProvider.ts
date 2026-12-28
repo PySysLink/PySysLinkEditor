@@ -2,15 +2,20 @@ import * as vscode from 'vscode';
 import { SimulationManager } from './SimulationManager';
 import { PySysLinkBlockEditorSession } from './PySysLinkBlockEditorSession';
 import { PythonServerManager } from './simulation/PythonServerManager';
+import { SubmodelContexts } from './document/SubmodelContexts';
 
 export class PySysLinkBlockEditorProvider implements vscode.CustomTextEditorProvider {
     private sessions = new Map<string, PySysLinkBlockEditorSession>();
+    private readonly submodelContexts: SubmodelContexts;
     private _activeSession: PySysLinkBlockEditorSession | undefined;
 
     constructor(
         private readonly context: vscode.ExtensionContext,
         private readonly pythonServer: PythonServerManager
-    ) {}
+    ) {
+        this.submodelContexts = new SubmodelContexts(context.workspaceState);
+        context.subscriptions.push(this.submodelContexts);
+    }
 
     public get activeSession() {
         return this._activeSession;
@@ -29,7 +34,8 @@ export class PySysLinkBlockEditorProvider implements vscode.CustomTextEditorProv
             this.context,
             document,
             webviewPanel,
-            this.pythonServer
+            this.pythonServer,
+            this.submodelContexts
         );
         this.sessions.set(document.uri.toString(), session);
         this.setActiveSession(session);

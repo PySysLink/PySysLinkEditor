@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import * as fs from 'fs';
 import * as path from 'path';
 import { BlockData, IdType, JsonData } from '../shared/JsonTypes';
 import { getBlockData } from '../shared/JsonManager';
@@ -7,16 +8,17 @@ import { SimulationManager } from './SimulationManager';
 import { HtmlBuilder } from './webview/HtmlBuilder';
 import { WebviewMessageHandler } from './webview/WebviewMessageHandler';
 import { DocumentManager } from './document/DocumentManager';
+import { SubmodelContexts } from './document/SubmodelContexts';
+import { PropertiesPanelOptions, openPropertiesPanel } from './webview/PropertiesPanel';
 import { connectWebviewLogs } from './logging';
-import { LOG_MESSAGE_TYPE, getLogger } from '../shared/Log';
+import { SUBMODEL_EXTENSION, SubmodelContext, isSubmodelBlock, isSubmodelFile } from '../shared/Submodels';
+import { getLogger } from '../shared/Log';
+
+export const EDITOR_VIEW_TYPE = 'pysyslink-editor.modelBlockEditor';
 
 const log = getLogger('document');
 const serverLog = getLogger('server');
 const renderingLog = getLogger('rendering');
-
-function escapeHtml(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
 
 export class PySysLinkBlockEditorSession {
     private webviewPanel: vscode.WebviewPanel;
@@ -31,6 +33,7 @@ export class PySysLinkBlockEditorSession {
     private context: vscode.ExtensionContext;
 
     private currentSubsystemIds: IdType[] = [];
+    private updateSubmodelsTimer: NodeJS.Timeout | undefined;
 
     public get documentUri(): vscode.Uri {
         return this.documentManager.documentUri;
@@ -40,7 +43,8 @@ export class PySysLinkBlockEditorSession {
         context: vscode.ExtensionContext,
         document: vscode.TextDocument,
         webviewPanel: vscode.WebviewPanel,
-        pythonServer: PythonServerManager
+        pythonServer: PythonServerManager,
+        private readonly submodelContexts: SubmodelContexts
     ) {
         this.context = context;
         this.webviewPanel = webviewPanel;
@@ -48,21 +52,26 @@ export class PySysLinkBlockEditorSession {
 
 
         this.simulationManager = new SimulationManager(context, document.uri.fsPath);
-        this.documentManager = new DocumentManager(document, this.simulationManager, pythonServer);
+        this.documentManager = new DocumentManager(
+            document, this.simulationManager, pythonServer, () => this.submodelContexts.get(document.uri.fsPath)
+        );
         this.htmlBuilder = new HtmlBuilder(context);
         this.messageHandler = new WebviewMessageHandler({
             documentManager: this.documentManager,
             pythonServer: this.pythonServer,
             onBlockSelected: this.handleBlockSelected,
             onUpdateWebview: this.updateWebview,
-            onLoadBlockLibraries: this.loadBlockLibraries,
+            onLoadBlockLibraries: this.handleContextChanged,
             onRequestBlockHtml: this.displayBlockHTML,
             openSimulationOptionsFileSelector: this.simulationManager.openSimulationOptionsFileSelector,
             openInitializationScriptFileSelector: this.simulationManager.openInitializationScriptFileSelector,
             openToolkitConfigurationFileSelector: this.simulationManager.openToolkitConfigurationFileSelector,
             onDoubleClickOnSubsystem: this.handleDoubleClickOnSubsystem,
             goToSubsystem: this.goToSubsystem,
-            goToRootSubsystem: this.goToRootSubsystem
+            goToRootSubsystem: this.goToRootSubsystem,
+            openSubmodel: this.openSelectedSubmodel,
+            editMask: this.editMask,
+            selectSubmodelContext: () => this.submodelContexts.select(this.documentUri.fsPath)
         });
 
         this.simulationManager.registerCurrentSimulationOptionsFileChangedHandler(async (newPath) => {
@@ -76,7 +85,7 @@ export class PySysLinkBlockEditorSession {
             await this.loadBlockLibraries();
         });
         this.pythonServerStartSubscription = this.pythonServer.onDidStartServer(() => {
-            void this.loadBlockLibraries();
+            void this.handleContextChanged();
         });
 
         this.context.subscriptions.push(
@@ -91,7 +100,7 @@ export class PySysLinkBlockEditorSession {
             enableScripts: true,
         };
 
-        this.webviewPanel.webview.html = this.htmlBuilder.getHtmlForWebview(this.webviewPanel.webview);
+        this.webviewPanel.webview.html = this.htmlBuilder.getHtmlForWebview(this.webviewPanel.webview, this.documentManager.isSubmodel);
 
         const changeDocumentSubscription = vscode.workspace.onDidChangeTextDocument(e => {
             if (e.document.uri.toString() === this.documentManager.documentUri.toString()) {
@@ -101,9 +110,18 @@ export class PySysLinkBlockEditorSession {
         });
 
         const logsSubscription = connectWebviewLogs(this.webviewPanel.webview);
+        const contextSubscription = this.submodelContexts.onDidChange(submodelPath => {
+            if (submodelPath === this.documentUri.fsPath) {
+                void this.handleContextChanged();
+            }
+        });
+        const savedSubscription = this.submodelContexts.onDidSaveModel(this.handleModelSaved);
 
         this.webviewPanel.onDidDispose(() => {
             logsSubscription.dispose();
+            contextSubscription.dispose();
+            savedSubscription.dispose();
+            clearTimeout(this.updateSubmodelsTimer);
             log.debug('Disposing webview panel and its subscriptions');
             changeDocumentSubscription.dispose();
             this.pythonServerStartSubscription.dispose();
@@ -155,7 +173,11 @@ export class PySysLinkBlockEditorSession {
     };
 
     private loadBlockLibraries = async (): Promise<void> => {        
-        if (!this.documentManager.getToolkitConfigurationPath()) {
+        const { isSubmodel } = this.documentManager;
+        if (isSubmodel) {
+            await this.submodelContexts.initialize(this.documentUri.fsPath);
+            this.showSubmodelContext();
+        } else if (!this.documentManager.getToolkitConfigurationPath()) {
             return;
         }
 
@@ -172,9 +194,7 @@ export class PySysLinkBlockEditorSession {
         try {
             const result = await this.pythonServer.sendRequestAsync({
                 method: 'getLibraries',
-                params: {
-                    pslkPath: this.documentManager.documentUri.fsPath
-                }
+                params: this.documentManager.getServerArguments()
             }, 10000);
 
             const { libraries, palette, paletteError } = typeof result === 'string' ? JSON.parse(result) : result;
@@ -196,13 +216,13 @@ export class PySysLinkBlockEditorSession {
 
     public handleDoubleClickOnSubsystem = async (subsystemId: IdType): Promise<void> => {
         this.currentSubsystemIds.push(subsystemId);
-        await this.documentManager.updateBlockRenderInformation(this.currentSubsystemIds);
+        await this.documentManager.updateBlockRenderInformation([...this.currentSubsystemIds]);
         this.updateWebview(true);
     };
 
     public goToRootSubsystem = async (): Promise<void> => {
         this.currentSubsystemIds = [];
-        await this.documentManager.updateBlockRenderInformation(this.currentSubsystemIds);
+        await this.documentManager.updateBlockRenderInformation([...this.currentSubsystemIds]);
         this.updateWebview(true);
     };
 
@@ -210,7 +230,7 @@ export class PySysLinkBlockEditorSession {
         const index = this.currentSubsystemIds.indexOf(subsystemId);
         if (index !== -1) {
             this.currentSubsystemIds = this.currentSubsystemIds.slice(0, index + 1);
-            await this.documentManager.updateBlockRenderInformation(this.currentSubsystemIds);
+            await this.documentManager.updateBlockRenderInformation([...this.currentSubsystemIds]);
             this.updateWebview(true);
         } else {
             log.warn(`Subsystem ID ${subsystemId} not found in current subsystem path.`);
@@ -227,177 +247,174 @@ export class PySysLinkBlockEditorSession {
             return;
         }
 
+        await this.openPanel({
+            title: `Plot for block ${block.label}`,
+            block,
+            documentPath: this.documentUri.fsPath,
+            requestHtml: block => this.requestHTML('getBlockHTML', { block, subsystemIds, ...this.documentManager.getServerArguments() }),
+            save: async block => {
+                await this.documentManager.updateBlockParameters(block, subsystemIds);
+                this.updateWebview();
+                return getBlockData(this.documentManager.getJson(subsystemIds), block.id);
+            },
+            openSubmodel: block => this.openSubmodel(block, subsystemIds),
+        });
+    };
+
+    private editMask = async (): Promise<void> => {
+        if (!this.pythonServer.isRunning()) {
+            vscode.window.showWarningMessage('Python server is not running. Cannot check the mask.');
+            return;
+        }
+        const { mask, initializationScript } = this.documentManager.getMask();
+        const getValues = (block: BlockData): { mask: string, initializationScript: string } => ({
+            mask: block.properties.mask.value, initializationScript: block.properties.initialization_script.value
+        });
+        await this.openPanel({
+            title: `Mask of ${path.basename(this.documentUri.fsPath)}`,
+            // The window is the one of the blocks, so it has the mask as if it was the properties of one of them
+            block: {
+                id: 'mask', label: '', blockLibrary: '', blockType: 'mask', x: 0, y: 0, rotation: 0,
+                inputPorts: 0, outputPorts: 0, inputPortTypes: [], outputPortTypes: [],
+                properties: {
+                    mask: {
+                        type: 'code', value: mask,
+                        metadata: { label: 'Mask', description: 'The parameters and the appearance of the block, in YAML', language: 'yaml' }
+                    },
+                    initialization_script: {
+                        type: 'code', value: initializationScript,
+                        metadata: {
+                            label: 'Initialization script', language: 'python',
+                            description: 'Python code that has the parameters. The blocks of the submodel can use its variables.'
+                        }
+                    },
+                },
+            },
+            documentPath: this.documentUri.fsPath,
+            onlyProperties: true,
+            previewLabel: 'Check mask',
+            requestHtml: block => {
+                const { pslkPath, context } = this.documentManager.getServerArguments();
+                return this.requestHTML('getMaskHTML', { pslkPath, context: { ...context, ...getValues(block) } });
+            },
+            save: async block => {
+                const { mask, initializationScript } = getValues(block);
+                await this.documentManager.changeMask(mask, initializationScript, [...this.currentSubsystemIds]);
+                return undefined;
+            },
+            openSubmodel: async () => {},
+        });
+    };
+
+    private async openPanel(options: PropertiesPanelOptions): Promise<void> {
         try {
-            let blockHtml = '';
-            let previewError = '';
-            try {
-                blockHtml = await this.requestBlockHTML(block, subsystemIds);
-            } catch (error) {
-                // The panel has to open anyway, as the error can be in one of the properties
-                serverLog.error('Error on python server while getting block HTML:', error);
-                previewError = error instanceof Error ? error.message : String(error);
-            }
-            const hasPreview = !blockHtml.startsWith('No HTML for block');
-            const hasBlockHtml = hasPreview && !previewError;
+            await openPropertiesPanel(this.context.extensionUri, options);
+        } catch (error) {
+            log.error(`Could not open "${options.title}":`, error);
+            vscode.window.showErrorMessage(`Could not open "${options.title}": ${error}`);
+        }
+    }
 
-            const panel = vscode.window.createWebviewPanel(
-                'pysyslink-plot',
-                `Plot for block ${block.label}`,
-                vscode.ViewColumn.Active,
-                { enableScripts: true }
-            );
-
-            await vscode.commands.executeCommand('workbench.action.moveEditorToNewWindow');
-            await vscode.commands.executeCommand('workbench.action.toggleCompactAuxiliaryWindow');
-
-            const scriptUri = panel.webview.asWebviewUri(vscode.Uri.joinPath(this.context.extensionUri, 'out', 'blockPropertiesEditor', 'blockPropertiesEditor.js'));
-            const cssUri = panel.webview.asWebviewUri(vscode.Uri.joinPath(this.context.extensionUri, 'blockPropertiesEditor', 'blockPropertiesEditor.css'));
-
-            panel.webview.html = `<!DOCTYPE html>
-<html>
-<head>
-<link rel="stylesheet" href="${cssUri}">
-<style>
-    html, body {
-        background-color: var(--vscode-editor-background) !important;
-        color: black;
-        margin: 0;
-        padding: 0;
-    }
-    div[id^=\"fig_el\"] {
-        background-color: white !important;
-    }
-    .pysyslink-container {
-        display: flex;
-        flex-direction: column;
-    }
-    .plot-area {
-        flex: 0 0 auto;
-        overflow: auto;
-        padding: 8px;
-        background-color: white;
-    }
-    .props-area {
-        border-top: 1px solid #ddd;
-        padding: 8px;
-        background: var(--vscode-editor-background);
-    }
-    .props-area.no-plot {
-        border-top: 0;
-    }
-    #preview-status {
-        color: var(--vscode-errorForeground);
-        padding: 8px;
-        white-space: pre-wrap;
-    }
-    #preview-toolbar {
-        padding: 8px 8px 0;
-    }
-    #preview-toolbar[hidden] {
-        display: none;
-    }
-    #preview-status[hidden] {
-        display: none;
-    }
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/5.16.0/d3.min.js"></script>
-<script src="https://mpld3.github.io/js/mpld3.v0.5.12.js"></script>
-</head>
-<body>
-<div class="pysyslink-container">
-  <div id="plot-area" class="plot-area" ${hasBlockHtml ? '' : 'hidden'}>${hasBlockHtml ? blockHtml : ''}</div>
-  <div id="preview-toolbar" hidden>
-    <vscode-button id="update-preview" secondary>Update plot</vscode-button>
-  </div>
-  <div id="preview-status" role="status" aria-live="polite" ${previewError ? '' : 'hidden'}>${escapeHtml(previewError)}</div>
-  <div id="props-area" class="props-area ${hasBlockHtml ? 'has-plot' : 'no-plot'}" data-has-preview="${hasPreview}">
-    <div id="app">Loading block editor...</div>
-  </div>
-</div>
-<script src="${scriptUri}"></script>
-</body>
-</html>`;
-
-            // Wire messages from the webview
-            const disposables: vscode.Disposable[] = [];
-            const msgHandler = panel.webview.onDidReceiveMessage(async (msg: any) => {
-                switch (msg.type) {
-                    case 'ready':
-                        // Webview ready - send selected block data
-                        panel.webview.postMessage({ type: 'updateBlock', block });
-                        break;
-                    case 'pickPropertyPath':
-                        await this.handlePropertyPathSelection(panel, msg);
-                        break;
-                    case 'previewBlockHTML':
-                        if (
-                            typeof msg.requestId !== 'string' ||
-                            !msg.block ||
-                            typeof msg.block !== 'object' ||
-                            msg.block.id !== block.id
-                        ) {
-                            log.warn('Invalid block HTML preview request:', msg);
-                            break;
-                        }
-                        try {
-                            const html = await this.requestBlockHTML(msg.block, subsystemIds);
-                            await panel.webview.postMessage({
-                                type: 'setBlockHTML',
-                                requestId: msg.requestId,
-                                html,
-                            });
-                        } catch (error) {
-                            const details = error instanceof Error ? error.message : String(error);
-                            serverLog.error('Could not update block HTML preview:', error);
-                            await panel.webview.postMessage({
-                                type: 'blockHTMLPreviewError',
-                                requestId: msg.requestId,
-                                error: details,
-                            });
-                        }
-                        break;
-                    case 'update':
-                        try {
-                            await this.documentManager.updateBlockParameters(msg.block, subsystemIds);
-                            this.updateWebview();
-                            if (msg.action === 'applyAndClose') {
-                                panel.dispose();
-                            }
-                        } catch (e: any) {
-                            log.error('Error applying block update from popup:', e);
-                            vscode.window.showErrorMessage(`Could not apply block changes: ${e}`);
-                        }
-                        break;
-                    case 'cancel':
-                        panel.dispose();
-                        break;
-                    case LOG_MESSAGE_TYPE:
-                        break; // Handled by connectWebviewLogs
-                    default:
-                        log.warn('Unknown message from popup webview:', msg);
-                }
-            });
-
-            disposables.push(msgHandler, connectWebviewLogs(panel.webview));
-
-            panel.onDidDispose(() => {
-                disposables.forEach(d => d.dispose());
-            });
-        } catch (error: any) {
-            serverLog.error(`Error on python server while getting block HTML: ${error}`);
-            vscode.window.showErrorMessage(`Error on python server while getting block HTML: ${error}`);
+    private openSelectedSubmodel = async (blockId: IdType): Promise<void> => {
+        const subsystemIds = [...this.currentSubsystemIds];
+        const block = getBlockData(this.documentManager.getJson(subsystemIds), blockId);
+        if (block) {
+            await this.openSubmodel(block, subsystemIds);
         }
     };
 
-    private async requestBlockHTML(block: BlockData, subsystemIds: IdType[]): Promise<string> {
-        const result = await this.pythonServer.sendRequestAsync({
-            method: 'getBlockHTML',
-            params: {
-                block,
-                subsystemIds,
-                pslkPath: this.documentManager.documentUri.fsPath
+    /** Opens the file of a submodel, that will use this block as its context */
+    private async openSubmodel(block: BlockData, subsystemIds: IdType[]): Promise<void> {
+        try {
+            if (!this.pythonServer.isRunning()) {
+                throw new Error('The Python server is not running');
             }
-        }, 30000);
+            const result = await this.pythonServer.sendRequestAsync({
+                method: 'getSubmodelPath', params: { block, ...this.documentManager.getServerArguments() }
+            }, 10000);
+            if (!result?.path) {
+                vscode.window.showWarningMessage(`Choose the file of the submodel "${block.label}" first, in its properties.`);
+                return;
+            }
+            const uri = vscode.Uri.file(result.path);
+            if (!isSubmodelFile(uri.fsPath)) {
+                throw new Error(`${uri.fsPath} is not a file with the extension ${SUBMODEL_EXTENSION}`);
+            }
+            if (!fs.existsSync(uri.fsPath)) {
+                const create = 'Create';
+                if (await vscode.window.showInformationMessage(`${uri.fsPath} does not exist.`, { modal: true }, create) !== create) {
+                    return;
+                }
+                fs.mkdirSync(path.dirname(uri.fsPath), { recursive: true });
+                fs.writeFileSync(uri.fsPath, '', { flag: 'wx' });
+                void this.updateSubmodels();
+            }
+            await this.submodelContexts.set(uri.fsPath, this.getContextOfBlock([...subsystemIds, block.id]));
+            // In this window, as the properties are in another one
+            await vscode.commands.executeCommand('vscode.openWith', uri, EDITOR_VIEW_TYPE, { viewColumn: this.webviewPanel.viewColumn });
+        } catch (error) {
+            const details = error instanceof Error ? error.message : String(error);
+            log.error('Could not open the submodel:', error);
+            vscode.window.showErrorMessage(`Could not open the submodel "${block.label}": ${details}`);
+        }
+    }
+
+    private showSubmodelContext(): void {
+        this.webviewPanel.webview.postMessage({
+            type: 'submodelContext', label: this.submodelContexts.describe(this.documentUri.fsPath)
+        });
+    }
+
+    private getContextOfBlock(blockIds: IdType[]): SubmodelContext {
+        const pslkPath = this.documentUri.fsPath;
+        const context = this.documentManager.isSubmodel ? this.submodelContexts.get(pslkPath) : undefined;
+        if (!context) {
+            return { pslkPath, blockIds };
+        }
+        // Without a block for this submodel, there is not one either for the submodels inside of it
+        return { pslkPath: context.pslkPath, blockIds: context.blockIds.length > 0 ? [...context.blockIds, ...blockIds] : [] };
+    }
+
+    /** Draws the blocks again after a change in another file */
+    private updateSubmodels = async (): Promise<void> => {
+        if (this.documentUri.scheme !== 'file') {
+            return; // An old version of the file, that can not be modified
+        }
+        const subsystemIds = [...this.currentSubsystemIds];
+        const hasSubmodels = () => this.documentManager.getJson(subsystemIds).blocks?.some(isSubmodelBlock);
+        try {
+            if (this.pythonServer.isRunning() && (this.documentManager.isSubmodel || hasSubmodels())) {
+                await this.documentManager.updateBlockRenderInformation(subsystemIds, true);
+            }
+        } catch (error) {
+            log.error('Could not update the submodels:', error);
+        }
+    };
+
+    private handleContextChanged = async (): Promise<void> => {
+        await this.loadBlockLibraries();
+        await this.updateSubmodels();
+    };
+
+    private handleModelSaved = (filePath: string): void => {
+        const documentPath = this.documentUri.fsPath;
+        const isUsed = isSubmodelFile(filePath) ||
+            (this.documentManager.isSubmodel && this.submodelContexts.get(documentPath)?.pslkPath === filePath);
+        if (filePath === documentPath || !isUsed) {
+            return;
+        }
+        // The same change can be notified several times
+        clearTimeout(this.updateSubmodelsTimer);
+        this.updateSubmodelsTimer = setTimeout(() => {
+            if (this.documentManager.isSubmodel) {
+                this.showSubmodelContext(); // The names of the blocks can be other ones
+            }
+            void this.updateSubmodels();
+        }, 200);
+    };
+
+    private async requestHTML(method: string, params: object): Promise<string> {
+        const result = await this.pythonServer.sendRequestAsync({ method, params }, 30000);
         if (result && typeof result.error === 'string') {
             throw new Error(result.error);
         }
@@ -405,62 +422,6 @@ export class PySysLinkBlockEditorSession {
             throw new Error('The block HTML request returned an invalid response.');
         }
         return result.html;
-    }
-
-    private async handlePropertyPathSelection(
-        panel: vscode.WebviewPanel,
-        message: { requestId?: unknown; kind?: unknown; filters?: unknown; currentValue?: unknown }
-    ): Promise<void> {
-        const requestId = typeof message.requestId === 'string' ? message.requestId : '';
-        if (!requestId || (message.kind !== 'file' && message.kind !== 'directory')) {
-            return;
-        }
-
-        const isDirectory = message.kind === 'directory';
-        const filters: { [name: string]: string[] } = {};
-        if (message.filters && typeof message.filters === 'object' && !Array.isArray(message.filters)) {
-            for (const [name, extensions] of Object.entries(message.filters)) {
-                if (Array.isArray(extensions) && extensions.every(extension => typeof extension === 'string')) {
-                    filters[name] = extensions;
-                }
-            }
-        }
-
-        const documentPath = this.documentManager.documentUri.fsPath;
-        const currentValue = typeof message.currentValue === 'string' ? message.currentValue : '';
-        const defaultPath = currentValue
-            ? path.isAbsolute(currentValue)
-                ? currentValue
-                : path.resolve(path.dirname(documentPath), currentValue)
-            : path.dirname(documentPath);
-
-        try {
-            const selection = await vscode.window.showOpenDialog({
-                canSelectMany: false,
-                canSelectFiles: !isDirectory,
-                canSelectFolders: isDirectory,
-                openLabel: isDirectory ? 'Select Folder' : 'Select File',
-                filters: Object.keys(filters).length > 0 ? filters : undefined,
-                defaultUri: vscode.Uri.file(defaultPath),
-            });
-            const selectedPath = selection?.[0]
-                ? path.relative(path.dirname(documentPath), selection[0].fsPath) || path.basename(selection[0].fsPath)
-                : undefined;
-            await panel.webview.postMessage({
-                type: 'pathSelected',
-                requestId,
-                path: selectedPath,
-            });
-        } catch (error) {
-            const details = error instanceof Error ? error.message : String(error);
-            log.error('Could not open property path picker:', error);
-            vscode.window.showErrorMessage(`Could not select property path: ${details}`);
-            await panel.webview.postMessage({
-                type: 'pathPickerError',
-                requestId,
-                error: details,
-            });
-        }
     }
 
     private updateWebview = (force: boolean = false): void => {

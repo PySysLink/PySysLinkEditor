@@ -4,6 +4,7 @@ import { BlockData, BlockRenderInformation, IdType, JsonData, SubsystemData, Sub
 import { updateBlockParameters } from '../../shared/JsonManager';
 import { PythonServerManager } from '../simulation/PythonServerManager';
 import { SimulationManager } from '../SimulationManager';
+import { SubmodelContext, isSubmodelBlock, isSubmodelFile, serializeContent, updateSubmodelProperties } from '../../shared/Submodels';
 import { getLogger } from '../../shared/Log';
 
 const log = getLogger('document');
@@ -20,10 +21,32 @@ export class DocumentManager {
     private renderInfoCache: Map<string, BlockRenderInformation> = new Map();
     private subsystemRenderInfoCache: Map<string, SubsystemRenderInformation> = new Map();
 
-    constructor(document: vscode.TextDocument, private readonly simulationManager: SimulationManager, private readonly pythonServer: PythonServerManager) {
+    /** The ones of the last update, to not show them again each time that something is moved */
+    private shownErrors = new Set<string>();
+
+    constructor(
+        document: vscode.TextDocument,
+        private readonly simulationManager: SimulationManager,
+        private readonly pythonServer: PythonServerManager,
+        private readonly getSubmodelContext: () => SubmodelContext | undefined
+    ) {
         this.document = document;
     }
 
+    /** If the document is a submodel, that is edited as a model but it is not simulated on its own */
+    public get isSubmodel(): boolean {
+        return isSubmodelFile(this.document.uri.fsPath);
+    }
+
+    /** What the server needs to know about the document that is edited */
+    public getServerArguments(): { pslkPath: string, context?: object } {
+        const pslkPath = this.document.uri.fsPath;
+        if (!this.isSubmodel) {
+            return { pslkPath };
+        }
+        // The mask of the document, as it may not be saved
+        return { pslkPath, context: { ...this.getSubmodelContext(), ...this.getMask() } };
+    }
 
     public getJson(subsystemIds: IdType[]): JsonData {
         const root = this.getDocumentAsJson(this.document);
@@ -107,9 +130,11 @@ export class DocumentManager {
         });
     }
 
-    public async writeJson(json: JsonData, subsystemIds: IdType[]): Promise<void> {
+    /** Saves what can be changed in the diagram. The rest of the document is not modified. */
+    public async writeDiagram({ blocks, links, subsystems }: JsonData, subsystemIds: IdType[]): Promise<void> {
         log.debug(() => "Writing JSON to document for subsystem path: " + subsystemIds.join(" > "));
         await this.withDocumentLock(async () => {
+            const json = { ...this.getJson(subsystemIds), blocks, links, subsystems };
             const rendered = await this._updateBlockRenderInformation(json);
             await this.updateTextDocument(this.document, rendered, subsystemIds);
         });
@@ -172,13 +197,26 @@ export class DocumentManager {
         log.debug(() => "Updating text document with new JSON data on subsystem path: " + subsystemIds.join(" > "));
 
         const root = this.getDocumentAsJson(document);
+        const previousContent = serializeContent(root);
 
-        const updatedRoot =
+        const updatedRoot: Partial<JsonData> =
             this.replaceSubsystemJson(
                 root,
                 subsystemIds,
                 json
             );
+
+        if (serializeContent(updatedRoot) === previousContent) {
+            log.debug("Nothing changed, so the document is not modified");
+            return;
+        }
+
+        if (this.isSubmodel) {
+            // They are the ones of the model where it is used
+            delete updatedRoot.simulation_configuration;
+            delete updatedRoot.initialization_python_script_path;
+            delete updatedRoot.toolkit_configuration_path;
+        }
 
         const edit = new vscode.WorkspaceEdit();
 
@@ -238,8 +276,26 @@ export class DocumentManager {
         this.simulationManager.setCurrentToolkitConfigurationFilePath(newPath);
     }
 
-    public async updateBlockRenderInformation(subsystemIds: IdType[]): Promise<void> {
+    public getMask(): { mask: string, initializationScript: string } {
+        const { mask = '', initialization_script: initializationScript = '' } = this.getJson([]);
+        return { mask, initializationScript };
+    }
+
+    public async changeMask(mask: string, initializationScript: string, subsystemIds: IdType[]): Promise<void> {
         await this.withDocumentLock(async () => {
+            const json = { ...this.getJson([]), mask, initialization_script: initializationScript };
+            await this.updateTextDocument(this.document, json, []);
+        });
+        await this.updateBlockRenderInformation(subsystemIds);
+    }
+
+    /** `forget` is needed if another file has changed, as the information that is kept only depends on the document. */
+    public async updateBlockRenderInformation(subsystemIds: IdType[], forget = false): Promise<void> {
+        await this.withDocumentLock(async () => {
+            if (forget) {
+                this.renderInfoCache.clear();
+                this.subsystemRenderInfoCache.clear();
+            }
             const currentJson = this.getJson(subsystemIds);
             const updatedJson = await this._updateBlockRenderInformation(currentJson);
             await this.updateTextDocument(this.document, updatedJson, subsystemIds);
@@ -253,10 +309,12 @@ export class DocumentManager {
             return json;
         }
 
+        const serverArguments = this.getServerArguments();
+        const errors = new Set<string>();
         const blocks = json.blocks ?? [];
         const blockPromises = blocks.map(async block => {
             try {
-                const renderInfo = await this.getBlockRenderInformation(block, this.document.uri.fsPath);
+                const renderInfo = await this.getBlockRenderInformation(block, serverArguments, errors);
                 if (renderInfo) {
                     renderInfo.width = block.blockRenderInformation?.width;
                     renderInfo.height = block.blockRenderInformation?.height;
@@ -265,6 +323,10 @@ export class DocumentManager {
                     block.outputPorts = renderInfo.output_ports;
                     block.inputPortTypes = renderInfo.input_port_types;
                     block.outputPortTypes = renderInfo.output_port_types;
+                    if (isSubmodelBlock(block)) {
+                        block.properties = updateSubmodelProperties(block.properties ?? {}, renderInfo.additional_properties);
+                        return;
+                    }
                     for (const [key, val] of Object.entries(renderInfo.additional_properties)) {
                         log.debug(() => `Ensuring property '${key}' exists for block ${block.id}`);
                         if (!block.properties) {
@@ -288,7 +350,7 @@ export class DocumentManager {
 
         const subsystemPromises = (json.subsystems ?? []).map(async subsystem => {
             try {
-                const subsystemRenderInfo = await this.getSubsystemRenderInformation(subsystem, this.document.uri.fsPath);
+                const subsystemRenderInfo = await this.getSubsystemRenderInformation(subsystem, serverArguments, errors);
                 if (subsystemRenderInfo) {
                     subsystemRenderInfo.width = subsystem.subsystemRenderInformation?.width;
                     subsystemRenderInfo.height = subsystem.subsystemRenderInformation?.height;
@@ -304,12 +366,18 @@ export class DocumentManager {
         });
 
         await Promise.all([...blockPromises, ...subsystemPromises]);
+        for (const error of errors) {
+            if (!this.shownErrors.has(error)) {
+                vscode.window.showErrorMessage(error);
+            }
+        }
+        this.shownErrors = errors;
 
         return json;
     }
 
-    private async getBlockRenderInformation(block: BlockData, pslkPath: string): Promise<BlockRenderInformation | undefined> {
-        const cacheKey = this.hashBlockKey(block);
+    private async getBlockRenderInformation(block: BlockData, serverArguments: object, errors: Set<string>): Promise<BlockRenderInformation | undefined> {
+        const cacheKey = this.hashKey(block, serverArguments);
         const cached = this.renderInfoCache.get(cacheKey);
         if (cached) {
             return cached;
@@ -320,7 +388,7 @@ export class DocumentManager {
                 method: 'getBlockRenderInformation',
                 params: {
                     block,
-                    pslkPath
+                    ...serverArguments
                 }
             }, 10000);
 
@@ -331,14 +399,12 @@ export class DocumentManager {
             return renderInfo;
         } catch (error) {
             serverLog.error(`Error on python server while getting block render information: ${error}`);
-            vscode.window.showErrorMessage(
-                `Error on python server while getting block render information: ${error}`
-            );
+            errors.add(`Error on python server while getting block render information: ${error}`);
         }
     }
 
-    private async getSubsystemRenderInformation(subsystem: SubsystemData, pslkPath: string): Promise<SubsystemRenderInformation | undefined> {
-        const cacheKey = this.hashSubsystemKey(subsystem);
+    private async getSubsystemRenderInformation(subsystem: SubsystemData, serverArguments: object, errors: Set<string>): Promise<SubsystemRenderInformation | undefined> {
+        const cacheKey = this.hashKey(subsystem, serverArguments);
         const cached = this.subsystemRenderInfoCache.get(cacheKey);
         if (cached) {
             return cached;
@@ -349,7 +415,7 @@ export class DocumentManager {
                 method: 'getSubsystemRenderInformation',
                 params: {
                     subsystem,
-                    pslkPath
+                    ...serverArguments
                 }
             }, 10000);
 
@@ -360,13 +426,11 @@ export class DocumentManager {
             return renderInfo;
         } catch (error) {
             serverLog.error(`Error on python server while getting subsystem render information: ${error}`);
-            vscode.window.showErrorMessage(
-                `Error on python server while getting subsystem render information: ${error}`
-            );
+            errors.add(`Error on python server while getting subsystem render information: ${error}`);
         }
     }
 
-    private hashBlockKey(block: BlockData): string {
+    private hashKey(element: BlockData | SubsystemData, serverArguments: object): string {
         const ignoredFields = new Set([
             "x",
             "y",
@@ -374,30 +438,12 @@ export class DocumentManager {
         ]);
 
         const relevant = Object.fromEntries(
-            Object.entries(block).filter(([key]) => !ignoredFields.has(key))
+            Object.entries(element).filter(([key]) => !ignoredFields.has(key))
         );
 
         return crypto
             .createHash("sha256")
-            .update(JSON.stringify(relevant))
-            .digest("hex");
-    }
-
-    private hashSubsystemKey(subsystem: SubsystemData): string {
-        const ignoredFields = new Set([
-            "x",
-            "y",
-            "rotation",
-        ]);
-
-        const relevant = Object.fromEntries(
-            Object.entries(subsystem).filter(([key]) => !ignoredFields.has(key))
-        );
-
-
-        return crypto
-            .createHash("sha256")
-            .update(JSON.stringify(relevant))
+            .update(JSON.stringify([relevant, serverArguments]))
             .digest("hex");
     }
 }
