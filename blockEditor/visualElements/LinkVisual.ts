@@ -2,6 +2,7 @@ import { IdType, JsonData } from "../../shared/JsonTypes";
 import { CommunicationManager } from "../editorCore/CommunicationManager";
 import { Link, SegmentNode } from "../../shared/Link";
 import { SourceNode, TargetNode, LinkNode, LinkSegment } from "./LinkHelpers"; // reuse your existing classes, just adapt constructors
+import { Selectable } from "../interfaces/Selectable";
 import { getLogger } from '../../shared/Log';
 
 const log = getLogger('links');
@@ -134,6 +135,10 @@ export class LinkVisual {
         communicationManager.deleteLinkFromSegment(this.id, segmentId);
         this.onDelete(this.id, segmentId);
     };
+
+    public getParts(): Selectable[] {
+        return [...this.segments, ...this.junctionNodes, this.sourceNode, ...this.targetNodes];
+    }
 
     public selectNodesAndSegments(): void {
         log.debug(() => `Selecting all elements in link ${this.id}`);

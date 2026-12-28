@@ -1,10 +1,13 @@
 import { getuid } from 'process';
-import { IdType, Orientation } from './JsonTypes';
+import { IdType, Orientation, Rotation } from './JsonTypes';
 import { getNonce } from './util';
 import { link } from 'fs';
 import { getLogger } from './Log';
 
 const log = getLogger('links');
+
+// Length of the segment that enters an input port, when it has to be added
+const PORT_ENTRY_LENGTH = 20;
 
 export interface SegmentNode {
     id: IdType;
@@ -123,11 +126,6 @@ export class Link {
 
         const process = (node: SegmentNode): SegmentNode => {
             log.debug(() => `Processing alignment at node ${node.id}`);
-            // recurse children first
-            for (let i = 0; i < node.children.length; i++) {
-                node.children[i] = process(node.children[i]);
-            }
-
             // collapse chains where node has exactly one child with same orientation
             while (node.children.length === 1 && node.children[0].orientation === node.orientation) {
                 log.debug(() => `Aligning colinear segments at node ${node.id}`);
@@ -162,11 +160,14 @@ export class Link {
                             self.targetNodes[newSegment.id] = self.targetNodes[child.id];
                             delete self.targetNodes[child.id];
                         }
-                        else {
-                            child.xOrY = node.xOrY;
-                        }
+                        child.xOrY = node.xOrY;
                     }
                 }
+            }
+
+            // the children go after their parent, as they take its position
+            for (let i = 0; i < node.children.length; i++) {
+                node.children[i] = process(node.children[i]);
             }
 
             return node;
@@ -234,7 +235,7 @@ export class Link {
                             }
                             else {
                                 // Closer to colinear child, move down on tree, only if child has a single child
-                                if (colinearChild.children.length > 1) {
+                                if (colinearChild.children.length !== 1) {
                                     if (colinearChild.children.length === 2) {
                                         let nonColinearChildOfChild: SegmentNode | null = null;
                                         for (const grandChild of colinearChild.children) {
@@ -298,7 +299,7 @@ export class Link {
                                 }
                             } else {
                                 // Closer to colinear child, move down on tree, only if child has a single child
-                                if (colinearChild.children.length > 1) {
+                                if (colinearChild.children.length !== 1) {
                                     if (colinearChild.children.length === 2) {
                                         let nonColinearChildOfChild: SegmentNode | null = null;
                                         for (const grandChild of colinearChild.children) {
@@ -410,8 +411,10 @@ export class Link {
                 log.debug(() => `Removing colinear segment at node ${child.id}`);
                 log.debug(() => `Current segments: ${JSON.stringify(self.serializeSegmentNode(self.segmentNode))}`);
                 // transfer any target mapping from grand (or middle child) to parent if needed
-                self.targetNodes[node.id] = self.targetNodes[grand.id];
-                delete self.targetNodes[grand.id];
+                if (self.targetNodes[grand.id]) {
+                    self.targetNodes[node.id] = self.targetNodes[grand.id];
+                    delete self.targetNodes[grand.id];
+                }
 
 
                 node.children = grand.children;
@@ -501,7 +504,7 @@ export class Link {
         const nextNode: SegmentNode = {
             id: getNonce(),
             orientation: splitNode.orientation,
-            xOrY: splitNode.orientation === "Horizontal" ? clickY + 10 : clickX + 10,
+            xOrY: splitNode.orientation === "Horizontal" ? clickY : clickX,
             children: []
         };
 
@@ -525,8 +528,8 @@ export class Link {
         const targetNode: TargetNodeInfo = {
             targetId: "undefined",
             port: -1,
-            x: clickX + 10,
-            y: clickY + 10,
+            x: clickX,
+            y: clickY,
         };
         this.targetNodes[nextNode.id] = targetNode;
 
@@ -605,10 +608,8 @@ export class Link {
     moveLinkSegment(segmentId: string, targetPositionX: number, targetPositionY: number, selectedSelectableIds: string[]) {
         let segment = this.findSegmentNodeById(segmentId);
         if (!segment) {return;}
-        if (segment === this.segmentNode) {
-            if (selectedSelectableIds.includes(this.id + "SourceNode")) {
-                return;
-            }
+        const isFirst = segment === this.segmentNode;
+        if (isFirst && !selectedSelectableIds.includes(this.id + "SourceNode")) {
             if (segment.orientation === "Horizontal" && this.sourceY !== targetPositionY) {
                 segment.xOrY = targetPositionY;
                 let newSegment: SegmentNode = {
@@ -628,8 +629,9 @@ export class Link {
                 };
                 this.segmentNode = newSegment;
             }
-        } 
-        else if (this.targetNodes[segment.id]) {
+        }
+        // The only segment of a link is the first and the last one
+        if (this.targetNodes[segment.id]) {
             if (selectedSelectableIds.includes(segment.id + "TargetNode")) {
                 return;
             }
@@ -657,7 +659,7 @@ export class Link {
                 delete this.targetNodes[segment.id];
             }
         }
-        else {
+        else if (!isFirst) {
             if (segment.orientation === "Horizontal") {
                 segment.xOrY = targetPositionY;
             } else {
@@ -714,15 +716,14 @@ export class Link {
                     children: []
                 };
                 const newSegmentNode2: SegmentNode = {
-                    id: getNonce(),
+                    id: this.segmentNode.id, // The target keeps its id, so it is still selected
                     orientation: "Horizontal",
                     xOrY: this.targetNodes[this.segmentNode.id].y,
                     children: []
                 };
                 newSegmentNode1.children.push(newSegmentNode2);
                 this.segmentNode.children.push(newSegmentNode1);
-                this.targetNodes[newSegmentNode2.id] = this.targetNodes[this.segmentNode.id];
-                delete this.targetNodes[this.segmentNode.id];
+                this.segmentNode.id = getNonce();
             } 
             else if (this.segmentNode.orientation === "Vertical" && this.sourceX !== this.targetNodes[this.segmentNode.id].x) {
                 log.debug("Creating vertical dog leg");
@@ -734,20 +735,19 @@ export class Link {
                     children: []
                 };
                 const newSegmentNode2: SegmentNode = {
-                    id: getNonce(),
+                    id: this.segmentNode.id, // The target keeps its id, so it is still selected
                     orientation: "Vertical",
                     xOrY: this.targetNodes[this.segmentNode.id].x,
                     children: []
                 };
                 newSegmentNode1.children.push(newSegmentNode2);
                 this.segmentNode.children.push(newSegmentNode1);
-                this.targetNodes[newSegmentNode2.id] = this.targetNodes[this.segmentNode.id];
-                delete this.targetNodes[this.segmentNode.id];
+                this.segmentNode.id = getNonce();
             }
         }
     }
 
-    moveTargetNode(segmentId: IdType, x: number, y: number) {
+    moveTargetNode(segmentId: IdType, x: number, y: number, selectedSelectableIds: string[] = []) {
         log.debug(() => `Moving link target node: ${this.id} segment: ${segmentId} to x: ${x} y: ${y}`);
         const targetNode = this.targetNodes[segmentId];
         if (!targetNode) {
@@ -788,6 +788,9 @@ export class Link {
                 segment.orientation = "Horizontal";
                 segment.xOrY = y;
             }
+        } else if (segment === this.segmentNode) {
+            // It also starts at the source, so it can need more segments
+            this.moveSourceNode(this.sourceX, this.sourceY, selectedSelectableIds);
         } else if (segment.orientation === "Horizontal" && segment.xOrY !== y) {
             segment.xOrY = y;
         } else if (segment.orientation === "Vertical" && segment.xOrY !== x) {
@@ -795,10 +798,60 @@ export class Link {
         }
     }
 
+    // If the link arrives at an input port sideways, adds a segment that enters the block straight. The target keeps its id.
+    enterInputPort(segmentId: IdType, blockRotation: Rotation) {
+        const last = this.findSegmentNodeById(segmentId);
+        const target = this.targetNodes[segmentId];
+        const start = this.getLimitsOfSegment(segmentId)?.before;
+        const entryOrientation: Orientation = blockRotation % 180 === 0 ? "Horizontal" : "Vertical";
+        if (!last || !target || !start || last.orientation === entryOrientation) {return;}
+
+        const entersHorizontally = entryOrientation === "Horizontal";
+        // The input ports are on the left without rotation, and then on the top, the right and the bottom
+        const outwards = blockRotation === 0 || blockRotation === 90 ? -PORT_ENTRY_LENGTH : PORT_ENTRY_LENGTH;
+        const approach: SegmentNode = {
+            id: getNonce(),
+            orientation: last.orientation,
+            xOrY: (entersHorizontally ? target.x : target.y) + outwards,
+            children: [last]
+        };
+
+        const parent = this.findParentSegmentNode(segmentId);
+        let replacement = approach;
+        if (!parent || parent.orientation === last.orientation) {
+            // The previous part is in the same line, so it can not follow the approach segment when it moves to the side
+            const middle: SegmentNode = {
+                id: getNonce(),
+                orientation: entryOrientation,
+                xOrY: entersHorizontally ? (start.y + target.y) / 2 : (start.x + target.x) / 2,
+                children: [approach]
+            };
+            replacement = { id: getNonce(), orientation: last.orientation, xOrY: entersHorizontally ? start.x : start.y, children: [middle] };
+        }
+        if (parent) {
+            parent.children = parent.children.map(child => child === last ? replacement : child);
+        } else {
+            this.segmentNode = replacement;
+        }
+
+        last.orientation = entryOrientation;
+        last.xOrY = entersHorizontally ? target.y : target.x;
+    }
+
     insertLinkBranch(mergedLink: Link, segmentId: string, mergeX: number, mergeY: number) {
         const segment = this.findSegmentNodeById(segmentId);
         if (!segment) {
             log.warn(`Segment ${segmentId} not found in link ${this.id}`);
+            return;
+        }
+
+        const end = this.targetNodes[segmentId];
+        if (end?.targetId === "undefined" && Math.hypot(end.x - mergeX, end.y - mergeY) <= 10) {
+            // At the free end of this link the other one is its continuation, not a branch
+            mergedLink.moveSourceNode(end.x, end.y, []);
+            delete this.targetNodes[segmentId];
+            segment.children = [mergedLink.segmentNode];
+            Object.assign(this.targetNodes, mergedLink.targetNodes);
             return;
         }
 
@@ -924,13 +977,13 @@ export class Link {
             if (node.orientation === "Horizontal") {
                 // Horizontal -> Vertical
                 const distance = node.xOrY - centralY;
-                const newXOrY = rotationDirection === "clockwise" ? centralX + distance : centralX - distance;
+                const newXOrY = rotationDirection === "clockwise" ? centralX - distance : centralX + distance;
                 node.orientation = "Vertical";
                 node.xOrY = newXOrY;
             } else {
                 // Vertical -> Horizontal
                 const distance = node.xOrY - centralX;
-                const newXOrY = rotationDirection === "clockwise" ? centralY - distance : centralY + distance;
+                const newXOrY = rotationDirection === "clockwise" ? centralY + distance : centralY - distance;
                 node.orientation = "Horizontal";
                 node.xOrY = newXOrY;
             }
@@ -945,15 +998,15 @@ export class Link {
             const deltaX = this.sourceX - centralX;
             const deltaY = this.sourceY - centralY;
 
-            this.sourceX = rotationDirection === "clockwise" ? centralX + deltaY : centralX - deltaY;
-            this.sourceY = rotationDirection === "clockwise" ? centralY - deltaX : centralY + deltaX;
+            this.sourceX = rotationDirection === "clockwise" ? centralX - deltaY : centralX + deltaY;
+            this.sourceY = rotationDirection === "clockwise" ? centralY + deltaX : centralY - deltaX;
 
             for (const targetInfo of Object.values(this.targetNodes)) {
                 const tDeltaX = targetInfo.x - centralX;
                 const tDeltaY = targetInfo.y - centralY;
 
-                targetInfo.x = rotationDirection === "clockwise" ? centralX + tDeltaY : centralX - tDeltaY;
-                targetInfo.y = rotationDirection === "clockwise" ? centralY - tDeltaX : centralY + tDeltaX;  
+                targetInfo.x = rotationDirection === "clockwise" ? centralX - tDeltaY : centralX + tDeltaY;
+                targetInfo.y = rotationDirection === "clockwise" ? centralY + tDeltaX : centralY - tDeltaX;  
             }
         }
     }

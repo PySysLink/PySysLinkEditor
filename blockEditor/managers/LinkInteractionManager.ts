@@ -121,6 +121,21 @@ export class LinkInteractionManager extends ElementManager {
         return newLink;
     }
 
+    // To be called when the mouse starts to drag the end of a new link or branch, as a click does not give it any length
+    private deleteIfNotDragged(linkId: IdType, segmentId: IdType): void {
+        const getEnds = () => {
+            const link = this.communicationManager.getLocalJson()?.links?.find(l => l.id === linkId);
+            const target = link?.targetNodes[segmentId];
+            return target && JSON.stringify([link.sourceX, link.sourceY, target.x, target.y]);
+        };
+        const start = getEnds();
+        document.addEventListener('mouseup', () => {
+            if (start && getEnds() === start) {
+                this.communicationManager.deleteLinkFromSegment(linkId, segmentId);
+            }
+        }, { once: true });
+    }
+
     private onMouseDownOnPort = (elementId: IdType, e: any, portType: "input" | "output", portIndex: number): void => {
         if (e.button !== 0) {
             return;
@@ -160,6 +175,7 @@ export class LinkInteractionManager extends ElementManager {
                 newLink.sourceNode.addOnDeleteCallback(() => newLink?.delete(this.communicationManager, newLinkData.segmentNode.id));
                 newLink.targetNodes.forEach(targetNode => targetNode.addOnDeleteCallback(() => newLink?.delete(this.communicationManager, newLinkData.segmentNode.id)));
 
+                this.deleteIfNotDragged(newLinkData.id, newLinkData.segmentNode.id);
                 if (portType === "input") {
                     this.selectableManager.addCallbackToSelectable(newLink.sourceNode);
                     newLink.sourceNode.unselect();
@@ -191,10 +207,6 @@ export class LinkInteractionManager extends ElementManager {
             this.linksSvg.classList.add('links');
         }
 
-        while (this.linksSvg.firstChild) {
-            this.linksSvg.removeChild(this.linksSvg.firstChild);
-        }
-
         this.updateLinksSvgViewport();
         this.linksSvg.style.transform = this.canvas.style.transform; // Match the canvas transform (e.g., scale)
 
@@ -213,8 +225,9 @@ export class LinkInteractionManager extends ElementManager {
             }
         });
 
-        // this.links.forEach(link => link.removeFromSvg(this.linksSvg));
         this.links.forEach(link => link.updateFromJson(json, this.communicationManager));
+        // The previous elements, and the ones of the new links, have been replaced by the update
+        this.linksSvg.replaceChildren();
         this.links.forEach(link => link.addToSvg(this.linksSvg));
 
         this.highlightNodesNearPorts();
@@ -280,25 +293,7 @@ export class LinkInteractionManager extends ElementManager {
 
 
     public getSelectedLinks(): LinkVisual[] {
-        var result: LinkVisual[] = [];
-        this.links.forEach(link => {
-            for (let segment of link.segments) {
-                if (segment.isSelected()) {
-                    result.push(link);
-                    break;
-                }
-            }
-            for (let node of link.junctionNodes) {
-                if (node.isSelected()) {
-                    result.push(link);
-                    break;
-                }
-            }
-            if (link.sourceNode.isSelected() || link.targetNodes.some(targetNode => targetNode.isSelected())) {
-                result.push(link);
-            }
-        });
-        return result;
+        return this.links.filter(link => link.getParts().some(part => part.isSelected()));
     }
 
     public deleteLink = (link: LinkVisual): void => {
@@ -428,6 +423,7 @@ export class LinkInteractionManager extends ElementManager {
                 }
                 log.debug(() => `Found target node: ${targetNode}`);
                 
+                this.deleteIfNotDragged(link.id, targetNode.segmentId);
                 this.selectableManager.addCallbackToSelectable(targetNode);
                 targetNode.unselect();
                 targetNode.triggerOnMouseDown(e.clientX, e.clientY);  
@@ -467,6 +463,7 @@ export class LinkInteractionManager extends ElementManager {
                 }
                 log.debug(() => `Found target node: ${targetNode}`);
                 
+                this.deleteIfNotDragged(link.id, targetNode.segmentId);
                 this.selectableManager.addCallbackToSelectable(targetNode);
                 targetNode.unselect();
                 targetNode.triggerOnMouseDown(e.clientX, e.clientY);  

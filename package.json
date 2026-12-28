@@ -48,7 +48,13 @@
       "properties": {
         "pysyslink.log.level": {
           "type": "string",
-          "enum": ["silent", "error", "warning", "verbose", "extra-verbose"],
+          "enum": [
+            "silent",
+            "error",
+            "warning",
+            "verbose",
+            "extra-verbose"
+          ],
           "enumDescriptions": [
             "No messages",
             "Only the errors",
@@ -96,9 +102,12 @@
     "watch": "tsc -w -p tsconfig.server.json & webpack --watch",
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src",
-    "test": "vscode-test"
+    "test": "vscode-test",
+    "test:unit": "vitest run",
+    "test:browser": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/mocha": "^10.0.10",
     "@types/node": "^20.19.9",
     "@types/vscode": "^1.99.0",
@@ -109,12 +118,15 @@
     "@vscode/test-electron": "^2.4.1",
     "copy-webpack-plugin": "^13.0.0",
     "css-loader": "^7.1.5",
+    "esbuild": "^0.28.2",
     "eslint": "^9.23.0",
+    "fast-check": "^5.0.1",
     "monaco-editor": "^0.58.0",
     "monaco-editor-webpack-plugin": "^7.1.1",
     "style-loader": "^4.0.0",
     "ts-loader": "^9.5.2",
     "typescript": "^5.8.2",
+    "vitest": "^3.2.7",
     "webpack": "^5.99.7",
     "webpack-cli": "^6.0.1"
   },

@@ -16,4 +16,7 @@ __pycache__/
 node_modules/
 .debug_root/
 build/
+tests/
+test-report/
+vitest.config.mts
 *.loc

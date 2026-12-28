@@ -52,6 +52,7 @@ body {
 }
 
 .canvas-container {
+    user-select: none; /* Dragging a link would select the labels of the blocks */
     flex: 1;
     min-width: 0;
     min-height: 0;
@@ -583,7 +584,22 @@ body {
     fill: var(--pysyslink-link);
 }
 
-.source-node.port-connected,
+.source-dot {
+    r: 5;
+    pointer-events: none;
+}
+
+.source-grab {
+    r: 5;
+    fill: transparent;
+    stroke: none;
+}
+
+/* It is only seen with the mouse over it, but it can be always selected */
+.source-node.port-connected:not(:hover, .selected) {
+    fill: transparent;
+}
+
 .input-port.port-connected::before,
 .output-port.port-connected::before {
     display: none;

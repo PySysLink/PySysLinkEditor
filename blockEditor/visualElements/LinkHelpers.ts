@@ -9,6 +9,8 @@ import { getLogger } from '../../shared/Log';
 
 const log = getLogger('links');
 
+const CONNECTED_SOURCE_GRAB_DISTANCE = 9;
+
 export class LinkNode extends Copiable implements Movable {
     id: string;
     getNeighboringSegmentsToNode: (nodeId: IdType) => { before: LinkSegment; after: LinkSegment; } | undefined;
@@ -152,12 +154,33 @@ export class SourceNode extends LinkNode implements Movable {
         this.nodeElement.classList.add('source-node');
     }
 
+    // The dot is at the end of the link, and an invisible circle is what the mouse finds
+    protected createNodeElement(): SVGElement {
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        for (const name of ["source-dot", "source-grab"]) {
+            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            circle.classList.add(name);
+            group.appendChild(circle);
+        }
+        return group;
+    }
+
     public updateFromJson(json: JsonData, communicationManager: CommunicationManager): void {
         const linkData = json.links?.find(link => link.id === this.linkId);
 
         if (linkData) {
-            this.getElement().setAttribute("cx", String(linkData.sourceX));
-            this.getElement().setAttribute("cy", String(linkData.sourceY));
+            // At a port it is grabbed from outside of the block, as its border is for resizing
+            const block = [...(json.blocks ?? []), ...(json.subsystems ?? [])].find(candidate => candidate.id === linkData.sourceId);
+            const angle = (block?.rotation ?? 0) * Math.PI / 180;
+            // While it is dragged away it still has its block, but it is not at the port
+            const port = communicationManager.getPortPosition(linkData.sourceId, "output", linkData.sourcePort);
+            const isAtPort = port?.x === linkData.sourceX && port?.y === linkData.sourceY;
+            const distance = isAtPort ? CONNECTED_SOURCE_GRAB_DISTANCE : 0;
+            const [dot, grab] = Array.from(this.getElement().children);
+            dot.setAttribute("cx", String(linkData.sourceX));
+            dot.setAttribute("cy", String(linkData.sourceY));
+            grab.setAttribute("cx", String(linkData.sourceX + Math.round(Math.cos(angle)) * distance));
+            grab.setAttribute("cy", String(linkData.sourceY + Math.round(Math.sin(angle)) * distance));
             this.nodeElement.classList.toggle(
                 "port-connected",
                 linkData.sourceId !== "undefined" && linkData.sourcePort >= 0
@@ -309,31 +332,13 @@ export class TargetNode extends LinkNode implements Movable {
             parent = communicationManager.findParentSegmentNode(this.linkId, parent.id);
         }
 
-        if (!parent) {
-            const linkData = json.links?.find(link => link.id === this.linkId);
-            if (!linkData) {return;}
-            // No parent? Fallback to source position
-            if (position.x < linkData.sourceX) {
-                this.setArrowDirection("left");
-            } else {
-                this.setArrowDirection("right");
-            }
-            return;
-        }
-
-        // Direction is determined by parent orientation and relative position
-        if (parent.orientation === "Vertical") {
-            if (position.x < parent.xOrY) {
-                this.setArrowDirection("left");
-            } else {
-                this.setArrowDirection("right");
-            }
-        } else { // Vertical
-            if (position.y < parent.xOrY) {
-                this.setArrowDirection("up");
-            } else {
-                this.setArrowDirection("down");
-            }
+        // Without another segment before, it comes from the source
+        const linkData = json.links?.find(link => link.id === this.linkId);
+        if (!linkData) {return;}
+        if (segmentNode.orientation === "Horizontal") {
+            this.setArrowDirection(position.x < (parent?.xOrY ?? linkData.sourceX) ? "left" : "right");
+        } else {
+            this.setArrowDirection(position.y < (parent?.xOrY ?? linkData.sourceY) ? "up" : "down");
         }
     }
 

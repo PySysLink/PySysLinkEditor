@@ -7,7 +7,8 @@ import { isRotatable, RotationDirection } from "../interfaces/Rotatable";
 import { Copiable } from "../interfaces/Copiable";
 import { getCanvasOrigin, getNonce } from "../../shared/util";
 import { ElementManager } from "../interfaces/ElementManager";
-import { collectIdsInLinkData } from "../../shared/Link";
+import { LinkJson } from "../../shared/Link";
+import { deleteBlockFromJson, moveLink } from "../../shared/JsonManager";
 import { LinkInteractionManager } from "../managers/LinkInteractionManager";
 import { isResizeable, Resizeable, ResizeMode } from "../interfaces/Resizeable";
 import { getLogger } from '../../shared/Log';
@@ -32,6 +33,8 @@ export class SelectableManager extends ElementManager {
 
     private initialPositionOfEachMovable: Map<IdType, { x: number; y: number }> = new Map();
 
+    private linksAtDragStart: LinkJson[] = [];
+
     private dragStartX = 0;
     private dragStartY = 0;
 
@@ -40,7 +43,6 @@ export class SelectableManager extends ElementManager {
 
     private pendingRotations = 0;
     private rotationTimer: number | null = null;
-    private pendingRotationDirection: RotationDirection = "clockwise";
 
     private currentMousePositionX = 0;
     private currentMousePositionY = 0;
@@ -118,16 +120,16 @@ export class SelectableManager extends ElementManager {
             e.preventDefault(); // prevent browser refresh
             e.stopPropagation(); // prevent event from bubbling up
 
-            // remember direction of this keypress (Shift => counterclockwise)
-            this.pendingRotationDirection = e.shiftKey ? "counterClockwise" : "clockwise";
-
-            this.pendingRotations++;
+            // Shift => counterclockwise, that cancels a clockwise one
+            this.pendingRotations += e.shiftKey ? -1 : 1;
             if (this.rotationTimer !== null) {
                 clearTimeout(this.rotationTimer);
             }
 
             this.rotationTimer = window.setTimeout(() => {
-                this.rotateSelectables(this.pendingRotationDirection);
+                const direction = this.pendingRotations < 0 ? "counterClockwise" : "clockwise";
+                this.pendingRotations = Math.abs(this.pendingRotations);
+                this.rotateSelectables(direction);
                 this.pendingRotations = 0;
                 this.rotationTimer = null;
             }, 300); 
@@ -142,6 +144,7 @@ export class SelectableManager extends ElementManager {
         this.snapAppliedTotalX = 0;
         this.snapAppliedTotalY = 0;
 
+        this.linksAtDragStart = structuredClone(this.communicationManager.getLocalJson()?.links ?? []);
         this.initialPositionOfEachMovable.clear();
         this.getSelectableList().forEach(selectable => {
             if (isMovable(selectable)) {
@@ -410,10 +413,28 @@ export class SelectableManager extends ElementManager {
         });
     };
 
+    // Their blocks are moved one by one, and that changes the shape of the links between them. This replaces them by the ones
+    // at the start of the drag, moved by the total distance.
+    private moveCompleteLinks(totalX: number, totalY: number): void {
+        const json = this.communicationManager.getLocalJson();
+        if (json) {
+            const links = json.links?.map(link => {
+                const visual = this.linkInteractionManager?.links.find(l => l.id === link.id);
+                const start = this.linksAtDragStart.find(l => l.id === link.id);
+                return start && visual?.getParts().every(part => part.isSelected()) ? moveLink(start, totalX, totalY) : link;
+            });
+            this.communicationManager.setLocalJson({ ...json, links });
+        }
+    }
+
     private moveAllSelectables(scaledDeltaX: number, scaledDeltaY: number): void {
         let selectedSelectables = this.getSelectedSelectables();
         this.communicationManager.freezeLocalJsonCallback();
         this.communicationManager.freezeLinkUpdates();
+
+        this.snapAppliedTotalX += scaledDeltaX;
+        this.snapAppliedTotalY += scaledDeltaY;
+        let [totalX, totalY] = [this.snapAppliedTotalX, this.snapAppliedTotalY];
 
         if (!this.snappingToGrid) {
             selectedSelectables.forEach(selectable => {
@@ -422,31 +443,20 @@ export class SelectableManager extends ElementManager {
                 }
             });
         } else {
-            
-            this.snapAppliedTotalX += scaledDeltaX;
-            this.snapAppliedTotalY += scaledDeltaY;
+            // Only the first element goes to the grid, and the other ones move the same distance to keep the shape
+            const reference = selectedSelectables.map(s => this.initialPositionOfEachMovable.get(s.getId())).find(position => position);
+            const snap = (start: number, delta: number) => Math.round((start + delta) / this.GRID_SIZE) * this.GRID_SIZE - start;
+            totalX = snap(reference?.x ?? 0, this.snapAppliedTotalX);
+            totalY = snap(reference?.y ?? 0, this.snapAppliedTotalY);
 
             selectedSelectables.forEach(selectable => {
-                if (isMovable(selectable)) {
-                    const currentPosition = selectable.getPosition(this.communicationManager);
-                    const initialPosition = this.initialPositionOfEachMovable.get(selectable.getId());
-                    let expectedPosition : {x: number, y: number} | undefined = undefined;
-                    if (currentPosition && initialPosition) {
-                        expectedPosition = {
-                            x: initialPosition.x + this.snapAppliedTotalX,
-                            y: initialPosition.y + this.snapAppliedTotalY
-                        };
-                    }
-                    if (expectedPosition) {
-                        const expectedPositionRoundedX = Math.round(expectedPosition.x / this.GRID_SIZE) * this.GRID_SIZE;
-                        const expectedPositionRoundedY = Math.round(expectedPosition.y / this.GRID_SIZE) * this.GRID_SIZE;
-
-                        selectable.moveTo(expectedPositionRoundedX, expectedPositionRoundedY, this.communicationManager, selectedSelectables);
-                        log.debug(() => `Expected position during snap move: ${expectedPosition.x}, ${expectedPosition.y}`);
-                    }
+                const initialPosition = this.initialPositionOfEachMovable.get(selectable.getId());
+                if (isMovable(selectable) && initialPosition) {
+                    selectable.moveTo(initialPosition.x + totalX, initialPosition.y + totalY, this.communicationManager, selectedSelectables);
                 }
             });
         }
+        this.moveCompleteLinks(totalX, totalY);
 
         this.communicationManager.unfreezeLinkUpdates(false);
         this.communicationManager.unfreezeLocalJsonCallback();
@@ -455,23 +465,24 @@ export class SelectableManager extends ElementManager {
     public rotateSelectables(rotationDirection: RotationDirection): void {
         this.communicationManager.freeze();
         while (this.pendingRotations > 0) {
-            let centerPosition = { x: 0, y: 0 };
-            let count = 0;
+            const positions: { x: number, y: number }[] = [];
 
             log.debug(`Rotate selectables`);
             const selectedSelectables = this.getSelectedSelectables();
 
             this.communicationManager.freezeLinkUpdates();
+            this.communicationManager.freezeLocalJsonCallback();
+            const links = structuredClone(this.communicationManager.getLocalJson()?.links);
 
             selectedSelectables.forEach(selectable => {
                 if (isMovable(selectable)) {
                     const position = selectable.getPositionForRotation(this.communicationManager);
                     if (position) {
-                        centerPosition.x += position.x; 
-                        centerPosition.y += position.y; 
-                        count++;
+                        positions.push(position);
                     }
                 }
+            });
+            selectedSelectables.forEach(selectable => {
                 if (isRotatable(selectable)) {
                     if (rotationDirection === "counterClockwise") {
                         selectable.rotateCounterClockwise(this.communicationManager, selectedSelectables);
@@ -481,9 +492,9 @@ export class SelectableManager extends ElementManager {
                 }
             });
 
-            if (count > 0) {
-                centerPosition.x /= count;
-                centerPosition.y /= count;
+            if (positions.length > 0) {
+                const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
+                const centerPosition = { x: middle(positions.map(p => p.x)), y: middle(positions.map(p => p.y)) };
 
                 log.debug(() => `Center position for rotation: ${centerPosition.x}, ${centerPosition.y}`);
 
@@ -497,6 +508,8 @@ export class SelectableManager extends ElementManager {
                     }
                 });
 
+                // The blocks have moved the ends of the links one by one, but they have to rotate with their original shape
+                this.communicationManager.setLocalJson({ ...this.communicationManager.getLocalJson()!, links });
                 this.rotationCallbacks.forEach(callback => {
                     callback(rotationDirection, centerPosition.x, centerPosition.y, selectedSelectables.map(s => s.getId()));
                 });
@@ -504,6 +517,7 @@ export class SelectableManager extends ElementManager {
                 this.communicationManager.updateLinksSourceTargetPosition(selectedSelectables.map(s => s.getId()), true);
             }
 
+            this.communicationManager.unfreezeLocalJsonCallback();
             this.communicationManager.unfreezeLinkUpdates();
 
             this.pendingRotations--;
@@ -772,9 +786,7 @@ export class SelectableManager extends ElementManager {
         navigator.clipboard.writeText(JSON.stringify(payload, null, 2));    
     }
 
-    private idsToSelectAndMove: IdType[] | undefined = undefined;
-    private movementDeltaForSelectablesX = 0;
-    private movementDeltaForSelectablesY = 0;
+    private idsToSelect: IdType[] | undefined = undefined;
 
     private async pasteFromClipboard() {
         const payloadText = await navigator.clipboard.readText(); 
@@ -782,18 +794,28 @@ export class SelectableManager extends ElementManager {
 
         const dataReplacedIds = this.replaceIdsInJson(payload.data, payload.idsToReplace);
         
-        this.idsToSelectAndMove = [];
-        dataReplacedIds.blocks?.forEach(b => this.idsToSelectAndMove?.push(b.id));
-        dataReplacedIds.links?.forEach(l => this.idsToSelectAndMove?.push(l.id));
-        dataReplacedIds.subsystems?.forEach(s => this.idsToSelectAndMove?.push(s.id));
+        this.idsToSelect = [];
+        dataReplacedIds.blocks?.forEach(b => this.idsToSelect?.push(b.id));
+        dataReplacedIds.links?.forEach(l => this.idsToSelect?.push(l.id));
+        dataReplacedIds.subsystems?.forEach(s => this.idsToSelect?.push(s.id));
+
+        // The ends of the links that were connected to blocks that were not copied are free
+        const pastedIds = [...(dataReplacedIds.blocks ?? []), ...(dataReplacedIds.subsystems ?? [])].map(element => element.id);
+        dataReplacedIds.links?.flatMap(link => [link.sourceId, ...Object.values(link.targetNodes).map(target => target.targetId)])
+            .filter(id => !pastedIds.includes(id))
+            .forEach(id => deleteBlockFromJson(dataReplacedIds, id));
 
         const canvasPosition = this.computeCanvasPosition(this.currentMousePositionX, this.currentMousePositionY);
-        this.movementDeltaForSelectablesX = canvasPosition.x - payload.center.x;
-        this.movementDeltaForSelectablesY = canvasPosition.y - payload.center.y;
+        const snap = (delta: number) => this.snappingToGrid ? Math.round(delta / this.GRID_SIZE) * this.GRID_SIZE : delta;
+        const [deltaX, deltaY] = [snap(canvasPosition.x - payload.center.x), snap(canvasPosition.y - payload.center.y)];
+        [...(dataReplacedIds.blocks ?? []), ...(dataReplacedIds.subsystems ?? [])].forEach(element => {
+            element.x += deltaX;
+            element.y += deltaY;
+        });
+        dataReplacedIds.links = dataReplacedIds.links?.map(link => moveLink(link, deltaX, deltaY));
 
         log.debug(() => `currentMousePositionX: ${this.currentMousePositionX }`);
         log.debug(() => `this.getZoomLevelReal(): ${this.getZoomLevelReal()}`);
-        log.debug(() => `movementDeltaForSelectablesX: ${this.movementDeltaForSelectablesX}`);
         this.unselectAll();
 
         this.communicationManager.freeze();
@@ -819,45 +841,26 @@ export class SelectableManager extends ElementManager {
     }
 
     updateFromJson(json: JsonData): void {
-        if (this.idsToSelectAndMove)
+        if (this.idsToSelect)
         {
             this.unselectAll();
             this.getSelectableList().forEach(selectable => 
             {
-                if (this.idsToSelectAndMove?.includes(selectable.getId())) {
+                if (this.idsToSelect?.includes(selectable.getId())) {
                     selectable.select();
                 }
             });
 
-            log.debug(() => `idsToSelectAndMove: ${this.idsToSelectAndMove}`);
+            log.debug(() => `idsToSelect: ${this.idsToSelect}`);
             log.debug(() => `link id-s available: ${this.linkInteractionManager?.links.map(link => link.id)}`);
             
             this.linkInteractionManager?.links.forEach(link => {
-                if (this.idsToSelectAndMove?.includes(link.id)) {
+                if (this.idsToSelect?.includes(link.id)) {
                     link.selectNodesAndSegments();
                 }
             });
 
-            this.idsToSelectAndMove = undefined;
-
-            let selectedSelectables = this.getSelectedSelectables();
-            log.debug(() => `Selected selectables after paste: ${selectedSelectables.map(selectable => selectable.getId())}`);
-            selectedSelectables.forEach(selectable =>
-            {
-                if (isMovable(selectable)) {
-                    if (!this.snappingToGrid) {
-                        selectable.moveDelta(this.movementDeltaForSelectablesX, this.movementDeltaForSelectablesY, this.communicationManager, selectedSelectables);
-                    }
-                    else {
-                        const snappedMovementDeltaForSelectablesX = Math.round(this.movementDeltaForSelectablesX / this.GRID_SIZE) * this.GRID_SIZE;
-                        const snappedMovementDeltaForSelectablesY = Math.round(this.movementDeltaForSelectablesY / this.GRID_SIZE) * this.GRID_SIZE;
-                        selectable.moveDelta(snappedMovementDeltaForSelectablesX, snappedMovementDeltaForSelectablesY, this.communicationManager, selectedSelectables);
-                    }
-                } 
-            });
-
-            log.debug(() => `Selected selectables now: ${this.getSelectedSelectables().map(selectable => selectable.getId())}`);
-
+            this.idsToSelect = undefined;
         }
     }
 }

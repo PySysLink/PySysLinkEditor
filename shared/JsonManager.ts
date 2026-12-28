@@ -271,7 +271,7 @@ export function moveBlockInJson(json: JsonData, blockId: IdType, x: number, y: n
         })
     };
 
-    if (previousX && previousY && (previousX !== x || previousY !== y)) {
+    if (previousX !== undefined && previousY !== undefined && (previousX !== x || previousY !== y)) {
         log.debug(() => `Calling updateLinksSourceTargetPosition after moving block ${blockId}`);
         log.debug(() => `Previous position: (${previousX}, ${previousY}), New position: (${x}, ${y})`);
         updatedJson = updateLinksSourceTargetPosition(updatedJson, selectedSelectableIds, removeColinear);
@@ -298,7 +298,7 @@ export function moveSubsystemInJson(json: JsonData, subsystemId: IdType, x: numb
         })
     };
 
-    if (previousX && previousY && (previousX !== x || previousY !== y)) {
+    if (previousX !== undefined && previousY !== undefined && (previousX !== x || previousY !== y)) {
         log.debug(() => `Calling updateLinksSourceTargetPosition after moving subsystem ${subsystemId}`);
         log.debug(() => `Previous position: (${previousX}, ${previousY}), New position: (${x}, ${y})`);
         updatedJson = updateLinksSourceTargetPosition(updatedJson, selectedSelectableIds, removeColinear);
@@ -413,6 +413,16 @@ export function rotateLink(json: JsonData, linkId: string, rotationDirection: st
 }
 
 
+// The segment of a target can change when the link is updated for the previous one
+function* currentTargets(link: LinkJson): Generator<[IdType, TargetNodeInfo]> {
+    for (const targetInfo of Object.values(link.targetNodes)) {
+        const segmentId = Object.keys(link.targetNodes).find(id => link.targetNodes[id] === targetInfo);
+        if (segmentId) {
+            yield [segmentId, targetInfo];
+        }
+    }
+}
+
 export function updatePortAttachment(json: JsonData, selectedSelectableIds: IdType[]): JsonData {
     log.debug("Attaching all links to ports...");
     let updatedJson = json;
@@ -430,7 +440,7 @@ export function updatePortAttachment(json: JsonData, selectedSelectableIds: IdTy
             }
         } else {
             log.debug(() => `No source position found for link source: ${link.id}`);
-            let port = checkIfPortInPosition(json, link.sourceX, link.sourceY, 10);
+            let port = checkIfPortInPosition(json, link.sourceX, link.sourceY, 10, 'output');
 
             if (port && port.portType === "output") {
                 let portPosition = getPortPosition(json, port.blockId, port.portType, port.portIndex);
@@ -447,9 +457,7 @@ export function updatePortAttachment(json: JsonData, selectedSelectableIds: IdTy
             }
         }
         log.debug(() => `Processing link targets for link: ${link.id}`);
-        for (const segmentId in link.targetNodes) {
-            let targetInfo = link.targetNodes[segmentId];
-            if (!targetInfo) {continue;}
+        for (const [segmentId, targetInfo] of currentTargets(link)) {
             log.debug(() => `Processing link target: ${link.id}, segmentId: ${segmentId}, x: ${targetInfo.x}, y: ${targetInfo.y}`);
             const targetPosition = getPortPosition(updatedJson, targetInfo.targetId, "input", targetInfo.port);
             if (targetPosition) {
@@ -463,7 +471,7 @@ export function updatePortAttachment(json: JsonData, selectedSelectableIds: IdTy
             }
             else {
                 log.debug(() => `No target position found for link target: ${link.id}, segmentId: ${segmentId}`);
-                let port = checkIfPortInPosition(json, link.targetNodes[segmentId].x, link.targetNodes[segmentId].y, 10);
+                let port = checkIfPortInPosition(json, link.targetNodes[segmentId].x, link.targetNodes[segmentId].y, 10, 'input');
 
                 if (port && port.portType === "input") {
                     let portPosition = getPortPosition(json, port.blockId, port.portType, port.portIndex);
@@ -504,7 +512,7 @@ export function createNewChildLinkFromNode(json: JsonData, linkId: IdType, previ
         let link = new Link(linkJson);
         let segmentNodes = link.createNewChildLinkFromNode(previousSegmentId, nextSegmentId);
         if (!segmentNodes) {return [json, undefined];}
-        linkJson = link.toJson();
+        linkJson = link.toJson(false); // The new branch does not have length yet, and it would be removed
         let newJson = updateLinkInJson(json, linkJson);
         return [newJson, segmentNodes.map(sn => sn.id)];
     }
@@ -517,7 +525,7 @@ export function createNewChildLinkFromSegment(json: JsonData, linkId: IdType, se
         let link = new Link(linkJson);
         let segmentNodes = link.createNewChildLinkFromSegment(linkId, segmentId, clickX, clickY);
         if (!segmentNodes) {return [json, undefined];}
-        linkJson = link.toJson();
+        linkJson = link.toJson(false); // The new branch does not have length yet, and it would be removed
         let newJson = updateLinkInJson(json, linkJson);
         return [newJson, segmentNodes.map(sn => sn.id)];
     }
@@ -617,8 +625,7 @@ export function updateLinksSourceTargetPosition(json: JsonData, selectedSelectab
         if (sourcePosition) {
             updatedJson = moveSourceNode(updatedJson, link.id, sourcePosition.x, sourcePosition.y, selectedSelectableIds, false, removeColinear, true);
         }
-        for (const segmentId in link.targetNodes) {
-            let targetInfo = link.targetNodes[segmentId];
+        for (const [segmentId, targetInfo] of currentTargets(link)) {
             const targetPosition = getPortPosition(updatedJson, targetInfo.targetId, "input", targetInfo.port);
             if (targetPosition) {
                 updatedJson = moveTargetNode(updatedJson, link.id, segmentId, targetPosition.x, targetPosition.y, selectedSelectableIds, false, removeColinear, true);
@@ -669,85 +676,42 @@ function moveFullSegmentNode(node: SegmentNode, deltaX: number, deltaY: number):
     };
 }
 
-export function moveLinkDelta(
-    json: JsonData,
-    linkId: IdType,
-    deltaX: number,
-    deltaY: number
-): JsonData {
+export function moveLink(link: LinkJson, deltaX: number, deltaY: number): LinkJson {
+    const targetNodes: LinkJson["targetNodes"] = {};
+    for (const [segmentId, target] of Object.entries(link.targetNodes)) {
+        targetNodes[segmentId] = { ...target, x: target.x + deltaX, y: target.y + deltaY };
+    }
     return {
-        ...json,
-        links: json.links?.map(link => {
-            if (link.id !== linkId) {return link;}
-
-            // Move target nodes
-            const updatedTargetNodes: { [segmentId: string]: TargetNodeInfo } = {};
-            for (const segmentId in link.targetNodes) {
-                const targetInfo = link.targetNodes[segmentId];
-                updatedTargetNodes[segmentId] = {
-                    ...targetInfo,
-                    x: targetInfo.x + deltaX,
-                    y: targetInfo.y + deltaY
-                };
-            }
-
-            return {
-                ...link,
-                sourceX: link.sourceX + deltaX,
-                sourceY: link.sourceY + deltaY,
-                targetNodes: updatedTargetNodes,
-                segmentNode: moveFullSegmentNode(link.segmentNode, deltaX, deltaY)
-            };
-        })
+        ...link,
+        sourceX: link.sourceX + deltaX,
+        sourceY: link.sourceY + deltaY,
+        targetNodes,
+        segmentNode: moveFullSegmentNode(link.segmentNode, deltaX, deltaY)
     };
 }
 
-export function checkIfPortInPosition(json: JsonData, x: number, y: number, maxDistance: number): { blockId: IdType, portType: 'input' | 'output', portIndex: number } | undefined {
-    if (!json.blocks && !json.subsystems) {
-        return undefined; // No blocks or subsystems to check
-    }
+export function moveLinkDelta(json: JsonData, linkId: IdType, deltaX: number, deltaY: number): JsonData {
+    return {
+        ...json,
+        links: json.links?.map(link => link.id === linkId ? moveLink(link, deltaX, deltaY) : link)
+    };
+}
 
-    if (json.blocks) {
-        for (const block of json.blocks) {
-            // Check input ports
-            for (let i = 0; i < block.inputPorts; i++) {
-                const portPosition = getPortPosition(json, block.id, 'input', i);
-                if (portPosition && isWithinDistance(portPosition, x, y, maxDistance)) {
-                    return { blockId: block.id, portType: 'input', portIndex: i };
-                }
-            }
-
-            // Check output ports
-            for (let i = 0; i < block.outputPorts; i++) {
-                const portPosition = getPortPosition(json, block.id, 'output', i);
-                if (portPosition && isWithinDistance(portPosition, x, y, maxDistance)) {
-                    return { blockId: block.id, portType: 'output', portIndex: i };
-                }
+export function checkIfPortInPosition(json: JsonData, x: number, y: number, maxDistance: number, portType: 'input' | 'output'): { blockId: IdType, portType: 'input' | 'output', portIndex: number } | undefined {
+    let nearest: { blockId: IdType, portType: 'input' | 'output', portIndex: number } | undefined;
+    let nearestDistance = maxDistance;
+    for (const block of [...(json.blocks ?? []), ...(json.subsystems ?? [])]) {
+        const portCount = portType === 'input' ? block.inputPorts : block.outputPorts;
+        for (let portIndex = 0; portIndex < portCount; portIndex++) {
+            const position = getPortPosition(json, block.id, portType, portIndex);
+            const distance = position ? Math.hypot(position.x - x, position.y - y) : Infinity;
+            if (distance < nearestDistance || (!nearest && distance <= maxDistance)) {
+                nearest = { blockId: block.id, portType, portIndex };
+                nearestDistance = distance;
             }
         }
     }
-
-    if (json.subsystems) {
-        for (const subsystem of json.subsystems) {
-            // Check input ports
-            for (let i = 0; i < subsystem.inputPorts; i++) {
-                const portPosition = getPortPosition(json, subsystem.id, 'input', i);
-                if (portPosition && isWithinDistance(portPosition, x, y, maxDistance)) {
-                    return { blockId: subsystem.id, portType: 'input', portIndex: i };
-                }
-            }
-
-            // Check output ports
-            for (let i = 0; i < subsystem.outputPorts; i++) {
-                const portPosition = getPortPosition(json, subsystem.id, 'output', i);
-                if (portPosition && isWithinDistance(portPosition, x, y, maxDistance)) {
-                    return { blockId: subsystem.id, portType: 'output', portIndex: i };
-                }
-            }
-        }
-    }
-
-    return undefined; // No port found within the specified distance
+    return nearest;
 }
 
 export function checkIfLinkInPosition(json: JsonData, excludeLinkId: IdType, x: number, y: number, maxDistance: number): { linkId: IdType, segmentId: IdType } | undefined {
@@ -836,7 +800,7 @@ export function moveSourceNode(json: JsonData, linkId: IdType, x: number, y: num
 
     log.debug(() => `Link position data attachLinkToPort: ${attachLinkToPort}`);
     if (attachLinkToPort) {
-        let port = checkIfPortInPosition(json, x, y, 10);
+        let port = checkIfPortInPosition(json, x, y, 10, 'output');
         log.debug(() => `Port found when moving source node: ${JSON.stringify(port)}`);
         if (port && port.portType === "output") {
             let portPosition = getPortPosition(json, port.blockId, port.portType, port.portIndex);
@@ -882,12 +846,9 @@ export function moveSourceNode(json: JsonData, linkId: IdType, x: number, y: num
                 return json;
             }
             let receivingLink = new Link(receivingLinkData);
-            let mergeX = receivingLink.segmentNode.orientation === "Horizontal"
-                ? x
-                : receivingLink.segmentNode.xOrY;
-            let mergeY = receivingLink.segmentNode.orientation === "Horizontal"
-                ? receivingLink.segmentNode.xOrY
-                : y;
+            const segment = receivingLink.findSegmentNodeById(finalLinkPositionData.segmentId) ?? receivingLink.segmentNode;
+            let mergeX = segment.orientation === "Horizontal" ? x : segment.xOrY;
+            let mergeY = segment.orientation === "Horizontal" ? segment.xOrY : y;
             receivingLink.insertLinkBranch(mergedLink, finalLinkPositionData.segmentId, mergeX, mergeY);
 
             json = deleteLinkFromJson(json, mergedLink.id);
@@ -929,19 +890,8 @@ export function moveTargetNode(
     let finalId: IdType = "undefined";
     let finalPort = -1;
 
-    // console.log(`Link json before moving target node: ${JSON.stringify(linkData)}`);
-
-    let link = new Link(linkData);
-    link.moveTargetNode(segmentIdOfNode, finalX, finalY);
-
-    let linkJson = link.toJson(removeColinear);
-
-    // console.log(`Resulting link json after moving target node: ${JSON.stringify(linkJson)}`);
-
-    // console.log(`MoveTargetNode - attachLinkToPort: ${attachLinkToPort}, finalId: ${finalId}, finalPort: ${finalPort}, x: ${finalX}, y: ${finalY}`);
-
     if (attachLinkToPort) {
-        const port = checkIfPortInPosition(json, x, y, 10);
+        const port = checkIfPortInPosition(json, x, y, 10, 'input');
         if (port && port.portType === "input") {
             const portPosition = getPortPosition(json, port.blockId, port.portType, port.portIndex);
             if (portPosition) {
@@ -953,9 +903,30 @@ export function moveTargetNode(
         }
     }
 
+    // console.log(`Link json before moving target node: ${JSON.stringify(linkData)}`);
+
+    let link = new Link(linkData);
+    link.moveTargetNode(segmentIdOfNode, finalX, finalY, selectedSelectableIds);
+
+    const movedTarget = link.targetNodes[segmentIdOfNode];
+    let linkJson = link.toJson(removeColinear);
+    // It has another id if its last segment was removed
+    segmentIdOfNode = Object.keys(linkJson.targetNodes).find(id => linkJson.targetNodes[id] === movedTarget) ?? segmentIdOfNode;
+
+    // console.log(`Resulting link json after moving target node: ${JSON.stringify(linkJson)}`);
+
+    // console.log(`MoveTargetNode - attachLinkToPort: ${attachLinkToPort}, finalId: ${finalId}, finalPort: ${finalPort}, x: ${finalX}, y: ${finalY}`);
+
     if (attachLinkToPort && linkJson.targetNodes[segmentIdOfNode]) {
         linkJson.targetNodes[segmentIdOfNode].targetId = finalId;
         linkJson.targetNodes[segmentIdOfNode].port = finalPort;
+
+        const block = [...(json.blocks ?? []), ...(json.subsystems ?? [])].find(candidate => candidate.id === finalId);
+        if (block) {
+            link = new Link(linkJson);
+            link.enterInputPort(segmentIdOfNode, block.rotation ?? 0);
+            linkJson = link.toJson(removeColinear);
+        }
     }
     
     let updatedJson = updateLinkInJson(json, linkJson);

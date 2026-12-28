@@ -1,5 +1,5 @@
 {
-  "version": 12,
+  "version": 43,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -343,7 +343,7 @@
       "blockLibrary": "composed_blocks",
       "blockType": "SignalGenerator",
       "label": "SignalGenerator",
-      "x": 300,
+      "x": 200,
       "y": 560,
       "rotation": 0,
       "inputPorts": 0,
@@ -709,9 +709,9 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "TableSource",
       "label": "TableSource",
-      "x": 550,
-      "y": 790,
-      "rotation": 0,
+      "x": 690,
+      "y": 890,
+      "rotation": 180,
       "inputPorts": 0,
       "outputPorts": 1,
       "inputPortTypes": [],
@@ -859,9 +859,9 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 760,
-      "y": 790,
-      "rotation": 0,
+      "x": 395,
+      "y": 965,
+      "rotation": 90,
       "inputPorts": 1,
       "outputPorts": 0,
       "inputPortTypes": [
@@ -1247,7 +1247,7 @@
       "blockLibrary": "composed_blocks",
       "blockType": "Derivative",
       "label": "Derivative",
-      "x": 470,
+      "x": 460,
       "y": 450,
       "rotation": 0,
       "inputPorts": 1,
@@ -1347,7 +1347,9 @@
         "output_port_labels": [
           null
         ],
-        "additional_properties": {}
+        "additional_properties": {},
+        "width": 60,
+        "height": 60
       }
     },
     {
@@ -1607,13 +1609,13 @@
       "id": "0HKYnry24EH32Jf0gk6WS2hcVQKoXjE4",
       "sourceId": "4sGngh0WVhFWkX8dsyBP6InMWZZDnkyx",
       "sourcePort": 0,
-      "sourceX": 400,
+      "sourceX": 300,
       "sourceY": 590,
       "targetNodes": {
         "ubIr6rRheqnuttX91YoXzW8Xx2ftx0np": {
           "targetId": "enmJpb6cTUM4uDTI6Hm4pRxsGpBekAhr",
           "port": 0,
-          "x": 470,
+          "x": 460,
           "y": 480
         },
         "SUdU5LcqNPZLIfeG0LeP0IqPoZ377lgD": {
@@ -1622,80 +1624,87 @@
           "x": 640,
           "y": 500
         },
-        "z4uFhabpO8Hndi6OF4NAqjpOsKCXEC5e": {
-          "targetId": "kbeUFPSxqBMfzUjmqsqzdQm8eX2UOnwD",
-          "port": 0,
-          "x": 580,
-          "y": 590
-        },
         "FdOz1zWDkFHtvCLVjcMlg9NDyVdUtqgk": {
           "targetId": "CQfM58vrlGa79hmB2xikbN7EsbWGprbD",
           "port": 1,
           "x": 800,
           "y": 710
+        },
+        "z4uFhabpO8Hndi6OF4NAqjpOsKCXEC5e": {
+          "targetId": "kbeUFPSxqBMfzUjmqsqzdQm8eX2UOnwD",
+          "port": 0,
+          "x": 580,
+          "y": 590
         }
       },
       "segmentNode": {
-        "id": "pWo3LVce3w9utIWQTUwtGsa6KOkxyfQG",
-        "orientation": "Horizontal",
-        "xOrY": 590,
+        "id": "CYq0uknl7PYgmxMeo9kYtxlt4nGRO7LG",
+        "orientation": "Vertical",
+        "xOrY": 300,
         "children": [
           {
-            "id": "808RS9WVIk5EQqbizM1R2Hjh42FQo5Lf",
+            "id": "NsSsW0qfbKSySUKIX9rvHiHwhx7OZnss",
             "orientation": "Horizontal",
             "xOrY": 590,
             "children": [
               {
-                "id": "QHx6pncwVkRRb95Ulv0nAaY0uoQdiJID",
+                "id": "808RS9WVIk5EQqbizM1R2Hjh42FQo5Lf",
                 "orientation": "Horizontal",
                 "xOrY": 590,
                 "children": [
                   {
-                    "id": "dwtPAcQUJmNsR185FEl813xyWV8WpJCg",
-                    "orientation": "Vertical",
-                    "xOrY": 540,
+                    "id": "QHx6pncwVkRRb95Ulv0nAaY0uoQdiJID",
+                    "orientation": "Horizontal",
+                    "xOrY": 590,
                     "children": [
                       {
-                        "id": "SUdU5LcqNPZLIfeG0LeP0IqPoZ377lgD",
+                        "id": "dwtPAcQUJmNsR185FEl813xyWV8WpJCg",
+                        "orientation": "Vertical",
+                        "xOrY": 540,
+                        "children": [
+                          {
+                            "id": "SUdU5LcqNPZLIfeG0LeP0IqPoZ377lgD",
+                            "orientation": "Horizontal",
+                            "xOrY": 500,
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "z4uFhabpO8Hndi6OF4NAqjpOsKCXEC5e",
                         "orientation": "Horizontal",
-                        "xOrY": 500,
+                        "xOrY": 590,
                         "children": []
                       }
                     ]
                   },
                   {
-                    "id": "z4uFhabpO8Hndi6OF4NAqjpOsKCXEC5e",
-                    "orientation": "Horizontal",
-                    "xOrY": 590,
-                    "children": []
+                    "id": "j39MDPCkRxsNTTWdACcF0AJrDj83S0wt",
+                    "orientation": "Vertical",
+                    "xOrY": 513.099365830165,
+                    "children": [
+                      {
+                        "id": "FdOz1zWDkFHtvCLVjcMlg9NDyVdUtqgk",
+                        "orientation": "Horizontal",
+                        "xOrY": 710,
+                        "children": []
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "id": "j39MDPCkRxsNTTWdACcF0AJrDj83S0wt",
+                "id": "ZNrC78Y1rLQYLH9SFgu5Z284kB0rkiuj",
                 "orientation": "Vertical",
-                "xOrY": 513.099365830165,
+                "xOrY": 400,
                 "children": [
                   {
-                    "id": "FdOz1zWDkFHtvCLVjcMlg9NDyVdUtqgk",
+                    "id": "ubIr6rRheqnuttX91YoXzW8Xx2ftx0np",
                     "orientation": "Horizontal",
-                    "xOrY": 710,
+                    "xOrY": 480,
                     "children": []
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "id": "DSkXgSiRMxV5PZEoUrSM59K0YfhBo3oM",
-            "orientation": "Vertical",
-            "xOrY": 431.34263811215067,
-            "children": [
-              {
-                "id": "ubIr6rRheqnuttX91YoXzW8Xx2ftx0np",
-                "orientation": "Horizontal",
-                "xOrY": 480,
-                "children": []
               }
             ]
           }
@@ -1750,27 +1759,6 @@
       }
     },
     {
-      "id": "idKQCDib6Tny6bqsFiDwsNZybUPJHlMJ",
-      "sourceId": "C8prbUsY0oywMoKtjAFfrwfJGQsbutk2",
-      "sourcePort": 0,
-      "sourceX": 690,
-      "sourceY": 820,
-      "targetNodes": {
-        "ukznHF2TGZWBkz1aEJTfyRYtQ2W4Cj3W": {
-          "targetId": "ay8ga1LMoWZDWHuKiSvkSheeBczEjW5A",
-          "port": 0,
-          "x": 760,
-          "y": 820
-        }
-      },
-      "segmentNode": {
-        "id": "ukznHF2TGZWBkz1aEJTfyRYtQ2W4Cj3W",
-        "orientation": "Horizontal",
-        "xOrY": 820,
-        "children": []
-      }
-    },
-    {
       "id": "xJmaEYR4OoFLXNZjhKPi5AuMZ5Tk1B89",
       "sourceId": "r8XAEPjJTtUlU4lfyUjxf2dwu3Ouy4Wb",
       "sourcePort": 0,
@@ -1795,10 +1783,10 @@
       "id": "Xfw3HGtQp3RyelV0XnPkFNOolc4etA7Z",
       "sourceId": "enmJpb6cTUM4uDTI6Hm4pRxsGpBekAhr",
       "sourcePort": 0,
-      "sourceX": 530,
+      "sourceX": 520,
       "sourceY": 480,
       "targetNodes": {
-        "UX57OaHhFYS5GhJ3zzATsRjGrq1nT1R9": {
+        "fsHCU0v1S08HWtfbyfbl1UfeJXBCXncB": {
           "targetId": "nw32VVEtan0sUbX7X2YiUNOn9l6YE6rH",
           "port": 0,
           "x": 640,
@@ -1806,7 +1794,7 @@
         }
       },
       "segmentNode": {
-        "id": "UX57OaHhFYS5GhJ3zzATsRjGrq1nT1R9",
+        "id": "fsHCU0v1S08HWtfbyfbl1UfeJXBCXncB",
         "orientation": "Horizontal",
         "xOrY": 480,
         "children": []
@@ -1853,6 +1841,48 @@
                 "orientation": "Horizontal",
                 "xOrY": 690,
                 "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "q0wjal6pWmdy21WpNJ6xRNi3sMnDZUrk",
+      "sourceId": "C8prbUsY0oywMoKtjAFfrwfJGQsbutk2",
+      "sourcePort": 0,
+      "sourceX": 690,
+      "sourceY": 920,
+      "targetNodes": {
+        "WVnZag19gSx8qhBD0g8NpNxqAA4En4qU": {
+          "targetId": "ay8ga1LMoWZDWHuKiSvkSheeBczEjW5A",
+          "port": 0,
+          "x": 465,
+          "y": 925
+        }
+      },
+      "segmentNode": {
+        "id": "J6JIrxSu2eDn0rXc0SRbTXO1ZrLsrDCe",
+        "orientation": "Horizontal",
+        "xOrY": 920,
+        "children": [
+          {
+            "id": "NvTWZXTuuNmmoXPsM85XgJJnr4rzsDQN",
+            "orientation": "Vertical",
+            "xOrY": 575,
+            "children": [
+              {
+                "id": "uDmwoOvbw4x38AJADklTPXRsByNyebLr",
+                "orientation": "Horizontal",
+                "xOrY": 885,
+                "children": [
+                  {
+                    "id": "WVnZag19gSx8qhBD0g8NpNxqAA4En4qU",
+                    "orientation": "Vertical",
+                    "xOrY": 465,
+                    "children": []
+                  }
+                ]
               }
             ]
           }
