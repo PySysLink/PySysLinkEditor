@@ -23,3 +23,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - Each block has only one properties window, and a double click on the block returns to it. It is closed with the editor of its document
 - Applying the properties of a block only changes what was edited in the window, so a block that was moved meanwhile stays where it is
 - Button in the editor of a submodel to go back to the system that uses it
+- The simulation options and the toolkit configuration are optional, like the initialization script: a new model has the installed blocks and can be simulated. They need a version of the toolkit with default simulation options
+- The files `simulation_options.yaml`, `init_script.py` and `toolkit_config.yaml` in the folder of a model are used automatically, if it does not have other ones selected. A button of the toolbar stops using a selected file
+- The palette and the blocks are updated when the toolkit configuration is saved
+- The model is saved before it is simulated

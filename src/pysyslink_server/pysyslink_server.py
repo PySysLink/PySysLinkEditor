@@ -57,11 +57,16 @@ def get_toolkit_config_path(pslkPath: str, context: dict | None = None) -> str |
 
     with open(pslkPath, "r") as f:
         try:
-            system_json = json.load(f)
+            text = f.read()
+            system_json = json.loads(text) if text.strip() else {}  # The files are empty when they are created
         except json.JSONDecodeError as e:
             server.warn(f"Invalid PSLK file format: {e}")
             return None
         
+    # Older versions of the toolkit do not have reserved names for the files
+    if hasattr(get_toolkit(), "get_configuration_file"):
+        return get_toolkit().get_configuration_file(system_json, "toolkit_configuration_path", pslkPath)
+
     toolkit_config_path = system_json.get("toolkit_configuration_path", None)
 
     if toolkit_config_path is None or toolkit_config_path == "":

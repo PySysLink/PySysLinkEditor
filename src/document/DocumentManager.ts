@@ -17,6 +17,11 @@ export class DocumentManager {
         return this.document.uri;
     }
 
+    public async save(): Promise<boolean> {
+        await this.documentLock; // The changes that are being written
+        return !this.document.isDirty || this.document.save();
+    }
+
     private lastVersion: number = 0;
     private renderInfoCache: Map<string, BlockRenderInformation> = new Map();
     private subsystemRenderInfoCache: Map<string, SubsystemRenderInformation> = new Map();

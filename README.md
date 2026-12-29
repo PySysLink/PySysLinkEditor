@@ -37,11 +37,27 @@ This extension provides:
 4. **Edit Parameters**:
 
    * Select a block ▶ edit its properties (literals or expressions) in the sidebar form.
-   * (Optional) Define a top‑level `initScript` in your JSON to run custom initialization code.
+   * (Optional) Create an `init_script.py` next to the model, whose variables can be used in the expressions.
 5. **Run Simulation**:
 
-   * Click the ▶ “Play” button in the editor toolbar.
-   * Watch progress notifications and view display/plot events inline.
+   * Click the ▶ “Play” button in the editor toolbar. The model is saved, and simulated in a terminal. No other file is needed.
+   * Double‑click on a scope to see its plot.
+
+---
+
+## Configuration Files
+
+A new model works without any other file. These ones are optional:
+
+| File | Name | Content |
+|---|---|---|
+| **Simulation Options** | `simulation_options.yaml` | Only the options to change. For example, `StopTime: 20` simulates 20 seconds instead of 10 |
+| **Initialization Script** | `init_script.py` | Python code, whose variables can be used in the properties of the blocks |
+| **Toolkit Config** | `toolkit_config.yaml` | Folders with more plugins (`plugin_paths`), and another organization of the block palette (`block_palette_path`) |
+
+The files with these names in the folder of the model are used automatically, by all the models of the folder. To use a file with another name or folder, select it in the toolbar: it has priority. The ✕ button stops using the selected file.
+
+All the options and their default values are in the [documentation of the toolkit](https://github.com/PySysLink/PySysLinkToolkit#configuration-files-of-a-model).
 
 ---
 
@@ -80,7 +96,9 @@ Your `.pslk` file is plain JSON:
 ```jsonc
 {
   "version": 1,
-  "initScript": "gain = np.sin(angle)",
+  "simulation_configuration": "options.yaml",
+  "initialization_python_script_path": "",
+  "toolkit_configuration_path": "",
   "blocks": [
     {
       "id": "block1",
@@ -88,8 +106,7 @@ Your `.pslk` file is plain JSON:
       "x": 200,
       "y": 150,
       "properties": {
-        "angle": "45",
-        "gain": "np.sin(angle * pi/180)"
+        "Gain": { "type": "double", "value": "2 * k" }
       }
     }
   ],
@@ -99,8 +116,8 @@ Your `.pslk` file is plain JSON:
 }
 ```
 
-* **`initScript`** (optional): Python code run once before converting block parameters.
-* **`properties`**: strings are evaluated as expressions (with `numpy` available as `np`).
+* **`simulation_configuration`**, **`initialization_python_script_path`** and **`toolkit_configuration_path`** (optional): the selected [configuration files](#configuration-files), relative to the folder of the model.
+* **`properties`**: the numeric ones can be expressions with the variables of the initialization script.
 
 ---
 

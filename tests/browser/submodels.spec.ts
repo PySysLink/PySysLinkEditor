@@ -35,6 +35,30 @@ test('a model has the files of the simulation', async ({ editor }) => {
     await expect(editor.page.locator('#edit-mask')).toHaveCount(0);
 });
 
+test('the files of the simulation are optional', async ({ editor }) => {
+    await editor.open({ ...diagram([block('A', 100, 100)], []), simulation_configuration: 'options.yaml' });
+    const field = (id: string) => editor.page.locator('.file-selector', { has: editor.page.locator(`#${id}`) });
+    const options = field('simulation_options_file');
+    const clear = options.getByTitle('Stop using the selected file');
+    await expect(options.locator('vscode-textfield')).toHaveJSProperty('value', 'options.yaml');
+    await expect(field('toolkit_configuration_file').locator('vscode-textfield')).toHaveAttribute('placeholder', 'Default configuration');
+    await expect(field('toolkit_configuration_file').getByTitle('Stop using the selected file')).toBeHidden();
+    // The files with the reserved names are used if there are not other ones selected
+    const files = ['simulation_configuration', 'initialization_python_script_path'];
+    await editor.page.evaluate(files => window.postMessage({ type: 'reservedFiles', files }, '*'), files);
+    await expect(field('initialization_script_file').locator('vscode-textfield')).toHaveAttribute('placeholder', 'init_script.py');
+    await expect(options.locator('vscode-textfield')).toHaveJSProperty('value', 'options.yaml');
+    await editor.page.screenshot({ path: `${IMAGES}/model-toolbar.png` });
+
+    await clear.click();
+    expect(await editor.messages('clearConfigurationFile')).toEqual([{ type: 'clearConfigurationFile', file: 'simulation_configuration' }]);
+    await editor.page.evaluate(json => window.postMessage({ type: 'update', json, subsystemIds: [] }, '*'), { ...diagram([block('A', 100, 100)], []), version: 50 });
+    await expect(options.locator('vscode-textfield')).toHaveJSProperty('value', '');
+    await expect(options.locator('vscode-textfield')).toHaveAttribute('placeholder', 'simulation_options.yaml');
+    await expect(clear).toBeHidden();
+    expect(editor.errors).toEqual([]);
+});
+
 test('a submodel is opened from its menu', async ({ editor }) => {
     await editor.open(diagram([block('A', 100, 100), submodel()], []));
     await editor.rightClick({ x: 130, y: 130 });

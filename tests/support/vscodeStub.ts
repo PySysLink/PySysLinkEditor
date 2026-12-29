@@ -37,10 +37,13 @@ export class TextDocument {
     edits = 0;
     constructor(path: string, private text = '') { this.uri = Uri.file(path); }
     getText = () => this.text;
+    isDirty = false;
+    save = async () => { this.isDirty = false; return true; };
     get lineCount(): number { return this.text.split('\n').length; }
     set(text: string): void {
         this.text = text;
         this.edits++;
+        this.isDirty = true;
         changed.fire({ document: this });
     }
 }

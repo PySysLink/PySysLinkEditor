@@ -43,6 +43,12 @@ export function activate(context: vscode.ExtensionContext) {
                     return;
                 }
 
+                // The simulation reads the file
+                if (!await session.save()) {
+                    vscode.window.showErrorMessage('The model could not be saved, so it was not simulated.');
+                    return;
+                }
+
                 const command = ['pysyslink', 'run', ...getToolkitLogArguments(getLogSettings()), `"${pslkPath}"`].join(' ');
                 simulationTerminal.runCommand(command);
             }

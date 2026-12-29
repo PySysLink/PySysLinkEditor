@@ -17,6 +17,7 @@ import { addBlockToJson, addLinkToJson, updatePortAttachment, attachLinkToPort,
     updateBlockParameters,
     LinkEnd} from "../../shared/JsonManager";
 import { BlockData, IdType, JsonData, Rotation, SubsystemData, SubsystemRenderInformation } from "../../shared/JsonTypes";
+import { ConfigurationFile } from "../../shared/ConfigurationFiles";
 import { getFreePortIndex } from "../../shared/Submodels";
 import { getNonce } from "../../shared/util";
 import { BlockType, Library, Palette, PaletteViewState } from "../../shared/BlockPalette";
@@ -803,6 +804,10 @@ export class CommunicationManager {
         this.vscode.postMessage({
             type: 'openToolkitConfigurationFileSelector'
         });
+    }
+
+    public clearConfigurationFile(file: ConfigurationFile): void {
+        this.vscode.postMessage({ type: 'clearConfigurationFile', file });
     }
 
 

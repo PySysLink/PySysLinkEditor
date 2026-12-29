@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { DocumentManager } from '../document/DocumentManager';
 import { PythonServerManager } from '../simulation/PythonServerManager';
 import { IdType, JsonData } from '../../shared/JsonTypes';
+import { ConfigurationFile } from '../../shared/ConfigurationFiles';
 import { LOG_MESSAGE_TYPE, getLogger } from '../../shared/Log';
 
 const log = getLogger('document');
@@ -18,6 +19,7 @@ export interface WebviewMessageHandlerOptions {
     openSimulationOptionsFileSelector: () => Promise<void>;
     openInitializationScriptFileSelector: () => Promise<void>;
     openToolkitConfigurationFileSelector: () => Promise<void>;
+    clearConfigurationFile: (file: ConfigurationFile) => void;
     goToRootSubsystem: () => Promise<void>;
     openSubmodel: (blockId: IdType) => Promise<void>;
     editMask: () => Promise<void>;
@@ -94,6 +96,9 @@ export class WebviewMessageHandler {
                 this.options.openToolkitConfigurationFileSelector();
                 return;
             }
+            case 'clearConfigurationFile':
+                this.options.clearConfigurationFile(message.file);
+                return;
             case LOG_MESSAGE_TYPE:
                 return; // Handled by connectWebviewLogs
             default:

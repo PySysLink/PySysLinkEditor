@@ -1,3 +1,4 @@
+import { ConfigurationFile, RESERVED_NAMES } from "../../shared/ConfigurationFiles";
 import { JsonData } from "../../shared/JsonTypes";
 import { EditorSystems } from "./EditorSystems";
 import { EditorContext } from "./EditorContext";
@@ -23,6 +24,12 @@ function createIconButton(icon: string, label: string): HTMLElement {
     return button;
 }
 
+/** A file that the model may not have, and what is shown when there is not any */
+interface OptionalFile {
+    file: ConfigurationFile;
+    withoutFile: string;
+}
+
 export class EditorRenderer {
 
     private readonly context: EditorContext;
@@ -36,6 +43,10 @@ export class EditorRenderer {
     private submodelContext = '';
     private readonly btnGoToParent = document.createElement('vscode-button');
     private readonly fileSelectorInputs = new Map<string, HTMLElement & { value: string }>();
+    /** Without shortening them */
+    private readonly fileSelectorValues = new Map<string, string>();
+    private readonly optionalFiles = new Map<string, OptionalFile & { btnClear: HTMLElement }>();
+    private reservedFiles: ConfigurationFile[] = [];
 
     constructor(
         context: EditorContext,
@@ -147,19 +158,22 @@ export class EditorRenderer {
                 'Simulation Options',
                 'simulation_options_file',
                 () => this.systems.communicationManager.openSimulationOptionsFileSelector(),
-                jsonData.simulation_configuration
+                jsonData.simulation_configuration,
+                { file: 'simulation_configuration', withoutFile: 'Default options' }
             ),
             this.createFileSelector(
                 'Initialization Script',
                 'initialization_script_file',
                 () => this.systems.communicationManager.openInitializationScriptFileSelector(), 
-                jsonData.initialization_python_script_path
+                jsonData.initialization_python_script_path,
+                { file: 'initialization_python_script_path', withoutFile: 'None' }
             ),
             this.createFileSelector(
                 'Toolkit Config',
                 'toolkit_configuration_file',
                 () => this.systems.communicationManager.openToolkitConfigurationFileSelector(),
-                jsonData.toolkit_configuration_path
+                jsonData.toolkit_configuration_path,
+                { file: 'toolkit_configuration_path', withoutFile: 'Default configuration' }
             )
         ]));
 
@@ -201,6 +215,14 @@ export class EditorRenderer {
 
         this.context.topControls.replaceChildren(fileSelectors, gridSnappingControl, paletteControl);
         this.hasRenderedTopControls = true;
+    }
+
+    /** The ones with reserved names that are in the folder of the model. They can be received before the controls are drawn. */
+    public setReservedFiles(files: ConfigurationFile[]): void {
+        this.reservedFiles = files;
+        for (const id of this.optionalFiles.keys()) {
+            this.updateFileSelectorInput(id, this.fileSelectorValues.get(id) ?? '');
+        }
     }
 
     /** Shows where the submodel is used. It can be received before the controls are drawn. */
@@ -343,7 +365,8 @@ export class EditorRenderer {
         labelText: string,
         id: string,
         onBrowse: () => void,
-        textFieldValue: string = ''
+        textFieldValue: string = '',
+        optionalFile?: OptionalFile
     ): HTMLElement {
         const container = document.createElement('div');
         container.className = 'file-selector';
@@ -359,7 +382,6 @@ export class EditorRenderer {
         input.setAttribute('readonly', '');
 
         this.fileSelectorInputs.set(id, input);
-        this.updateFileSelectorInput(id, textFieldValue);
 
         const browseBtn = createIconButton('folder-opened', `Browse ${labelText}`);
         browseBtn.className = 'file-selector-button';
@@ -368,6 +390,15 @@ export class EditorRenderer {
         container.appendChild(label);
         container.appendChild(input);
         container.appendChild(browseBtn);
+
+        if (optionalFile) {
+            const btnClear = createIconButton('close', 'Stop using the selected file');
+            btnClear.className = 'file-selector-button';
+            btnClear.addEventListener('click', () => this.systems.communicationManager.clearConfigurationFile(optionalFile.file));
+            this.optionalFiles.set(id, { ...optionalFile, btnClear });
+            container.appendChild(btnClear);
+        }
+        this.updateFileSelectorInput(id, textFieldValue);
 
         return container;
     }
@@ -378,6 +409,7 @@ export class EditorRenderer {
             throw new Error(`File selector input "${id}" has not been rendered.`);
         }
 
+        this.fileSelectorValues.set(id, textFieldValue);
         const maxDisplayLength = 24;
         const displayValue = textFieldValue.length > maxDisplayLength
             ? `...${textFieldValue.slice(-(maxDisplayLength - 3))}`
@@ -385,8 +417,20 @@ export class EditorRenderer {
         if (input.value !== displayValue) {
             input.value = displayValue;
         }
-        if (input.title !== textFieldValue) {
-            input.title = textFieldValue;
+        let title = textFieldValue;
+        const optionalFile = this.optionalFiles.get(id);
+        if (optionalFile) {
+            const { file, withoutFile, btnClear } = optionalFile;
+            const reservedName = RESERVED_NAMES[file];
+            const isReservedUsed = this.reservedFiles.includes(file);
+            btnClear.hidden = textFieldValue === '';
+            input.setAttribute('placeholder', isReservedUsed ? reservedName : withoutFile);
+            title ||= isReservedUsed
+                ? `${reservedName}, that is in the folder of the model. Select a file to use another one.`
+                : `Select a file, or create ${reservedName} in the folder of the model.`;
+        }
+        if (input.title !== title) {
+            input.title = title;
         }
     }
 

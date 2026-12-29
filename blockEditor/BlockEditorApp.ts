@@ -98,6 +98,8 @@ export class BlockEditorApp {
             this.applyThemeClass(e.data.kind);
         } else if (e.data.type === 'submodelContext') {
             this.renderer.setSubmodelContext(e.data.label, e.data.hasParent);
+        } else if (e.data.type === 'reservedFiles') {
+            this.renderer.setReservedFiles(e.data.files);
         } else if (e.data.type === 'setBlockLibraries') {
             this.systems.communicationManager.setBlockLibraries(e.data.model as Library[], e.data.palette as Palette | null);
         }

@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { ConfigurationFile, RESERVED_NAMES } from '../../shared/ConfigurationFiles';
 import { IdType, JsonData } from '../../shared/JsonTypes';
 import { SubmodelContext } from '../../shared/Submodels';
 import { describeContext, findSubmodelUses, findSystemOfContext, findUseOfContext, sortByProximity } from './submodelUses';
@@ -45,7 +46,7 @@ export class SubmodelContexts implements vscode.Disposable {
     private readonly disposables: vscode.Disposable[] = [this.changed, this.saved, this.systemRequested];
 
     constructor(private readonly state: vscode.Memento) {
-        const watcher = vscode.workspace.createFileSystemWatcher('**/*.{pslk,spslk}');
+        const watcher = vscode.workspace.createFileSystemWatcher(`**/{*.pslk,*.spslk,${Object.values(RESERVED_NAMES).join(',')}}`);
         const notify = (uri: vscode.Uri): void => this.saved.fire(uri.fsPath);
         this.disposables.push(
             watcher, watcher.onDidChange(notify), watcher.onDidCreate(notify), watcher.onDidDelete(notify),
@@ -86,9 +87,9 @@ export class SubmodelContexts implements vscode.Disposable {
         }
     }
 
-    public getInitializationScript(pslkPath: string): string | undefined {
-        const script = readModel(pslkPath)?.initialization_python_script_path;
-        return script ? vscode.Uri.file(path.resolve(path.dirname(pslkPath), script)).fsPath : undefined;
+    /** The path of a file of a model. It is the reserved one if the model does not select another. It may not exist. */
+    public getConfigurationFile(pslkPath: string, file: ConfigurationFile): string {
+        return vscode.Uri.file(path.resolve(path.dirname(pslkPath), readModel(pslkPath)?.[file] || RESERVED_NAMES[file])).fsPath;
     }
 
     public describe(submodelPath: string): string {

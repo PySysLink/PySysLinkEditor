@@ -3,6 +3,7 @@ import * as path from 'path';
 import { PythonServerManager } from './simulation/PythonServerManager';
 import * as fs from 'fs';
 import * as yaml from 'js-yaml';
+import { ConfigurationFile } from '../shared/ConfigurationFiles';
 import { getLogger } from '../shared/Log';
 
 const log = getLogger('document');
@@ -48,6 +49,16 @@ export class SimulationManager {
       this.currentToolkitConfigurationFilePath = currentToolkitConfigurationFilePath;
     }
 
+
+    /** Without a selected file, the model uses the one with the reserved name, or the default values */
+    public clearConfigurationFile = (file: ConfigurationFile): void => {
+      const handlers = {
+        simulation_configuration: this.currentSimulationOptionsFileChangedHandler,
+        initialization_python_script_path: this.currentInitializationScriptFileChangedHandler,
+        toolkit_configuration_path: this.currentToolkitConfigurationFileChangedHandler,
+      }[file];
+      handlers.forEach(handler => handler(''));
+    };
 
     public openSimulationOptionsFileSelector = async () => {
       const options: vscode.OpenDialogOptions = {

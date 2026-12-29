@@ -11,6 +11,7 @@ import { DocumentManager } from './document/DocumentManager';
 import { SubmodelContexts } from './document/SubmodelContexts';
 import { PropertiesPanelOptions, openPropertiesPanel } from './webview/PropertiesPanel';
 import { connectWebviewLogs } from './logging';
+import { ConfigurationFile, RESERVED_NAMES } from '../shared/ConfigurationFiles';
 import { SUBMODEL_EXTENSION, SubmodelContext, isSubmodelBlock, isSubmodelFile } from '../shared/Submodels';
 import { getLogger } from '../shared/Log';
 
@@ -35,9 +36,17 @@ export class PySysLinkBlockEditorSession {
     private currentSubsystemIds: IdType[] = [];
     private updateSubmodelsTimer: NodeJS.Timeout | undefined;
     private isScriptSaved = false;
+    private isToolkitConfigurationSaved = false;
+    /** The files of the saved model, that are the ones that the server uses */
+    private savedFiles = '';
 
     public get documentUri(): vscode.Uri {
         return this.documentManager.documentUri;
+    }
+
+    /** Returns false if it could not be saved */
+    public save(): Promise<boolean> {
+        return this.documentManager.save();
     }
 
     constructor(
@@ -67,6 +76,7 @@ export class PySysLinkBlockEditorSession {
             openSimulationOptionsFileSelector: this.simulationManager.openSimulationOptionsFileSelector,
             openInitializationScriptFileSelector: this.simulationManager.openInitializationScriptFileSelector,
             openToolkitConfigurationFileSelector: this.simulationManager.openToolkitConfigurationFileSelector,
+            clearConfigurationFile: this.simulationManager.clearConfigurationFile,
             onDoubleClickOnSubsystem: this.handleDoubleClickOnSubsystem,
             goToSubsystem: this.goToSubsystem,
             goToRootSubsystem: this.goToRootSubsystem,
@@ -95,6 +105,7 @@ export class PySysLinkBlockEditorSession {
         );
 
         this.currentSubsystemIds = this.submodelContexts.takeRequestedSystem(this.documentUri.fsPath) ?? [];
+        this.savedFiles = this.getUsedFiles();
         this.renderWebview();
     }
 
@@ -183,13 +194,11 @@ export class PySysLinkBlockEditorSession {
     };
 
     private loadBlockLibraries = async (): Promise<void> => {        
-        const { isSubmodel } = this.documentManager;
-        if (isSubmodel) {
+        if (this.documentManager.isSubmodel) {
             await this.submodelContexts.initialize(this.documentUri.fsPath);
             this.showSubmodelContext();
-        } else if (!this.documentManager.getToolkitConfigurationPath()) {
-            return;
         }
+        this.showReservedFiles();
 
         if (!this.pythonServer.isRunning()) {
             serverLog.debug('Python server is not running, skipping block library load.');
@@ -429,23 +438,61 @@ export class PySysLinkBlockEditorSession {
         await this.updateSubmodels();
     };
 
-    private handleFileSaved = (filePath: string): void => {
+    /** The model whose variables and configuration are used */
+    private getModelPath(): string | undefined {
         const documentPath = this.documentUri.fsPath;
-        const modelPath = this.documentManager.isSubmodel ? this.submodelContexts.get(documentPath)?.pslkPath : documentPath;
-        const isScript = modelPath !== undefined && filePath === this.submodelContexts.getInitializationScript(modelPath);
-        if (filePath === documentPath || !(isSubmodelFile(filePath) || filePath === modelPath || isScript)) {
+        return this.documentManager.isSubmodel ? this.submodelContexts.get(documentPath)?.pslkPath : documentPath;
+    }
+
+    private getUsedFile(file: ConfigurationFile): string | undefined {
+        const modelPath = this.getModelPath();
+        return modelPath === undefined ? undefined : this.submodelContexts.getConfigurationFile(modelPath, file);
+    }
+
+    private getUsedFiles(): string {
+        return JSON.stringify([this.getUsedFile('initialization_python_script_path'), this.getUsedFile('toolkit_configuration_path')]);
+    }
+
+    /** Tells the page which files with reserved names exist, as they are used if there are not other ones selected */
+    private showReservedFiles(): void {
+        if (this.documentManager.isSubmodel) {
+            return;
+        }
+        const directory = path.dirname(this.documentUri.fsPath);
+        this.webviewPanel.webview.postMessage({
+            type: 'reservedFiles',
+            files: Object.entries(RESERVED_NAMES).filter(([, name]) => fs.existsSync(path.join(directory, name))).map(([file]) => file)
+        });
+    }
+
+    private handleFileSaved = (filePath: string): void => {
+        const files = this.getUsedFiles();
+        const hasOtherFiles = filePath === this.getModelPath() && files !== this.savedFiles;
+        if (hasOtherFiles) {
+            this.savedFiles = files;
+        }
+        const isScript = hasOtherFiles || filePath === this.getUsedFile('initialization_python_script_path');
+        const isToolkitConfiguration = hasOtherFiles || filePath === this.getUsedFile('toolkit_configuration_path');
+        const isOtherSystem = filePath !== this.documentUri.fsPath && (isSubmodelFile(filePath) || filePath === this.getModelPath());
+        this.showReservedFiles();
+        if (!(isOtherSystem || isScript || isToolkitConfiguration)) {
             return;
         }
         this.isScriptSaved ||= isScript;
+        this.isToolkitConfigurationSaved ||= isToolkitConfiguration;
         // The same change can be notified several times
         clearTimeout(this.updateSubmodelsTimer);
-        this.updateSubmodelsTimer = setTimeout(() => {
+        this.updateSubmodelsTimer = setTimeout(async () => {
+            const { isScriptSaved, isToolkitConfigurationSaved } = this;
+            this.isScriptSaved = this.isToolkitConfigurationSaved = false;
+            if (isToolkitConfigurationSaved) {
+                await this.loadBlockLibraries();
+            }
             if (this.documentManager.isSubmodel) {
                 this.showSubmodelContext(); // The names of the blocks can be other ones
             }
-            // Any block can use the variables of the script
-            void this.updateSubmodels(this.documentManager.isSubmodel || this.isScriptSaved);
-            this.isScriptSaved = false;
+            // Any block can use the variables of the script and the plugins of the configuration
+            void this.updateSubmodels(this.documentManager.isSubmodel || isScriptSaved || isToolkitConfigurationSaved);
         }, 200);
     };
 
@@ -461,7 +508,12 @@ export class PySysLinkBlockEditorSession {
     }
 
     private updateWebview = (force: boolean = false): void => {
-        const json = this.documentManager.getJson(this.currentSubsystemIds);
+        // The files are the ones of the model, also inside of its subsystems
+        const { simulation_configuration, initialization_python_script_path, toolkit_configuration_path } = this.documentManager.getJson([]);
+        const json = {
+            ...this.documentManager.getJson(this.currentSubsystemIds),
+            simulation_configuration, initialization_python_script_path, toolkit_configuration_path
+        };
         if (this.lastJson && JSON.stringify(this.lastJson) === JSON.stringify(json) && !force) {
             renderingLog.debug('No changes detected, skipping webview update.');
             return;
