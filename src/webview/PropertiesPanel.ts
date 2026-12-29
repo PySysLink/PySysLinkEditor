@@ -10,6 +10,10 @@ const log = getLogger('document');
 const serverLog = getLogger('server');
 
 export interface PropertiesPanelOptions {
+    /** Of what is edited, that only has one window */
+    key: string;
+    /** The editor of the document. The window is closed with it. */
+    owner: vscode.WebviewPanel;
     title: string;
     block: BlockData;
     /** The selected paths are relative to its folder */
@@ -18,41 +22,123 @@ export interface PropertiesPanelOptions {
     onlyProperties?: boolean;
     previewLabel?: string;
     requestHtml: (block: BlockData) => Promise<string>;
-    /** Saves the block, and returns it as it is after that */
-    save: (block: BlockData) => Promise<BlockData | undefined>;
+    /** Saves the block, that was the original one before the user edited it. Returns it as it is after that. */
+    save: (block: BlockData, original: BlockData) => Promise<BlockData | undefined>;
     openSubmodel: (block: BlockData) => Promise<void>;
 }
 
-function escapeHtml(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
+// The windows that are open, by their key
+const openPanels = new Map<string, vscode.WebviewPanel>();
 
+/** Opens the window, or returns to it if it was already open */
 export async function openPropertiesPanel(extensionUri: vscode.Uri, options: PropertiesPanelOptions): Promise<void> {
-    let block = options.block;
-    let blockHtml = '';
-    let previewError = '';
-    try {
-        blockHtml = await options.requestHtml(block);
-    } catch (error) {
-        // The panel has to open anyway, as the error can be in one of the properties
-        serverLog.error('Error on python server while getting block HTML:', error);
-        previewError = error instanceof Error ? error.message : String(error);
+    const openPanel = openPanels.get(options.key);
+    if (openPanel) {
+        openPanel.reveal(openPanel.viewColumn); // Without the column it would be moved to the active one
+        return;
     }
-    const hasPreview = !blockHtml.startsWith('No HTML for block');
-    const hasBlockHtml = hasPreview && !previewError;
+
+    let block = options.block;
+    const getHtmlMessage = async (requestId: string, block: BlockData): Promise<object> => {
+        try {
+            return { type: 'setBlockHTML', requestId, html: await options.requestHtml(block) };
+        } catch (error) {
+            // It is shown in the window, as the error can be in one of the properties
+            serverLog.error('Error on python server while getting block HTML:', error);
+            return { type: 'blockHTMLPreviewError', requestId, error: error instanceof Error ? error.message : String(error) };
+        }
+    };
+    // The window does not wait for it to be opened
+    let firstHtml: Promise<object> | undefined = getHtmlMessage('initial', block);
 
     const panel = vscode.window.createWebviewPanel(
         'pysyslink-plot',
         options.title,
-        vscode.ViewColumn.Active,
-        { enableScripts: true }
+        // Not in the active column, that can be the window of another block
+        options.owner.viewColumn ?? vscode.ViewColumn.Active,
+        // The changes that are not applied would be lost
+        { enableScripts: true, retainContextWhenHidden: true }
     );
+    openPanels.set(options.key, panel);
+    let isOpen = true;
+    const disposables: vscode.Disposable[] = [
+        // It could not be saved without the editor
+        options.owner.onDidDispose(() => panel.dispose())
+    ];
+    panel.onDidDispose(() => {
+        isOpen = false;
+        openPanels.delete(options.key);
+        disposables.forEach(d => d.dispose());
+    });
+    const postHtml = async (message: Promise<object>): Promise<void> => {
+        const html = await message;
+        if (isOpen) {
+            await panel.webview.postMessage(html);
+        }
+    };
 
     await vscode.commands.executeCommand('workbench.action.moveEditorToNewWindow');
     await vscode.commands.executeCommand('workbench.action.toggleCompactAuxiliaryWindow');
+    if (!isOpen) {
+        return;
+    }
+    disposables.push(connectWebviewLogs(panel.webview));
 
     const scriptUri = panel.webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'out', 'blockPropertiesEditor', 'blockPropertiesEditor.js'));
     const cssUri = panel.webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, 'blockPropertiesEditor', 'blockPropertiesEditor.css'));
+
+    // Wire messages from the webview
+    disposables.push(panel.webview.onDidReceiveMessage(async (msg: any) => {
+        switch (msg.type) {
+            case 'ready':
+                // Webview ready - send selected block data
+                panel.webview.postMessage({ type: 'updateBlock', block, htmlRequestId: 'initial' });
+                void postHtml(firstHtml ?? getHtmlMessage('initial', block));
+                firstHtml = undefined; // If VS Code loads the page again, it is another one
+                break;
+            case 'pickPropertyPath':
+                await handlePropertyPathSelection(panel, options.documentPath, msg);
+                break;
+            case 'openSubmodel':
+                await options.openSubmodel(msg.block);
+                break;
+            case 'previewBlockHTML':
+                if (
+                    typeof msg.requestId !== 'string' ||
+                    !msg.block ||
+                    typeof msg.block !== 'object' ||
+                    msg.block.id !== block.id
+                ) {
+                    log.warn('Invalid block HTML preview request:', msg);
+                    break;
+                }
+                await postHtml(getHtmlMessage(msg.requestId, msg.block));
+                break;
+            case 'update':
+                try {
+                    const saved = await options.save(msg.block, block);
+                    block = msg.block;
+                    if (msg.action === 'applyAndClose') {
+                        panel.dispose();
+                    } else if (isOpen && saved && !havePropertiesSameDefinition(saved, msg.block)) {
+                        // The new value of a property, like the file of a submodel, can add other ones
+                        block = saved;
+                        panel.webview.postMessage({ type: 'updateBlock', block });
+                    }
+                } catch (e: any) {
+                    log.error('Error applying block update from popup:', e);
+                    vscode.window.showErrorMessage(`Could not apply block changes: ${e}`);
+                }
+                break;
+            case 'cancel':
+                panel.dispose();
+                break;
+            case LOG_MESSAGE_TYPE:
+                break; // Handled by connectWebviewLogs
+            default:
+                log.warn('Unknown message from popup webview:', msg);
+        }
+    }));
 
     panel.webview.html = `<!DOCTYPE html>
 <html>
@@ -101,93 +187,21 @@ export async function openPropertiesPanel(extensionUri: vscode.Uri, options: Pro
         display: none;
     }
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/5.16.0/d3.min.js"></script>
-<script src="https://mpld3.github.io/js/mpld3.v0.5.12.js"></script>
 </head>
 <body>
 <div class="pysyslink-container">
-  <div id="plot-area" class="plot-area" ${hasBlockHtml ? '' : 'hidden'}>${hasBlockHtml ? blockHtml : ''}</div>
+  <div id="plot-area" class="plot-area" hidden></div>
   <div id="preview-toolbar" hidden>
     <vscode-button id="update-preview" secondary>${options.previewLabel ?? 'Update plot'}</vscode-button>
   </div>
-  <div id="preview-status" role="status" aria-live="polite" ${previewError ? '' : 'hidden'}>${escapeHtml(previewError)}</div>
-  <div id="props-area" class="props-area ${hasBlockHtml ? 'has-plot' : 'no-plot'}" data-has-preview="${hasPreview}" data-only-properties="${Boolean(options.onlyProperties)}">
+  <div id="preview-status" role="status" aria-live="polite" hidden></div>
+  <div id="props-area" class="props-area no-plot" data-only-properties="${Boolean(options.onlyProperties)}">
     <div id="app">Loading block editor...</div>
   </div>
 </div>
 <script src="${scriptUri}"></script>
 </body>
 </html>`;
-
-    // Wire messages from the webview
-    const msgHandler = panel.webview.onDidReceiveMessage(async (msg: any) => {
-        switch (msg.type) {
-            case 'ready':
-                // Webview ready - send selected block data
-                panel.webview.postMessage({ type: 'updateBlock', block });
-                break;
-            case 'pickPropertyPath':
-                await handlePropertyPathSelection(panel, options.documentPath, msg);
-                break;
-            case 'openSubmodel':
-                await options.openSubmodel(msg.block);
-                break;
-            case 'previewBlockHTML':
-                if (
-                    typeof msg.requestId !== 'string' ||
-                    !msg.block ||
-                    typeof msg.block !== 'object' ||
-                    msg.block.id !== block.id
-                ) {
-                    log.warn('Invalid block HTML preview request:', msg);
-                    break;
-                }
-                try {
-                    const html = await options.requestHtml(msg.block);
-                    await panel.webview.postMessage({
-                        type: 'setBlockHTML',
-                        requestId: msg.requestId,
-                        html,
-                    });
-                } catch (error) {
-                    const details = error instanceof Error ? error.message : String(error);
-                    serverLog.error('Could not update block HTML preview:', error);
-                    await panel.webview.postMessage({
-                        type: 'blockHTMLPreviewError',
-                        requestId: msg.requestId,
-                        error: details,
-                    });
-                }
-                break;
-            case 'update':
-                try {
-                    const saved = await options.save(msg.block);
-                    if (msg.action === 'applyAndClose') {
-                        panel.dispose();
-                    } else if (saved && !havePropertiesSameDefinition(saved, msg.block)) {
-                        // The new value of a property, like the file of a submodel, can add other ones
-                        block = saved;
-                        panel.webview.postMessage({ type: 'updateBlock', block });
-                    }
-                } catch (e: any) {
-                    log.error('Error applying block update from popup:', e);
-                    vscode.window.showErrorMessage(`Could not apply block changes: ${e}`);
-                }
-                break;
-            case 'cancel':
-                panel.dispose();
-                break;
-            case LOG_MESSAGE_TYPE:
-                break; // Handled by connectWebviewLogs
-            default:
-                log.warn('Unknown message from popup webview:', msg);
-        }
-    });
-
-    const disposables: vscode.Disposable[] = [msgHandler, connectWebviewLogs(panel.webview)];
-    panel.onDidDispose(() => {
-        disposables.forEach(d => d.dispose());
-    });
 }
 
 async function handlePropertyPathSelection(

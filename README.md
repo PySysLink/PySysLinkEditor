@@ -69,7 +69,7 @@ A submodel is a system in its own `.spslk` file, that is used as a block in any 
 
 The blocks of a submodel can use its parameters, the variables of its script, and the variables of the model. If they have the same name, the ones of the submodel are used.
 
-The **Context** of the toolbar is the block whose variables, toolkit configuration and scope results are used while the submodel is edited. It is the one that it was opened from, and it can be changed. It is not saved in the file. The diagram is always drawn with the default values of the parameters.
+The **Context** of the toolbar is the block whose variables, toolkit configuration and scope results are used while the submodel is edited. It is the one that it was opened from, and it can be changed. It is not saved in the file. The diagram is always drawn with the default values of the parameters. **← Back** returns to the system where that block is.
 
 ---
 

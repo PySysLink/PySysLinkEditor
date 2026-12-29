@@ -76,7 +76,10 @@ export class Panel {
     constructor(readonly title = '') {}
     readonly onDidDispose = this.disposed.event;
     receive = (message: any) => this.received.fire(message);
-    dispose = () => { this.isDisposed = true; this.disposed.fire(); };
+    /** The columns where it was asked to return to it */
+    readonly reveals: (number | undefined)[] = [];
+    reveal = (viewColumn?: number) => { this.reveals.push(viewColumn); };
+    dispose = () => { if (this.isDisposed) { return; } this.isDisposed = true; this.disposed.fire(); };
 }
 
 const changed = new EventEmitter<{ document: TextDocument }>();

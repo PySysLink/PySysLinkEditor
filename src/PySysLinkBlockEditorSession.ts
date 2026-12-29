@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 import { BlockData, IdType, JsonData } from '../shared/JsonTypes';
-import { getBlockData } from '../shared/JsonManager';
+import { getBlockChanges, getBlockData } from '../shared/JsonManager';
 import { PythonServerManager } from './simulation/PythonServerManager';
 import { SimulationManager } from './SimulationManager';
 import { HtmlBuilder } from './webview/HtmlBuilder';
@@ -72,6 +72,7 @@ export class PySysLinkBlockEditorSession {
             goToRootSubsystem: this.goToRootSubsystem,
             openSubmodel: this.openSelectedSubmodel,
             editMask: this.editMask,
+            goToParent: this.goToParent,
             selectSubmodelContext: () => this.submodelContexts.select(this.documentUri.fsPath)
         });
 
@@ -93,6 +94,7 @@ export class PySysLinkBlockEditorSession {
             vscode.window.onDidChangeActiveColorTheme(this.onThemeChange, this)
         );
 
+        this.currentSubsystemIds = this.submodelContexts.takeRequestedSystem(this.documentUri.fsPath) ?? [];
         this.renderWebview();
     }
 
@@ -116,12 +118,19 @@ export class PySysLinkBlockEditorSession {
                 void this.handleContextChanged();
             }
         });
+        const systemSubscription = this.submodelContexts.onDidRequestSystem(filePath => {
+            const subsystemIds = filePath === this.documentUri.fsPath ? this.submodelContexts.takeRequestedSystem(filePath) : undefined;
+            if (subsystemIds && JSON.stringify(subsystemIds) !== JSON.stringify(this.currentSubsystemIds)) {
+                void this.showSystem(subsystemIds);
+            }
+        });
         const savedSubscription = this.submodelContexts.onDidSaveFile(this.handleFileSaved);
 
         this.webviewPanel.onDidDispose(() => {
             logsSubscription.dispose();
             contextSubscription.dispose();
             savedSubscription.dispose();
+            systemSubscription.dispose();
             clearTimeout(this.updateSubmodelsTimer);
             log.debug('Disposing webview panel and its subscriptions');
             changeDocumentSubscription.dispose();
@@ -215,28 +224,44 @@ export class PySysLinkBlockEditorSession {
         }
     };
 
-    public handleDoubleClickOnSubsystem = async (subsystemId: IdType): Promise<void> => {
-        this.currentSubsystemIds.push(subsystemId);
-        await this.documentManager.updateBlockRenderInformation([...this.currentSubsystemIds]);
+    private async showSystem(subsystemIds: IdType[]): Promise<void> {
+        this.currentSubsystemIds = subsystemIds;
+        await this.documentManager.updateBlockRenderInformation([...subsystemIds]);
         this.updateWebview(true);
+    }
+
+    public handleDoubleClickOnSubsystem = async (subsystemId: IdType): Promise<void> => {
+        await this.showSystem([...this.currentSubsystemIds, subsystemId]);
     };
 
     public goToRootSubsystem = async (): Promise<void> => {
-        this.currentSubsystemIds = [];
-        await this.documentManager.updateBlockRenderInformation([...this.currentSubsystemIds]);
-        this.updateWebview(true);
+        await this.showSystem([]);
     };
 
     public goToSubsystem = async (subsystemId: IdType): Promise<void> => {
         const index = this.currentSubsystemIds.indexOf(subsystemId);
         if (index !== -1) {
-            this.currentSubsystemIds = this.currentSubsystemIds.slice(0, index + 1);
-            await this.documentManager.updateBlockRenderInformation([...this.currentSubsystemIds]);
-            this.updateWebview(true);
+            await this.showSystem(this.currentSubsystemIds.slice(0, index + 1));
         } else {
             log.warn(`Subsystem ID ${subsystemId} not found in current subsystem path.`);
         }
     };
+
+    /** Returns to the system that uses this submodel */
+    private goToParent = async (): Promise<void> => {
+        try {
+            await this.submodelContexts.openParent(this.documentUri.fsPath, uri => this.openEditor(uri));
+        } catch (error) {
+            const details = error instanceof Error ? error.message : String(error);
+            log.error('Could not go back from the submodel:', error);
+            vscode.window.showErrorMessage(`Could not go back from the submodel: ${details}`);
+        }
+    };
+
+    /** In this window, as the properties are in another one */
+    private openEditor(uri: vscode.Uri): Thenable<unknown> {
+        return vscode.commands.executeCommand('vscode.openWith', uri, EDITOR_VIEW_TYPE, { viewColumn: this.webviewPanel.viewColumn });
+    }
 
     public displayBlockHTML = async (blockId: IdType): Promise<void> => {
         // A copy, as another subsystem can be opened while the panel is open
@@ -249,12 +274,17 @@ export class PySysLinkBlockEditorSession {
         }
 
         await this.openPanel({
+            key: JSON.stringify([this.documentUri.toString(), ...subsystemIds, blockId]),
+            owner: this.webviewPanel,
             title: `Plot for block ${block.label}`,
             block,
             documentPath: this.documentUri.fsPath,
             requestHtml: block => this.requestHTML('getBlockHTML', { block, subsystemIds, ...this.documentManager.getServerArguments() }),
-            save: async block => {
-                await this.documentManager.updateBlockParameters(block, subsystemIds);
+            save: async (block, original) => {
+                if (!getBlockData(this.documentManager.getJson(subsystemIds), block.id)) {
+                    throw new Error(`The block ${block.label} does not exist now`);
+                }
+                await this.documentManager.updateBlockParameters(getBlockChanges(original, block), subsystemIds);
                 this.updateWebview();
                 return getBlockData(this.documentManager.getJson(subsystemIds), block.id);
             },
@@ -272,6 +302,8 @@ export class PySysLinkBlockEditorSession {
             mask: block.properties.mask.value, initializationScript: block.properties.initialization_script.value
         });
         await this.openPanel({
+            key: `mask of ${this.documentUri.toString()}`,
+            owner: this.webviewPanel,
             title: `Mask of ${path.basename(this.documentUri.fsPath)}`,
             // The window is the one of the blocks, so it has the mask as if it was the properties of one of them
             block: {
@@ -351,8 +383,7 @@ export class PySysLinkBlockEditorSession {
                 void this.updateSubmodels();
             }
             await this.submodelContexts.set(uri.fsPath, this.getContextOfBlock([...subsystemIds, block.id]));
-            // In this window, as the properties are in another one
-            await vscode.commands.executeCommand('vscode.openWith', uri, EDITOR_VIEW_TYPE, { viewColumn: this.webviewPanel.viewColumn });
+            await this.openEditor(uri);
         } catch (error) {
             const details = error instanceof Error ? error.message : String(error);
             log.error('Could not open the submodel:', error);
@@ -362,7 +393,8 @@ export class PySysLinkBlockEditorSession {
 
     private showSubmodelContext(): void {
         this.webviewPanel.webview.postMessage({
-            type: 'submodelContext', label: this.submodelContexts.describe(this.documentUri.fsPath)
+            type: 'submodelContext', label: this.submodelContexts.describe(this.documentUri.fsPath),
+            hasParent: this.submodelContexts.get(this.documentUri.fsPath) !== undefined
         });
     }
 

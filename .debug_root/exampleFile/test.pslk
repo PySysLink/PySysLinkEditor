@@ -1,5 +1,5 @@
 {
-  "version": 35,
+  "version": 132,
   "simulation_configuration": "lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -89,6 +89,37 @@
         "InputPortNumber": {
           "type": "int",
           "value": 1
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": false,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -247,6 +278,45 @@
         "ContinuousSampleTimeGroup": {
           "type": "int",
           "value": 1
+        },
+        "DataType": {
+          "type": "enum",
+          "value": "double",
+          "metadata": {
+            "options": [
+              "double",
+              "matrix<double>"
+            ]
+          }
+        },
+        "LimitOutput": {
+          "type": "bool",
+          "value": false
+        },
+        "UpperLimit": {
+          "type": "double",
+          "value": 1,
+          "metadata": {
+            "visibleWhen": {
+              "LimitOutput": true
+            }
+          }
+        },
+        "LowerLimit": {
+          "type": "double",
+          "value": -1,
+          "metadata": {
+            "visibleWhen": {
+              "LimitOutput": true
+            }
+          }
+        },
+        "ZeroCrossingDetection": {
+          "type": "bool",
+          "value": true,
+          "metadata": {
+            "description": "Make the solver step exactly when the integrator value crosses zero, or reaches or leaves its limits"
+          }
         }
       },
       "blockRenderInformation": {
@@ -310,6 +380,37 @@
         "InputPortNumber": {
           "type": "int",
           "value": 1
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": false,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -369,6 +470,37 @@
         "InputPortNumber": {
           "type": "int",
           "value": 1
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": false,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -409,9 +541,9 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope_katx",
-      "x": 1290,
-      "y": 930,
-      "rotation": 90,
+      "x": 1480,
+      "y": 1230,
+      "rotation": 0,
       "inputPorts": 1,
       "outputPorts": 0,
       "inputPortTypes": [
@@ -428,6 +560,37 @@
         "InputPortNumber": {
           "type": "int",
           "value": 1
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": false,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -466,9 +629,9 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 1400,
-      "y": 1010,
-      "rotation": 270,
+      "x": 1480,
+      "y": 1320,
+      "rotation": 0,
       "inputPorts": 1,
       "outputPorts": 0,
       "inputPortTypes": [
@@ -485,6 +648,37 @@
         "InputPortNumber": {
           "type": "int",
           "value": 1
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": false,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -523,9 +717,9 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 850,
-      "y": 930,
-      "rotation": 0,
+      "x": 560,
+      "y": 1060,
+      "rotation": 90,
       "inputPorts": 1,
       "outputPorts": 0,
       "inputPortTypes": [
@@ -542,6 +736,37 @@
         "InputPortNumber": {
           "type": "int",
           "value": 1
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": false,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -617,6 +842,17 @@
         "SampleTime": {
           "type": "double",
           "value": 0.1
+        },
+        "InterfaceType": {
+          "type": "enum",
+          "value": "Automatic",
+          "metadata": {
+            "options": [
+              "Automatic",
+              "CoSimulation",
+              "ModelExchange"
+            ]
+          }
         }
       },
       "blockRenderInformation": {
@@ -659,8 +895,8 @@
       "blockLibrary": "core_BasicBlocksFMU",
       "blockType": "BasicFMU",
       "label": "BasicFMU",
-      "x": 1060,
-      "y": 1020,
+      "x": 970,
+      "y": 1240,
       "rotation": 0,
       "inputPorts": 0,
       "outputPorts": 2,
@@ -696,6 +932,17 @@
         "SampleTime": {
           "type": "double",
           "value": "0.1"
+        },
+        "InterfaceType": {
+          "type": "enum",
+          "value": "Automatic",
+          "metadata": {
+            "options": [
+              "Automatic",
+              "CoSimulation",
+              "ModelExchange"
+            ]
+          }
         }
       },
       "blockRenderInformation": {
@@ -738,9 +985,9 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 870,
-      "y": 1090,
-      "rotation": 0,
+      "x": 400,
+      "y": 1080,
+      "rotation": 90,
       "inputPorts": 2,
       "outputPorts": 0,
       "inputPortTypes": [
@@ -764,6 +1011,37 @@
         "InputPortNumber": {
           "type": "int",
           "value": 2
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": false,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -810,9 +1088,9 @@
       "blockLibrary": "fmu_library",
       "blockType": "FMU",
       "label": "FMU",
-      "x": 530,
-      "y": 980,
-      "rotation": 0,
+      "x": 510,
+      "y": 740,
+      "rotation": 90,
       "inputPorts": 0,
       "outputPorts": 2,
       "inputPortTypes": [],
@@ -855,6 +1133,17 @@
         "FMUParameter_e": {
           "type": "float",
           "value": 0.7
+        },
+        "InterfaceType": {
+          "type": "enum",
+          "value": "Automatic",
+          "metadata": {
+            "options": [
+              "Automatic",
+              "CoSimulation",
+              "ModelExchange"
+            ]
+          }
         }
       },
       "blockRenderInformation": {
@@ -896,7 +1185,7 @@
             "type": "float",
             "metadata": {
               "description": "Gravity acting on the ball",
-              "unit": "",
+              "unit": "m/s2",
               "fmuVariable": "g"
             }
           },
@@ -998,6 +1287,37 @@
         "InputPortNumber": {
           "type": "int",
           "value": 1
+        },
+        "PlotFormat": {
+          "type": "enum",
+          "value": "interactive",
+          "metadata": {
+            "label": "Plot format",
+            "description": "Interactive plots can be zoomed. Static plots support everything in matplotlib",
+            "options": [
+              "interactive",
+              "static"
+            ]
+          }
+        },
+        "CustomPlot": {
+          "type": "bool",
+          "value": false,
+          "metadata": {
+            "label": "Custom plot",
+            "description": "Draw the plot with a matplotlib script"
+          }
+        },
+        "PlotScript": {
+          "type": "code",
+          "value": "# signals has one element for each input, with time, values and label.\n# plt, np and the variables of the initialization script can also be used.\nfor signal in signals:\n    plt.plot(signal.time, signal.values, label=signal.label)\n\nif len(signals) > 1:\n    plt.legend()\n",
+          "metadata": {
+            "label": "Plot script",
+            "language": "python",
+            "visibleWhen": {
+              "CustomPlot": true
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -1067,6 +1387,24 @@
         "Gain": {
           "type": "DataType",
           "value": 1
+        },
+        "Multiplication": {
+          "type": "enum",
+          "value": "input * gain",
+          "metadata": {
+            "options": [
+              "input * gain",
+              "gain * input",
+              "element-wise"
+            ],
+            "visibleWhen": {
+              "DataType": [
+                "matrix<int>",
+                "matrix<double>",
+                "matrix<complex_double>"
+              ]
+            }
+          }
         }
       },
       "blockRenderInformation": {
@@ -1385,83 +1723,34 @@
       }
     },
     {
-      "id": "7RQ5nJzYR42usAmykr6EQSqiclFblf6p",
-      "sourceId": "hrXx33IyDEGq3VbnlN3p9UZ9RVsPqH0Y",
-      "sourcePort": 0,
-      "sourceX": 1200,
-      "sourceY": 1040,
-      "targetNodes": {
-        "tO7ChimbZ0hBPMI5xK6MYR2dORuTFow5": {
-          "targetId": "kiyQ78jsH3NRWL6CMWkxkxGIZqfRsE05",
-          "port": 0,
-          "x": 1360,
-          "y": 890
-        }
-      },
-      "segmentNode": {
-        "id": "H6y72L3OUMLxKmcvkJ2LvbhxLyEoWB3G",
-        "orientation": "Horizontal",
-        "xOrY": 1040,
-        "children": [
-          {
-            "id": "5jI3mwZlhUmTkclULAsZnC7ktShE4Sj5",
-            "orientation": "Vertical",
-            "xOrY": 1260,
-            "children": [
-              {
-                "id": "la0w1E6AaKbOOYpANDu5HyPJLm9AtnkU",
-                "orientation": "Horizontal",
-                "xOrY": 860,
-                "children": [
-                  {
-                    "id": "tO7ChimbZ0hBPMI5xK6MYR2dORuTFow5",
-                    "orientation": "Vertical",
-                    "xOrY": 1360,
-                    "children": []
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
       "id": "7nH0unlbxS6w58iW0M29cTd60XbpMJxB",
       "sourceId": "hrXx33IyDEGq3VbnlN3p9UZ9RVsPqH0Y",
       "sourcePort": 1,
-      "sourceX": 1200,
-      "sourceY": 1060,
+      "sourceX": 1110,
+      "sourceY": 1280,
       "targetNodes": {
-        "2ctcKw3hKcBkoKwJhbFW6LHsUB5PDoWO": {
+        "ZD3aXKJrjxucYEZltumQJenLtHP4e2i4": {
           "targetId": "65fau4qfc8l3uxKuE9GXbLIZCHiBqnzl",
           "port": 0,
-          "x": 1470,
-          "y": 1110
+          "x": 1480,
+          "y": 1350
         }
       },
       "segmentNode": {
-        "id": "ZD3aXKJrjxucYEZltumQJenLtHP4e2i4",
+        "id": "mFNVZYv0DUTGNWy3u3cqiiJItO0BwbI4",
         "orientation": "Horizontal",
-        "xOrY": 1060,
+        "xOrY": 1280,
         "children": [
           {
-            "id": "RzCrSztXWqUAxhlNv2bBL1kroMHaAygH",
+            "id": "W7Y6fDT4pzoA0baaggGOSnnVJYOvnBqt",
             "orientation": "Vertical",
-            "xOrY": 1260,
+            "xOrY": 1150,
             "children": [
               {
-                "id": "Gxwc4bylbITi8O4mbdXtcTJjJOLCEQbF",
+                "id": "ZD3aXKJrjxucYEZltumQJenLtHP4e2i4",
                 "orientation": "Horizontal",
-                "xOrY": 1140,
-                "children": [
-                  {
-                    "id": "2ctcKw3hKcBkoKwJhbFW6LHsUB5PDoWO",
-                    "orientation": "Vertical",
-                    "xOrY": 1470,
-                    "children": []
-                  }
-                ]
+                "xOrY": 1350,
+                "children": []
               }
             ]
           }
@@ -1472,30 +1761,30 @@
       "id": "aP0Ko2390OpkObMloZqEWmaF3X7eJ21X",
       "sourceId": "1OZvOGHYdKw4szjWX73pUr5bA8qiXwTa",
       "sourcePort": 0,
-      "sourceX": 670,
-      "sourceY": 1000,
+      "sourceX": 590,
+      "sourceY": 840,
       "targetNodes": {
         "OTljSZKzXk0OhyUjqiFz8J5GgQDYnsgv": {
           "targetId": "M7eKh7uZxx2TrkzPkNTjtEJWnS7FBjcR",
           "port": 0,
-          "x": 850,
-          "y": 960
+          "x": 630,
+          "y": 1020
         }
       },
       "segmentNode": {
         "id": "ZGV622PSqkqyjrS9EYMkK6f7TLigbVMh",
-        "orientation": "Horizontal",
-        "xOrY": 1000,
+        "orientation": "Vertical",
+        "xOrY": 590,
         "children": [
           {
             "id": "xuzy48VIwlmwDoXCSJNqEbzhIsGrskbQ",
-            "orientation": "Vertical",
-            "xOrY": 750,
+            "orientation": "Horizontal",
+            "xOrY": 920,
             "children": [
               {
                 "id": "OTljSZKzXk0OhyUjqiFz8J5GgQDYnsgv",
-                "orientation": "Horizontal",
-                "xOrY": 960,
+                "orientation": "Vertical",
+                "xOrY": 630,
                 "children": []
               }
             ]
@@ -1507,62 +1796,62 @@
       "id": "8GKva5XwuVS54a1g1eaxLPw5b1vqinpK",
       "sourceId": "1OZvOGHYdKw4szjWX73pUr5bA8qiXwTa",
       "sourcePort": 1,
-      "sourceX": 670,
-      "sourceY": 1020,
+      "sourceX": 570,
+      "sourceY": 840,
       "targetNodes": {
         "ZZdnSvtmxkYPkJSbRmZyDgJKeG1WMok2": {
           "targetId": "gfCUyw5RAyc0nVETCIcko4Huh2KNsk93",
           "port": 1,
-          "x": 870,
-          "y": 1130
+          "x": 460,
+          "y": 1040
         },
         "kPY0u3C75nJCGXPlyJJ9VOBNzR5xlmf1": {
           "targetId": "gfCUyw5RAyc0nVETCIcko4Huh2KNsk93",
           "port": 0,
-          "x": 870,
-          "y": 1110
+          "x": 480,
+          "y": 1040
         }
       },
       "segmentNode": {
         "id": "V3wV9uxkblL0xCr76N90sdrCfeJjaEsP",
-        "orientation": "Vertical",
-        "xOrY": 670,
+        "orientation": "Horizontal",
+        "xOrY": 840,
         "children": [
           {
             "id": "cRggdvmTjk58cmi4NQwc6LBPWFAHypfk",
-            "orientation": "Horizontal",
-            "xOrY": 1020,
+            "orientation": "Vertical",
+            "xOrY": 570,
             "children": [
               {
-                "id": "sJgZklMX0qgzLNTfRVrYqpYEX4SqARpu",
+                "id": "7w96DE0fOFxCQtxqdpRuwyOxItTlTQ6J",
                 "orientation": "Horizontal",
-                "xOrY": 1020,
+                "xOrY": 930,
                 "children": [
                   {
-                    "id": "KbvttpcwbkubzbCLn1Hnkn3JbMwE9vE3",
+                    "id": "ZZdnSvtmxkYPkJSbRmZyDgJKeG1WMok2",
                     "orientation": "Vertical",
-                    "xOrY": 810,
-                    "children": [
-                      {
-                        "id": "kPY0u3C75nJCGXPlyJJ9VOBNzR5xlmf1",
-                        "orientation": "Horizontal",
-                        "xOrY": 1110,
-                        "children": []
-                      }
-                    ]
+                    "xOrY": 460,
+                    "children": []
                   }
                 ]
               },
               {
-                "id": "7w96DE0fOFxCQtxqdpRuwyOxItTlTQ6J",
+                "id": "sJgZklMX0qgzLNTfRVrYqpYEX4SqARpu",
                 "orientation": "Vertical",
-                "xOrY": 760,
+                "xOrY": 570,
                 "children": [
                   {
-                    "id": "ZZdnSvtmxkYPkJSbRmZyDgJKeG1WMok2",
+                    "id": "KbvttpcwbkubzbCLn1Hnkn3JbMwE9vE3",
                     "orientation": "Horizontal",
-                    "xOrY": 1130,
-                    "children": []
+                    "xOrY": 980,
+                    "children": [
+                      {
+                        "id": "kPY0u3C75nJCGXPlyJJ9VOBNzR5xlmf1",
+                        "orientation": "Vertical",
+                        "xOrY": 480,
+                        "children": []
+                      }
+                    ]
                   }
                 ]
               }
@@ -1591,6 +1880,27 @@
         "xOrY": 400,
         "children": []
       }
+    },
+    {
+      "id": "GR1smjr8LLNr9Nevc7Xa2JnWaTCd8X4J",
+      "sourceId": "hrXx33IyDEGq3VbnlN3p9UZ9RVsPqH0Y",
+      "sourcePort": 0,
+      "sourceX": 1110,
+      "sourceY": 1260,
+      "targetNodes": {
+        "Us6lOTmqDBuj8XiGcYupIgxC3zPhSlHZ": {
+          "targetId": "kiyQ78jsH3NRWL6CMWkxkxGIZqfRsE05",
+          "port": 0,
+          "x": 1480,
+          "y": 1260
+        }
+      },
+      "segmentNode": {
+        "id": "Us6lOTmqDBuj8XiGcYupIgxC3zPhSlHZ",
+        "orientation": "Horizontal",
+        "xOrY": 1260,
+        "children": []
+      }
     }
   ],
   "subsystems": [
@@ -1605,7 +1915,7 @@
       "inputPortTypes": [],
       "outputPortTypes": [],
       "jsonData": {
-        "version": 34,
+        "version": 131,
         "simulation_configuration": "",
         "initialization_python_script_path": "",
         "toolkit_configuration_path": "",

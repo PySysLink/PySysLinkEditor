@@ -1000,7 +1000,17 @@ export function moveTargetNode(
 
 
 
-export function updateBlockParameters(json: JsonData, updatedBlock: BlockData): JsonData {
+export type BlockChanges = Partial<BlockData> & Pick<BlockData, 'id'>;
+
+/** Only what was edited, as the rest of the block can change in the diagram while its properties are being edited */
+export function getBlockChanges(original: BlockData, edited: BlockData): BlockChanges {
+    const changes = Object.entries(edited).filter(
+        ([key, value]) => JSON.stringify(value) !== JSON.stringify(original[key as keyof BlockData])
+    );
+    return { ...Object.fromEntries(changes), id: edited.id };
+}
+
+export function updateBlockParameters(json: JsonData, updatedBlock: BlockChanges): JsonData {
     const updatedJson: JsonData = {
         ...json,
         blocks: json.blocks?.map(block =>

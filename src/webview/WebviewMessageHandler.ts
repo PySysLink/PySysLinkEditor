@@ -22,6 +22,7 @@ export interface WebviewMessageHandlerOptions {
     openSubmodel: (blockId: IdType) => Promise<void>;
     editMask: () => Promise<void>;
     selectSubmodelContext: () => Promise<void>;
+    goToParent: () => Promise<void>;
 }
 
 export class WebviewMessageHandler {
@@ -72,6 +73,9 @@ export class WebviewMessageHandler {
                 return;
             case 'editMask':
                 await this.options.editMask();
+                return;
+            case 'goToParent':
+                await this.options.goToParent();
                 return;
             case 'selectSubmodelContext':
                 await this.options.selectSubmodelContext();

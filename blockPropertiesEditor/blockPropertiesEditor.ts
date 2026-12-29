@@ -176,7 +176,7 @@ function buildForm(block: BlockData): void {
     const root = document.getElementById('app');
     if (root) {
         root.replaceChildren(container);
-        mountCodeEditors(root, previewCodeOnBlur);
+        mountCodeEditors(root, previewCodeOnBlur).catch(error => log.error('Could not load the code editor:', error));
     }
     updateVisibility();
     try {
@@ -440,6 +440,10 @@ window.addEventListener('message', event => {
             if (currentBlock) {
                 buildForm(currentBlock);
             }
+            if (message.htmlRequestId) {
+                // The extension has already requested the html of the block, that arrives later
+                pendingPreview = { id: message.htmlRequestId, block: lastRequestedBlock ?? '', silent: false };
+            }
             break;
         case 'clearSelection':
             disposeCodeEditors();
@@ -504,6 +508,11 @@ window.addEventListener('message', event => {
             const finished = finishPreview(message.requestId);
             if (finished && !finished.silent) {
                 lastShownBlock = finished.block;
+                const propsArea = document.getElementById('props-area');
+                if (propsArea) {
+                    propsArea.dataset.hasPreview = 'true'; // To try it again after correcting the code
+                }
+                updateVisibility();
                 setPreviewStatus(`Could not update block preview:\n${message.error}`);
             }
             break;

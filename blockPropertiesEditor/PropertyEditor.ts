@@ -1,4 +1,4 @@
-import * as monaco from 'monaco-editor/editor/editor.api.js';
+import type * as monaco from 'monaco-editor/editor/editor.api.js';
 import type { VscodeCheckbox } from '@vscode-elements/elements/dist/vscode-checkbox/vscode-checkbox.js';
 
 import {
@@ -491,21 +491,23 @@ export function renderPropertyEditor(
     return wrapper;
 }
 
-export function mountCodeEditors(root: HTMLElement, onBlur?: () => void): void {
-    const elements = root.querySelectorAll<HTMLElement>('[data-code-property]');
+/** Creates the editors of the code. Until then, the properties have the value that they had. */
+export async function mountCodeEditors(root: HTMLElement, onBlur?: () => void): Promise<void> {
+    const elements = Array.from(root.querySelectorAll<HTMLElement>('[data-code-property]'));
+    if (elements.length === 0) {
+        return;
+    }
+    // It is much bigger than the rest of the page, and most of the blocks do not have code
+    const monaco = await import('monaco-editor/editor/editor.api.js');
 
-    elements.forEach(element => {
+    for (const element of elements) {
         const key = element.dataset.codeProperty!;
         const host = element.querySelector<HTMLElement>('.monaco-editor-host');
         const languageSelect = element.querySelector<HTMLSelectElement>('.code-language');
-        if (!host || !languageSelect) {
-            return;
+        if (!host || !languageSelect || !element.isConnected) {
+            continue; // The form can be another one now
         }
 
-        // Dispose previous instance, if any.
-        codeEditors.get(key)?.dispose();
-
-        // Create editor.
         const editor = monaco.editor.create(host, {
             value: element.dataset.codeValue ?? '',
             language: languageSelect.value,
@@ -533,7 +535,7 @@ export function mountCodeEditors(root: HTMLElement, onBlur?: () => void): void {
         });
 
         log.debug(() => `Monaco editor initialized: ${key}`);
-    });
+    }
 }
 
 export function isCodeEditorFocused(): boolean {
@@ -597,11 +599,10 @@ export function readPropertyValue(
     const type = property.type;
     if (type === 'code') {
         const editor = codeEditors.get(wrapper.dataset.propertyKey!);
-        const language = wrapper.querySelector<HTMLSelectElement>('.code-language')?.value;
-        if (!editor || !language) {
-            throw new Error(`Code editor for ${wrapper.dataset.propertyKey} is not ready.`);
-        }
-        return { value: editor.getValue(), language };
+        return {
+            value: editor ? editor.getValue() : wrapper.querySelector<HTMLElement>('.code-editor')!.dataset.codeValue,
+            language: wrapper.querySelector<HTMLSelectElement>('.code-language')!.value,
+        };
     }
     if (wrapper.dataset.readonlyObject === 'true') {
         return { value: property.value };

@@ -16,6 +16,7 @@ let state: any;
 let parameters: Record<string, object>;
 let inputPorts: number;
 let renderError: string | undefined;
+let blockHtml: unknown;
 
 const submodel = (id: string, file: string, properties: Record<string, BlockProperty> = {}) => ({
     ...block(id, 0, 0), id, label: `Name of ${id}`, blockLibrary: 'subsystems_library', blockType: 'submodel',
@@ -28,7 +29,7 @@ function answer({ method, params }: Request): unknown {
     switch (method) {
         case 'getLibraries': return { libraries: [], palette: null, paletteError: null };
         case 'getMaskHTML': return { html: '<table></table>' };
-        case 'getBlockHTML': return { html: 'No HTML for block x' };
+        case 'getBlockHTML': return blockHtml;
         case 'getSubsystemRenderInformation': return {};
         case 'getSubmodelPath': {
             const file = params.block.properties.SubmodelPath.value;
@@ -61,6 +62,7 @@ beforeEach(() => {
     parameters = { k: { name: 'k', type: 'double', defaultValue: 1 } };
     inputPorts = 1;
     renderError = undefined;
+    blockHtml = { html: 'No HTML for block x' };
     Object.assign(host, { messages: [], commands: [], answer: undefined, files: [], panel: undefined });
     workspace.textDocuments.length = 0;
 });
@@ -84,7 +86,7 @@ describe('a submodel', () => {
         const editor = open(writeJson(directory, 'new.spslk', ''));
         await start(editor);
         expect(editor.document.getText()).toBe('');
-        expect(editor.posted('submodelContext').at(-1)).toEqual({ type: 'submodelContext', label: 'None' });
+        expect(editor.posted('submodelContext').at(-1)).toEqual({ type: 'submodelContext', label: 'None', hasParent: false });
         expect(server.of('getLibraries')[0].context).toEqual({ mask: '', initializationScript: '' });
         expect(host.messages).toEqual([]);
     });
@@ -121,6 +123,9 @@ describe('a submodel', () => {
         editor.send({ type: 'editMask' });
         await vi.waitFor(() => expect(host.panel?.webview.html).toContain('Check mask'));
         const window = host.panel!;
+        editor.send({ type: 'editMask' });
+        await settle();
+        expect([host.panel, window.reveals]).toEqual([window, [1]]);
         window.receive({ type: 'ready' });
         const { block: mask } = window.posted.find(message => message.type === 'updateBlock');
         expect(mask.properties.mask).toMatchObject({ type: 'code', value: 'blockText: A', metadata: { language: 'yaml' } });
@@ -138,6 +143,81 @@ describe('a submodel', () => {
         expect(editor.json()).toMatchObject({ mask: 'blockText: B', initialization_script: 'c = 2' });
         expect(editor.json().blocks).toHaveLength(1);
         expect(server.of('getBlockRenderInformation')[0].context).toEqual({ mask: 'blockText: B', initializationScript: 'c = 2' });
+    });
+});
+
+describe('the window of the properties', () => {
+    const openWindow = async (editor: ReturnType<typeof open>, blockId: string) => {
+        host.panel = undefined;
+        editor.send({ type: 'doubleClickOnBlock', blockId });
+        await vi.waitFor(() => expect(host.panel?.webview.html).toContain('props-area'));
+        return host.panel!;
+    };
+
+    it('is only one for each block, and is closed with the editor', async () => {
+        const inside = system([block('A', 0, 0)]);
+        const editor = open(writeJson(directory, 'model.pslk', system([block('A', 0, 0), block('B', 0, 0)], [subsystem('sub', inside)])));
+        await start(editor);
+        const window = await openWindow(editor, 'A');
+        window.viewColumn = 3; // The one of its own window
+        host.panel = undefined;
+        editor.send({ type: 'doubleClickOnBlock', blockId: 'A' });
+        await settle();
+        expect([host.panel, window.reveals]).toEqual([undefined, [3]]);
+
+        const other = await openWindow(editor, 'B');
+        editor.send({ type: 'doubleClickOnSubsystem', subsystemId: 'sub' });
+        await settle();
+        const inner = await openWindow(editor, 'A'); // Another block with the same id
+        window.dispose();
+        expect(await openWindow(editor, 'A').catch(() => undefined)).toBeUndefined(); // Still in the subsystem
+        expect(inner.reveals).toHaveLength(1);
+        editor.send({ type: 'goToRootSubsystem' });
+        await settle();
+        const again = await openWindow(editor, 'A');
+        editor.close();
+        expect([other, inner, again].map(({ isDisposed }) => isDisposed)).toEqual([true, true, true]);
+    });
+
+    it('is opened without waiting for the server, and shows its error', async () => {
+        const editor = open(writeJson(directory, 'model.pslk', system([block('A', 0, 0)])));
+        await start(editor);
+        let fail = (_error: Error) => {};
+        blockHtml = new Promise((_resolve, reject) => { fail = reject; });
+        const window = await openWindow(editor, 'A');
+        window.receive({ type: 'ready' });
+        await settle();
+        expect(window.posted.map(({ type }) => type)).toEqual(['updateBlock']);
+        fail(new Error('Kp is not defined'));
+        await settle();
+        expect(window.posted.at(-1)).toEqual({ type: 'blockHTMLPreviewError', requestId: 'initial', error: 'Kp is not defined' });
+        // Another load of the page asks for it again
+        blockHtml = { html: '<p>plot</p>' };
+        window.receive({ type: 'ready' });
+        await settle();
+        expect(window.posted.at(-1)).toEqual({ type: 'setBlockHTML', requestId: 'initial', html: '<p>plot</p>' });
+    });
+
+    it('only saves what was edited in it', async () => {
+        const gain = (value: number) => ({ gain: { type: 'double', value } });
+        const editor = open(writeJson(directory, 'model.pslk', system([{ ...block('A', 0, 0), id: 'A', properties: gain(1) }])));
+        await start(editor);
+        const window = await openWindow(editor, 'A');
+        window.receive({ type: 'ready' });
+        const { block: shown } = window.posted[0];
+        const json = editor.json();
+        editor.send({ type: 'updateJson', json: { ...json, blocks: [{ ...json.blocks![0], x: 500, rotation: 90 }] }, subsystemIds: [] });
+        await settle();
+        for (const value of [2, 1]) {
+            window.receive({ type: 'update', action: 'apply', block: { ...shown, properties: gain(value) } });
+            await vi.waitFor(() => expect(editor.json().blocks![0]).toMatchObject({ x: 500, rotation: 90, properties: gain(value) }));
+        }
+
+        editor.send({ type: 'updateJson', json: { ...json, blocks: [] }, subsystemIds: [] });
+        await settle();
+        window.receive({ type: 'update', action: 'applyAndClose', block: shown });
+        await vi.waitFor(() => expect(host.messages.at(-1)).toContain('does not exist now'));
+        expect(window.isDisposed).toBe(false);
     });
 });
 
@@ -230,6 +310,46 @@ describe('the block of a submodel', () => {
         editor.send({ type: 'openSubmodel', blockId: 'empty' });
         await settle();
         expect(host.messages.at(-1)).toContain('Choose the file of the submodel "Name of empty" first');
+    });
+
+    it('is returned to from its file, in the subsystem where it is', async () => {
+        const model = writeJson(directory, 'model.pslk', system([], [subsystem('sub', system([submodel('a', 'outer.spslk')]))]));
+        const outer = writeJson(directory, 'outer.spslk', system([], [subsystem('deep', system([submodel('b', 'library/inner.spslk')]))]));
+        const inner = writeJson(directory, 'library/inner.spslk', system([]));
+        await contexts.set(inner, { pslkPath: model, blockIds: ['sub', 'a', 'deep', 'b'] });
+        const shown = (editor: ReturnType<typeof open>) => editor.posted('update').at(-1).subsystemIds;
+        const back = async (editor: ReturnType<typeof open>) => {
+            host.commands.length = 0;
+            editor.send({ type: 'goToParent' });
+            await settle();
+            return host.commands.map(([command, uri]) => [command, (uri as any).fsPath]);
+        };
+
+        // The other files are not open yet
+        const innerEditor = open(inner);
+        await start(innerEditor);
+        expect(await back(innerEditor)).toEqual([['vscode.openWith', outer]]);
+        const outerEditor = open(outer);
+        expect(shown(outerEditor)).toEqual(['deep']);
+        expect(contexts.get(outer)).toEqual({ pslkPath: model, blockIds: ['sub', 'a'] });
+
+        // Already open, in another system
+        const modelEditor = open(model);
+        await start(modelEditor);
+        expect(shown(modelEditor)).toEqual([]);
+        expect(await back(outerEditor)).toEqual([['vscode.openWith', model]]);
+        expect(shown(modelEditor)).toEqual(['sub']);
+        const updates = modelEditor.posted('update').length;
+        await back(outerEditor);
+        expect(modelEditor.posted('update')).toHaveLength(updates);
+
+        // Only the model is known, or the subsystem was removed
+        await contexts.set(inner, { pslkPath: model, blockIds: [] });
+        await back(innerEditor);
+        expect(shown(modelEditor)).toEqual([]);
+        await contexts.set(inner, { pslkPath: model, blockIds: ['removed', 'b'] });
+        expect(await back(innerEditor)).toEqual([]);
+        expect(host.messages.at(-1)).toContain('Choose another context');
     });
 
     it('shows an error only once while it does not change', async () => {

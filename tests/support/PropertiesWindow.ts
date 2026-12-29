@@ -7,6 +7,7 @@ import type { PropertiesPanelOptions } from '../../src/webview/PropertiesPanel';
 import { BUILD, ROOT } from './buildPage';
 
 const ORIGIN = 'https://properties.test';
+let windows = 0;
 
 export class PropertiesWindow {
     readonly errors: string[] = [];
@@ -20,10 +21,10 @@ export class PropertiesWindow {
     }
 
     async open(block: BlockData, options: Partial<PropertiesPanelOptions> = {}): Promise<void> {
-        const { openPropertiesPanel, host } = require(path.join(BUILD, 'propertiesPanel.js'));
+        const { openPropertiesPanel, Panel, host } = require(path.join(BUILD, 'propertiesPanel.js'));
         const { requestHtml = async () => 'No HTML for block', ...rest } = options;
         await openPropertiesPanel(ORIGIN, {
-            title: 'Properties', block, documentPath: '/project/model.pslk',
+            key: `${++windows}`, owner: new Panel(), title: 'Properties', block, documentPath: '/project/model.pslk',
             save: async (saved: BlockData) => saved,
             ...rest,
             requestHtml: async (requested: BlockData) => { this.previews.push(requested); return requestHtml(requested); },

@@ -86,3 +86,19 @@ test('the mask of a submodel is checked while it is edited', async ({ properties
     // It can be saved to continue later
     expect(await properties.apply()).toEqual({ mask: 'blockText: PID wrong', initialization_script: 'b = 21' });
 });
+
+test('the form is shown before the plot, that does not replace a newer one', async ({ properties }) => {
+    const answers: ((html: string) => void)[] = [];
+    await properties.open(create({ gain: { type: 'double', value: 1 } }), {
+        requestHtml: () => new Promise(resolve => answers.push(resolve)),
+    });
+    const plot = properties.page.locator('#plot-area');
+    await expect(plot).toBeHidden();
+    await properties.group('gain').locator('input').fill('2');
+    await expect.poll(() => answers.length).toBe(2);
+    answers[1]('<p>gain 2</p>');
+    await expect(plot).toHaveText('gain 2');
+    answers[0]('<p>gain 1</p>');
+    await properties.page.waitForTimeout(100);
+    await expect(plot).toHaveText('gain 2');
+});

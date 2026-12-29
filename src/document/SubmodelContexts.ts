@@ -1,9 +1,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { JsonData } from '../../shared/JsonTypes';
+import { IdType, JsonData } from '../../shared/JsonTypes';
 import { SubmodelContext } from '../../shared/Submodels';
-import { describeContext, findSubmodelUses, findUseOfContext, sortByProximity } from './submodelUses';
+import { describeContext, findSubmodelUses, findSystemOfContext, findUseOfContext, sortByProximity } from './submodelUses';
 import { getLogger } from '../../shared/Log';
 
 const log = getLogger('document');
@@ -36,7 +36,13 @@ export class SubmodelContexts implements vscode.Disposable {
     private readonly saved = new vscode.EventEmitter<string>();
     /** With the path of any file. The models and submodels can also have been changed out of VS Code. */
     public readonly onDidSaveFile = this.saved.event;
-    private readonly disposables: vscode.Disposable[] = [this.changed, this.saved];
+
+    private readonly systemRequested = new vscode.EventEmitter<string>();
+    /** With the path of a file, whose editor has to show another system */
+    public readonly onDidRequestSystem = this.systemRequested.event;
+    private readonly requestedSystems = new Map<string, IdType[]>();
+
+    private readonly disposables: vscode.Disposable[] = [this.changed, this.saved, this.systemRequested];
 
     constructor(private readonly state: vscode.Memento) {
         const watcher = vscode.workspace.createFileSystemWatcher('**/*.{pslk,spslk}');
@@ -88,6 +94,31 @@ export class SubmodelContexts implements vscode.Disposable {
     public describe(submodelPath: string): string {
         const context = this.get(submodelPath);
         return context ? describeContext(context, findUseOfContext(context, submodelPath, readModel)?.labels ?? []) : NO_CONTEXT;
+    }
+
+    /** Opens the system where a submodel is used, with its editor */
+    public async openParent(submodelPath: string, openEditor: (uri: vscode.Uri) => Thenable<unknown>): Promise<void> {
+        const context = this.get(submodelPath);
+        const system = context && findSystemOfContext(context, readModel);
+        if (!system) {
+            throw new Error('The system that uses it was not found. Choose another context for the submodel.');
+        }
+        const uri = vscode.Uri.file(system.filePath);
+        if (system.context && JSON.stringify(system.context) !== JSON.stringify(this.get(uri.fsPath))) {
+            await this.set(uri.fsPath, system.context);
+        }
+        this.requestedSystems.set(uri.fsPath, system.subsystemIds);
+        await openEditor(uri);
+        if (this.requestedSystems.has(uri.fsPath)) {
+            this.systemRequested.fire(uri.fsPath); // It was already open
+        }
+    }
+
+    /** The subsystem that an editor has to show, if it was requested */
+    public takeRequestedSystem(filePath: string): IdType[] | undefined {
+        const subsystemIds = this.requestedSystems.get(filePath);
+        this.requestedSystems.delete(filePath);
+        return subsystemIds;
     }
 
     /** Lets the user choose between all the blocks that use the submodel, and all the models */

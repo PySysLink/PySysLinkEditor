@@ -45,6 +45,34 @@ export function findUseOfContext(context: SubmodelContext, submodelPath: string,
         .find(use => use.blockIds.length === context.blockIds.length && use.blockIds.every((id, index) => id === context.blockIds[index]));
 }
 
+/** The file where the block of a context is, and its subsystem. It is undefined if they do not exist now. */
+export function findSystemOfContext(
+    { pslkPath, blockIds }: SubmodelContext, read: ReadModel
+): { filePath: string, subsystemIds: IdType[], context: SubmodelContext | undefined } | undefined {
+    let filePath = pslkPath;
+    let system = read(filePath);
+    let start = 0; // Of the subsystems of the file
+    for (const [index, id] of blockIds.slice(0, -1).entries()) {
+        const subsystem = system?.subsystems?.find(subsystem => subsystem.id === id);
+        if (subsystem) {
+            system = subsystem.jsonData;
+            continue;
+        }
+        // The block is inside of another submodel
+        const relativePath = system?.blocks?.find(block => block.id === id && isSubmodelBlock(block))?.properties?.[SUBMODEL_PATH_PROPERTY]?.value;
+        if (typeof relativePath !== 'string' || !relativePath) {
+            return undefined;
+        }
+        filePath = path.resolve(path.dirname(filePath), relativePath);
+        system = read(filePath);
+        start = index + 1;
+    }
+    return system && {
+        filePath, subsystemIds: blockIds.slice(start, -1),
+        context: start > 0 ? { pslkPath, blockIds: blockIds.slice(0, start) } : undefined,
+    };
+}
+
 /** The closest ones to the folder of the submodel are first */
 export function sortByProximity(pslkPaths: string[], submodelPath: string): string[] {
     const getDistance = (pslkPath: string) => path.relative(path.dirname(submodelPath), pslkPath).split(path.sep).length;

@@ -19,3 +19,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - The document is only marked as modified when something of the diagram changes
 - The blocks whose expressions can not be evaluated show them as they are written, and their errors are in the properties window. They are drawn again when the initialization script is saved
 - An error of a block is shown once, instead of after each change of the diagram
+- The properties window opens faster: it does not wait for the plot, and the code editor is only loaded for the blocks with code
+- Each block has only one properties window, and a double click on the block returns to it. It is closed with the editor of its document
+- Applying the properties of a block only changes what was edited in the window, so a block that was moved meanwhile stays where it is
+- Button in the editor of a submodel to go back to the system that uses it

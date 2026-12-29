@@ -34,6 +34,7 @@ export class EditorRenderer {
     private hasRenderedBlockPalette = false;
     private hasConfiguredSidebarResizing = false;
     private submodelContext = '';
+    private readonly btnGoToParent = document.createElement('vscode-button');
     private readonly fileSelectorInputs = new Map<string, HTMLElement & { value: string }>();
 
     constructor(
@@ -203,7 +204,8 @@ export class EditorRenderer {
     }
 
     /** Shows where the submodel is used. It can be received before the controls are drawn. */
-    public setSubmodelContext(label: string): void {
+    public setSubmodelContext(label: string, hasParent: boolean): void {
+        this.btnGoToParent.hidden = !hasParent;
         this.submodelContext = label;
         if (this.fileSelectorInputs.has('submodel_context')) {
             this.updateFileSelectorInput('submodel_context', label);
@@ -212,6 +214,11 @@ export class EditorRenderer {
 
     private createSubmodelControls(): HTMLElement[] {
         const { communicationManager } = this.systems;
+        this.btnGoToParent.id = 'go-to-parent';
+        this.btnGoToParent.textContent = '← Back';
+        this.btnGoToParent.title = 'Go back to the system that uses this submodel';
+        this.btnGoToParent.addEventListener('click', () => communicationManager.goToParent());
+
         const btnEditMask = document.createElement('vscode-button');
         btnEditMask.id = 'edit-mask';
         btnEditMask.textContent = 'Edit mask';
@@ -223,7 +230,7 @@ export class EditorRenderer {
         );
         context.title = 'Where the submodel is used. It gives the variables, the toolkit configuration and the results of the scopes ' +
             'while it is edited, and it is not saved in the file.';
-        return [btnEditMask, context];
+        return [this.btnGoToParent, btnEditMask, context];
     }
 
     public fitViewToContent(): void {

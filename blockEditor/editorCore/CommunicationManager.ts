@@ -248,6 +248,10 @@ export class CommunicationManager {
         this.vscode.postMessage({ type: 'editMask' });
     }
 
+    public goToParent() {
+        this.vscode.postMessage({ type: 'goToParent' });
+    }
+
     public selectSubmodelContext() {
         this.vscode.postMessage({ type: 'selectSubmodelContext' });
     }

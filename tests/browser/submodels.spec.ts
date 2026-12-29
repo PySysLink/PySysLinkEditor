@@ -57,3 +57,16 @@ test('the new ports have the next index', async ({ editor }) => {
     expect((await editor.json()).blocks!.map(({ blockType, properties }) => [blockType, properties.PortIndex.value]))
         .toEqual([['input_port', 0], ['input_port', 1], ['output_port', 0]]);
 });
+
+test('a submodel has a button to go back to the system that uses it', async ({ editor }) => {
+    await editor.open(diagram([block('A', 100, 100)], []), { isSubmodel: true });
+    const back = editor.page.getByText('← Back');
+    const setContext = (label: string, hasParent: boolean) =>
+        editor.page.evaluate(context => window.postMessage({ type: 'submodelContext', ...context }, '*'), { label, hasParent });
+    await setContext('None', false);
+    await expect(back).toBeHidden();
+    await setContext('model › PID', true);
+    await editor.page.screenshot({ path: `${IMAGES}/submodel-back.png` });
+    await back.click();
+    expect(await editor.messages('goToParent')).toHaveLength(1);
+});

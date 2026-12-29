@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import * as crypto from 'crypto';
 import { BlockData, BlockRenderInformation, IdType, JsonData, SubsystemData, SubsystemRenderInformation } from '../../shared/JsonTypes';
-import { updateBlockParameters } from '../../shared/JsonManager';
+import { BlockChanges, updateBlockParameters } from '../../shared/JsonManager';
 import { PythonServerManager } from '../simulation/PythonServerManager';
 import { SimulationManager } from '../SimulationManager';
 import { SubmodelContext, isSubmodelBlock, isSubmodelFile, serializeContent, updateSubmodelProperties } from '../../shared/Submodels';
@@ -121,7 +121,7 @@ export class DocumentManager {
         return root;
     }
 
-    public async updateBlockParameters(block: BlockData, subsystemIds: IdType[]): Promise<void> {
+    public async updateBlockParameters(block: BlockChanges, subsystemIds: IdType[]): Promise<void> {
         await this.withDocumentLock(async () => {
             const json = this.getJson(subsystemIds);
             const updated = updateBlockParameters(json, block);
