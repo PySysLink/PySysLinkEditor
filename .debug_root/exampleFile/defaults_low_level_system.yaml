@@ -1,0 +1,52 @@
+Blocks:
+- DataTypeCategory[string]: FullySupportedSignalValue
+  DataType[string]: double
+  Value[double]: 1.0
+  Id[string]: IBJ7qUHiICip1bvhEifPVnD9JNXjF3d9
+  Name[string]: Constant
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Constant
+  InputPortNumber[int]: 0
+  InputPortTypes[vector<string>]: []
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+- DataType[string]: double
+  InitialValue[double]: 0.0
+  LimitOutput[bool]: false
+  UpperLimit[double]: 1.0
+  LowerLimit[double]: -1.0
+  ContinuousSampleTimeGroup[int]: 1
+  ZeroCrossingDetection[bool]: true
+  Id[string]: 5ogSEjTlkr1KHO2pJLl1h4Z0yxry09cF
+  Name[string]: Integrator
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Integrator
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+- Id[string]: bUnbsR70uJBroP0DZjcUtaXbAZg83Sc5
+  Name[string]: Scope scope Display 1
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Display
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 0
+  OutputPortTypes[vector<string>]: []
+Links:
+- Id[string]: 7jw6QxcrSizPxDG0jt3ErhObvfUe8pBN_uBn7RIuSaSZn6WYoeKsXchT3OoKfnypr
+  Name[string]: 7jw6QxcrSizPxDG0jt3ErhObvfUe8pBN_uBn7RIuSaSZn6WYoeKsXchT3OoKfnypr
+  SourceBlockId[string]: IBJ7qUHiICip1bvhEifPVnD9JNXjF3d9
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: 5ogSEjTlkr1KHO2pJLl1h4Z0yxry09cF
+  DestinationPortIdx[int]: 0
+- Id[string]: RV84uWftjjfhkoEV0qcvLrodcgiLa0wg_80RtITPDdUd81o4PEr8BxnZsytrXopxQ
+  Name[string]: RV84uWftjjfhkoEV0qcvLrodcgiLa0wg_80RtITPDdUd81o4PEr8BxnZsytrXopxQ
+  SourceBlockId[string]: 5ogSEjTlkr1KHO2pJLl1h4Z0yxry09cF
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: bUnbsR70uJBroP0DZjcUtaXbAZg83Sc5
+  DestinationPortIdx[int]: 0

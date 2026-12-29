@@ -5,6 +5,16 @@ import { SelectableManager } from "./SelectableManager";
 
 // With more sections than these ones after filtering, they stay closed
 const MAX_OPEN_SECTIONS = 2;
+const BEST_MATCH_CLASS = "block-palette-item--best";
+
+/**
+ * The block with the largest part of its name matched by the text. As all of them have the whole text, it is the one with the
+ * shortest name. If there are several, the first one whose name has the text nearest to its start.
+ */
+function findBestMatch(blocks: PaletteBlock[], words: string[]): PaletteBlock | undefined {
+    const getStart = ({ blockType }: PaletteBlock): number => Math.min(...words.map(word => blockType.toLowerCase().indexOf(word)));
+    return [...blocks].sort((a, b) => a.blockType.length - b.blockType.length || getStart(a) - getStart(b))[0];
+}
 
 /** Small window to search a block of the palette and insert it, opened with a double click on an empty place. */
 export class BlockSearch {
@@ -13,8 +23,9 @@ export class BlockSearch {
     private readonly list = document.createElement("div");
 
     private position = { x: 0, y: 0 };
-    /** The different blocks that are left by the filter */
-    private matches = new Map<string, { library: Library, blockType: BlockType }>();
+    /** The block that is inserted with Enter, when there is a text */
+    private bestMatch: PaletteBlock | undefined;
+    private insertBestMatch: (() => void) | undefined;
     private readonly sectionsOpenedByUser = new Set<string>();
 
     constructor(
@@ -85,10 +96,7 @@ export class BlockSearch {
             this.close();
         } else if (e.key === "Enter" && e.target === this.input && !e.isComposing) {
             e.preventDefault();
-            if (this.matches.size === 1) {
-                const [{ library, blockType }] = this.matches.values();
-                this.insert(library, blockType);
-            }
+            this.insertBestMatch?.();
         }
     };
 
@@ -101,8 +109,14 @@ export class BlockSearch {
         const words = this.input.value.toLowerCase().split(/\s+/).filter(word => word !== "");
         const categories = this.blockPalette.getFilteredCategories(block => words.every(word => block.blockType.toLowerCase().includes(word)));
 
-        this.matches.clear();
         const isFiltering = words.length > 0;
+        this.insertBestMatch = undefined;
+        this.bestMatch = isFiltering
+            ? findBestMatch(categories.flatMap(({ blocks, subcategories }) => [...blocks, ...subcategories.flatMap(section => section.blocks)]), words)
+            : undefined;
+        this.moveBestMatchToTop(categories);
+        categories.forEach(category => this.moveBestMatchToTop(category.subcategories));
+
         const sectionCount = [...categories, ...categories.flatMap(category => category.subcategories)].filter(section => section.blocks.length > 0).length;
         const openCategories = isFiltering && categories.length <= MAX_OPEN_SECTIONS;
         const openSubcategories = isFiltering && sectionCount <= MAX_OPEN_SECTIONS;
@@ -113,14 +127,24 @@ export class BlockSearch {
             message.textContent = "No blocks found";
             this.list.appendChild(message);
         }
+        this.list.scrollTop = 0;
+        this.list.querySelector(`.${BEST_MATCH_CLASS}`)?.scrollIntoView({ block: "nearest" });
     };
 
-    /** The sections are closed, except the ones opened by the user, and the last ones that are left by the filter. */
+    private hasBestMatch = (section: PaletteCategory): boolean =>
+        this.bestMatch !== undefined && (section.blocks.includes(this.bestMatch) || section.subcategories.some(this.hasBestMatch));
+
+    /** The other sections keep their order */
+    private moveBestMatchToTop(sections: PaletteCategory[]): void {
+        sections.sort((a, b) => Number(this.hasBestMatch(b)) - Number(this.hasBestMatch(a)));
+    }
+
+    /** The sections are closed, except the ones opened by the user, the ones of the best match, and the last ones that are left by the filter. */
     private createSection(category: PaletteCategory, isOpen: boolean, openSubcategories: boolean, parent?: PaletteCategory): HTMLElement {
         const details = document.createElement("details");
         details.className = parent ? "block-palette-subcategory" : "block-palette-category";
         const key = JSON.stringify([parent?.name, category.name]);
-        details.open = isOpen || this.sectionsOpenedByUser.has(key);
+        details.open = isOpen || this.hasBestMatch(category) || this.sectionsOpenedByUser.has(key);
 
         const summary = document.createElement("summary");
         const count = category.blocks.length + category.subcategories.reduce((sum, subcategory) => sum + subcategory.blocks.length, 0);
@@ -147,8 +171,12 @@ export class BlockSearch {
 
     private createItem(block: PaletteBlock): HTMLElement | null {
         return this.blockPalette.createItem(block, (item, library, blockType) => {
-            this.matches.set(item.title, { library, blockType });
-            item.addEventListener("click", () => this.insert(library, blockType));
+            const insert = (): void => this.insert(library, blockType);
+            item.addEventListener("click", insert);
+            if (block === this.bestMatch) {
+                item.classList.add(BEST_MATCH_CLASS);
+                this.insertBestMatch = insert;
+            }
         });
     }
 }

@@ -50,7 +50,7 @@ export class BlockPalette {
     this.sectionsContainer = document.createElement('div');
     this.sectionsContainer.className = 'block-palette-sections';
 
-    paletteContainer.replaceChildren(header, this.showHiddenCheckbox, this.sectionsContainer);
+    paletteContainer.replaceChildren(header, this.sectionsContainer, this.showHiddenCheckbox);
     this.renderSections();
   }
 

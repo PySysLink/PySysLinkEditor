@@ -1,6 +1,6 @@
 // The menu of the right click, and the window to search blocks of the double click
 import { expect } from '@playwright/test';
-import { Editor, test } from '../support/Editor';
+import { IMAGES, Editor, test } from '../support/Editor';
 import { block, diagram, from, h, link, subsystem, to } from '../support/diagram';
 import { connections, linkProblems } from '../support/geometry';
 import { everything, twoBlocks } from './scenes';
@@ -327,12 +327,12 @@ test.describe('searching blocks', () => {
             return shown(editor);
         };
         // Two categories, but three sections with blocks
-        expect(await search('t')).toEqual({ sections: ['+Basic (3)', '-Sources (2)', '-Continuous (1)', '+Filters (2)'], blocks: ['LowPassFilter', 'HighPassFilter'] });
+        expect(await search('t')).toEqual({ sections: ['+Basic (3)', '+Sources (2)', '-Continuous (1)', '+Filters (2)'], blocks: ['Constant', 'Step', 'LowPassFilter', 'HighPassFilter'] });
         // Two sections of the same category
         expect(await search('in')).toEqual({ sections: ['+Basic (2)', '+Math (1)', '+Continuous (1)'], blocks: ['Gain', 'Integrator'] });
         await editor.screenshot('search-two-sections');
         expect(await search('st')).toEqual({ sections: ['+Basic (2)', '+Sources (2)'], blocks: ['Constant', 'Step'] });
-        expect(await search('n')).toEqual({ sections: ['+Basic (3)', '-Sources (1)', '-Math (1)', '-Continuous (1)'], blocks: [] });
+        expect(await search('n')).toEqual({ sections: ['+Basic (3)', '+Math (1)', '-Sources (1)', '-Continuous (1)'], blocks: ['Gain'] });
         expect(await search('pass')).toEqual({ sections: ['+Filters (2)'], blocks: ['LowPassFilter', 'HighPassFilter'] });
         await editor.screenshot('search-filter');
         expect(await search('filter LOW')).toEqual({ sections: ['+Filters (1)'], blocks: ['LowPassFilter'] });
@@ -345,16 +345,41 @@ test.describe('searching blocks', () => {
         expect(await labels(editor)).toEqual(['A', 'B']);
     });
 
-    test('Enter inserts the only block that is left, and nothing with more', async ({ editor }) => {
-        await open(editor);
+    test('the best match is the one with the largest part of its name, and its sections are the first ones', async ({ editor }) => {
+        const names = ['DiscreteIntegrator', 'Constant', 'Integrator', 'PointInput', 'InputPoint', 'Interpolation'];
+        const inLibrary = (...blocks: string[]) => blocks.map(blockType => ({ library: 'all', blockType, hidden: false }));
+        await editor.open(scene(), {
+            libraries: [{ name: 'all', pluginType: 'python', blockTypes: names.map(name => type(name)) }],
+            palette: { categories: [
+                section('Discrete', inLibrary('DiscreteIntegrator')),
+                section('Tables', inLibrary('Interpolation')),
+                section('Basic', [], [section('Points', inLibrary('PointInput', 'InputPoint')), section('Continuous', inLibrary('Constant', 'Integrator'))]),
+            ] },
+        });
+        await editor.doubleClick({ x: 200, y: 260 });
+        const best = editor.page.locator('.block-search .block-palette-item--best');
+        await expect(best).toHaveCount(0);
+        await editor.page.keyboard.type('int');
+        // With the same length, the text is nearer to the start of the name
+        await expect(best).toHaveText(/Integrator$/);
+        await expect(best).toHaveCount(1);
+        expect(await shown(editor)).toEqual({ sections: ['+Basic (3)', '+Continuous (1)', '-Points (2)', '-Discrete (1)', '-Tables (1)'], blocks: ['Integrator'] });
+        await editor.screenshot('search-best-match');
+        await editor.page.keyboard.type(' dis');
+        await expect(best).toHaveText(/DiscreteIntegrator$/);
+        for (let i = 0; i < 4; i++) { await editor.page.keyboard.press('Backspace'); }
         await editor.press('Enter');
-        await editor.page.keyboard.type('pass');
+        expect((await added(editor)).map(({ label }) => label)).toEqual(['Integrator']);
+    });
+
+    test('Enter inserts the best match, and nothing without a text or a match', async ({ editor }) => {
+        await open(editor);
         await editor.press('Enter');
         expect([await added(editor), await isOpen(editor)]).toEqual([[], true]);
         await editor.page.keyboard.type('zzz');
         await editor.press('Enter');
         expect([await added(editor), await isOpen(editor)]).toEqual([[], true]);
-        for (let i = 0; i < 7; i++) { await editor.page.keyboard.press('Backspace'); }
+        for (let i = 0; i < 3; i++) { await editor.page.keyboard.press('Backspace'); }
         await editor.page.keyboard.type('integ');
         await editor.press('Enter');
         // With its center in the place of the double click
@@ -364,6 +389,20 @@ test.describe('searching blocks', () => {
         await editor.screenshot('search-inserted');
         await editor.press('Delete');
         expect(await added(editor)).toEqual([]);
+    });
+
+    test('the hidden blocks are shown from the bottom of the palette', async ({ editor }) => {
+        await editor.open(scene(), { libraries, palette });
+        const hidden = editor.page.locator('.block-palette-sidebar .block-palette-item--hidden');
+        const checkbox = editor.page.locator('.block-palette-show-hidden');
+        const box = (await checkbox.boundingBox())!;
+        const list = (await editor.page.locator('.block-palette-sections').boundingBox())!;
+        expect(box.y).toBeGreaterThanOrEqual(list.y + list.height);
+        expect(box.y + box.height).toBeLessThanOrEqual(editor.page.viewportSize()!.height);
+        await expect(hidden).toHaveCount(0);
+        await checkbox.click();
+        await expect(hidden).toHaveCount(1);
+        await editor.page.screenshot({ path: `${IMAGES}/palette-hidden.png` });
     });
 
     test('a click inserts a block, looking for it by hand', async ({ editor }) => {

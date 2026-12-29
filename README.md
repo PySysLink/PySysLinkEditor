@@ -30,7 +30,7 @@ This extension provides:
 3. **Draw your Diagram**:
 
    * Drag blocks from the **Block Palette** sidebar onto the canvas.
-   * Or double‑click on an empty place of the canvas, write part of the name of a block, and click on it (or press Enter when it is the only one left).
+   * Or double‑click on an empty place of the canvas, write part of the name of a block, and press Enter to insert the best match, that is highlighted, or click on another one.
    * Right‑click on the elements, or on the canvas, to cut, copy, paste, rotate and more.
    * Drag with Ctrl pressed to move a copy, and double‑click on a link to select all of it.
    * Connect ports by clicking and dragging between blocks.

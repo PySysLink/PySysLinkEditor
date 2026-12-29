@@ -770,7 +770,8 @@ body {
 }
 
 .block-palette-show-hidden {
-  margin-bottom: 0.5rem;
+  flex: none;
+  margin-top: 0.5rem;
 }
 
 .block-palette-show-hidden[hidden] {
@@ -951,6 +952,12 @@ body {
   gap: 2px;
   padding: 3px;
   cursor: pointer;
+}
+
+.block-search .block-palette-item--best {
+  background: var(--vscode-list-inactiveSelectionBackground, var(--vscode-button-secondaryHoverBackground));
+  border-color: var(--vscode-focusBorder);
+  outline: 1px solid var(--vscode-focusBorder);
 }
 
 .block-search .block-palette-preview-stage {

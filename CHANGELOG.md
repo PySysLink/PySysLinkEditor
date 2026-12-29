@@ -8,7 +8,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 - Initial release
 - The log messages are in the output channel "PySysLink". The settings `pysyslink.log.level` and `pysyslink.log.topics` choose which ones are shown, also in the simulations. They need a version of the toolkit with the option `--log-level`
-- Double click on an empty place of the diagram searches a block of the palette and inserts it there
+- Double click on an empty place of the diagram searches a block of the palette and inserts it there. The best match is highlighted, and inserted with Enter
 - Own menu with the right click on the diagram, and `Ctrl+X` and `Ctrl+A`
 - Duplicate the selection with `Ctrl+D`, or dragging it with `Ctrl` pressed
 - Double click on a link selects all of it
@@ -27,3 +27,4 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - The files `simulation_options.yaml`, `init_script.py` and `toolkit_config.yaml` in the folder of a model are used automatically, if it does not have other ones selected. A button of the toolbar stops using a selected file
 - The palette and the blocks are updated when the toolkit configuration is saved
 - The model is saved before it is simulated
+- "Show hidden blocks" is at the bottom of the palette
