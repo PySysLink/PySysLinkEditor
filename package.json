@@ -108,7 +108,8 @@
     "lint": "eslint src",
     "test": "vscode-test",
     "test:unit": "vitest run",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "snapshots": "playwright test --config tests/snapshots/playwright.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
