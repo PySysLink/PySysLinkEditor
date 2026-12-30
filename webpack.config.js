@@ -37,6 +37,7 @@ module.exports = [
         output: {
             filename: 'blockPropertiesEditor.js', // Output file
             path: path.resolve(__dirname, 'out/blockPropertiesEditor'), // Match the output directory
+            clean: true, // The code editor has many files, whose names change: the old ones would be packaged too
             publicPath: 'auto',
             globalObject: 'self',
         },

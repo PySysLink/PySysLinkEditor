@@ -6,13 +6,24 @@
 src/**
 **/*.ts
 
-# Keep out/ directory, essential compiled output
-!out/**
+# Of the compiled files in out/, only the ones that the extension loads. A rule like !out/** would
+# include all of them again, as it has priority over the other ones.
+**/*.map
+out/server/**
+out/simulationManager/**
+simulationManager/**
+
+# Files to develop the extension
+.gitignore
+.vscode-test.mjs
+eslint.config.mjs
+tsconfig.*.json
 
 # Exclude large or unnecessary resources:
 venv/
 .env/
-__pycache__/
+**/__pycache__/**
+.pytest_cache/**
 node_modules/
 # The page of the editor loads the styles of its icons and its equations from here
 !node_modules/@vscode/codicons/LICENSE*

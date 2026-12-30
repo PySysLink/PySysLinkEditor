@@ -12,10 +12,11 @@ This extension provides:
 
 ## 🔧 Prerequisites
 
-1. **Python 3.7+** installed on your system.  
+1. **Python 3.10+** installed on your system.  
 2. **PySysLink Toolkit** installed in your Python environment:  
    ```bash
    pip install pysyslink-toolkit
+   ```
 
 3. **VS Code Python Extension** by Microsoft (automatically prompted on first run).
 
@@ -152,6 +153,60 @@ Changes apply immediately to the editor, and to the simulations that are started
 * **Python Interpreter**: The extension uses the active interpreter from the VS Code Python extension, for the palette and to run the simulations.
 * **Toolkit Location**: Make sure `pysyslink-toolkit` is installed in that environment.
 * **Block Palette**: Blocks are organized in the categories of the default palette file of the toolkit. To use your own, set `block_palette_path` in the toolkit configuration file, and refresh the palette. The format is described in the toolkit documentation.
+
+---
+
+## 📦 Release a New Version
+
+For the developers of the extension. If it needs changes of the toolkit or of the simulation engine, release them first: with a new version number and a tag like `v0.4.0`, GitHub publishes them.
+
+1. **Prepare the version**: write its number in `package.json` and `package-lock.json` with `npm version 0.4.0 --no-git-tag-version`, and its changes in `CHANGELOG.md`. The Marketplace shows that file and this one.
+2. **Install the tools**, only the first time:
+
+   ```bash
+   npm ci
+   npm install -g @vscode/vsce
+   npx playwright install chromium   # The browser of the tests
+   ```
+
+3. **Run the tests**:
+
+   ```bash
+   npm run lint
+   npm run test:unit
+   npm run test:browser
+   ```
+
+4. **Create the package**, `pysyslink-editor-0.4.0.vsix`. It also compiles the extension:
+
+   ```bash
+   vsce package
+   ```
+
+5. **Try the package** in a normal window of VS Code, as it does not have all the files of the project. Check at least the icons, the equations of the blocks, and a simulation with a scope:
+
+   ```bash
+   code --install-extension pysyslink-editor-0.4.0.vsix --force
+   ```
+
+6. **Commit and tag** the version:
+
+   ```bash
+   git commit -am "Version 0.4.0"
+   git tag v0.4.0
+   git push origin main v0.4.0
+   ```
+
+7. **Publish** the package that was tried. A published version can not be replaced, only followed by another one:
+
+   ```bash
+   vsce login PySysLink   # Only if there is not a valid token in this computer
+   vsce publish --packagePath pysyslink-editor-0.4.0.vsix
+   ```
+
+   It takes some minutes to be available. `vsce show PySysLink.pysyslink-editor` shows the published versions.
+
+The token of `vsce login` is created in [Azure DevOps](https://dev.azure.com), in **Personal access tokens**, for **All accessible organizations** and with the scope **Marketplace ▶ Manage**. These tokens stop working on January 27, 2027. After that, the extension has to be published from GitHub Actions with [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension). Without a token, the package can also be uploaded in the [page of the publisher](https://marketplace.visualstudio.com/manage/publishers/PySysLink).
 
 ---
 
