@@ -12,7 +12,7 @@ const SIZE = { width: 120, height: 60 };
 test('a subsystem has its name in the same place and with the same style as a block', async ({ editor }) => {
     await editor.open(diagram(
         ROTATIONS.map((rotation, i) => block(`Name ${i}`, 60 + 200 * i, 100, { ...SIZE, rotation })), [],
-        ROTATIONS.map((rotation, i) => subsystem(`Subsystem ${i}`, 60 + 200 * i, 350, { ...SIZE, rotation })),
+        ROTATIONS.map((rotation, i) => ({ ...subsystem(`Subsystem ${i}`, 60 + 200 * i, 350, { ...SIZE, rotation }), label: `Name ${i}` })),
     ));
     const labels = await editor.page.locator('.block-label').evaluateAll(elements => elements.map(element => {
         const label = element.getBoundingClientRect();
@@ -33,6 +33,21 @@ test('a subsystem has its name in the same place and with the same style as a bl
     expect(labels.every(({ isOutside, angle }) => isOutside && angle === 0)).toBe(true);
     // The name is only once
     expect(await editor.page.locator('.subsystem .block-text').count()).toBe(0);
+});
+
+test('a name can be a little wider than its block', async ({ editor }) => {
+    const name = 'Speed controller';
+    await editor.open(diagram(ROTATIONS.map((rotation, i) => ({ ...block(`B${i}`, 60 + 180 * i, 100, { width: 80, height: 80, rotation }), label: name })), [],
+        [{ ...subsystem('S', 60, 300, { width: 80, height: 80 }), label: name }, { ...subsystem('T', 240, 300, { width: 80, height: 80 }), label: `${name} of the motor` }]));
+    await editor.page.screenshot({ path: `${IMAGES}/labels-long.png` });
+    const areCut = await editor.page.locator('.block-label').evaluateAll(labels => labels.map(label => label.scrollWidth > label.clientWidth));
+    expect(areCut).toEqual([false, false, false, false, false, true]);
+});
+
+test('a short name is not wider than its block, so that it does not cover what is around', async ({ editor }) => {
+    await editor.open(diagram(ROTATIONS.map((rotation, i) => block(`B${i}`, 60 + 180 * i, 100, { width: 80, height: 60, rotation })), []));
+    const widths = await editor.page.locator('.block-label').evaluateAll(labels => labels.map(label => (label as HTMLElement).offsetWidth));
+    expect(widths).toEqual(ROTATIONS.map(rotation => rotation % 180 === 0 ? 80 : 60));
 });
 
 test('the name of a subsystem is changed with a double click on it', async ({ editor }) => {

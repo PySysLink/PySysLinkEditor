@@ -194,11 +194,10 @@ body {
   font: inherit;
   font-size: 0.9em;
   text-align: center;
+  field-sizing: content;       /* As wide as its text, between the limits of ElementLabel */
   pointer-events: auto;
   cursor: text;
   opacity: 0.5;                /* Semi-transparent by default */
-  width: 100%;             /* Match parent width */
-  max-width: 100%;           /* Allow more horizontal room */
   white-space: nowrap;         /* Prevent wrapping */
   overflow: hidden;            /* Hide overflow text */
   text-overflow: ellipsis;     /* Add ... if it’s too long */

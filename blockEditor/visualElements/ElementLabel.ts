@@ -1,3 +1,8 @@
+// How much wider than the element the label can be, if its text is long
+const EXTRA_WIDTH = 40;
+// From a vertical element to its label
+const SIDE_MARGIN = 10;
+
 /**
  * The name of a block or a subsystem. It is edited in place with a double click. It is always horizontal: under
  * the element, or at its left if this one is vertical, as its ports are above and below.
@@ -15,6 +20,7 @@ export class ElementLabel {
         this.input.readOnly = true;
         this.input.style.padding = '1px 4px';
         this.input.style.background = 'transparent';
+        this.input.style.width = 'auto';
         element.appendChild(this.input);
 
         this.input.addEventListener('mousedown', (e: MouseEvent) => {
@@ -94,26 +100,25 @@ export class ElementLabel {
         const width = this.element.offsetWidth || Number.parseFloat(this.element.style.width) || 120;
         const height = this.element.offsetHeight || Number.parseFloat(this.element.style.height) || 60;
         const isVertical = normalizedRotation === 90 || normalizedRotation === 270;
-        const labelWidth = isVertical ? height : width;
-        const labelHeight = this.input.offsetHeight || 16;
-        const margin = 10;
-        const sideOffset = margin + labelWidth / 2 + labelHeight / 2;
+        const minWidth = isVertical ? height : width;
 
-        this.input.style.width = `${labelWidth}px`;
-        this.input.style.maxWidth = `${labelWidth}px`;
-        this.input.style.left = `${(width - labelWidth) / 2}px`;
+        // Between these two, the browser makes it as wide as its text (field-sizing in the style)
+        this.input.style.minWidth = `${minWidth}px`;
+        this.input.style.maxWidth = `${minWidth + EXTRA_WIDTH}px`;
         this.input.style.textAlign = isVertical ? "right" : "center";
-        this.input.style.top = normalizedRotation === 180
-            ? "-20px"
-            : normalizedRotation === 270
-                ? `-${sideOffset}px`
-                : "auto";
-        this.input.style.bottom = normalizedRotation === 0
-            ? "-20px"
-            : normalizedRotation === 90
-                ? `-${sideOffset}px`
-                : "auto";
-        this.input.style.transform = `rotate(${-rotation}deg)`;
+        this.input.style.left = "50%";
+        // The percentages of a transform are of the size of the label, so it is placed without measuring it
+        if (isVertical) {
+            // Its right end is centered in the side of the element that is at the left
+            const isLeftAtBottom = normalizedRotation === 90;
+            this.input.style.top = isLeftAtBottom ? "100%" : "0";
+            this.input.style.bottom = "auto";
+            this.input.style.transform = `translate(-50%, -50%) translateY(${isLeftAtBottom ? SIDE_MARGIN : -SIDE_MARGIN}px) rotate(${-rotation}deg) translateX(-50%)`;
+        } else {
+            this.input.style.top = normalizedRotation === 180 ? "-20px" : "auto";
+            this.input.style.bottom = normalizedRotation === 180 ? "auto" : "-20px";
+            this.input.style.transform = `translateX(-50%) rotate(${-rotation}deg)`;
+        }
         this.input.style.transformOrigin = "center center";
     }
 }
