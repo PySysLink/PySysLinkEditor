@@ -8,7 +8,7 @@ import { Resizeable, ResizeMode } from "../interfaces/Resizeable";
 import { Rotatable } from "../interfaces/Rotatable";
 import { Selectable } from "../interfaces/Selectable";
 import { ElementLabel } from "./ElementLabel";
-import { updatePortLabel } from "./PortLabel";
+import { PORT_SIZE, updatePortLabel } from "./PortLabel";
 import { NoteText } from "./NoteText";
 import { renderBlockText } from "./BlockTextRenderer";
 
@@ -408,10 +408,8 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         position: { x: number; y: number },
         elementPosition: { x: number; y: number }
     ): void {
-        const socketSize = 8;
-        const outsideOffset = socketSize / 2;
-        port.style.left = `${position.x - elementPosition.x - (portType === "input" ? socketSize : 0)}px`;
-        port.style.top = `${position.y - elementPosition.y - outsideOffset}px`;
+        port.style.left = `${position.x - elementPosition.x - (portType === "input" ? PORT_SIZE : 0)}px`;
+        port.style.top = `${position.y - elementPosition.y - PORT_SIZE / 2}px`;
     }
 
     private updatePortConnections(json: JsonData): void {
@@ -445,8 +443,10 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         let textOffset = 0;
         let textRotation = -rotation;
         if (shape === "triangle") {
-            textWidth = Math.min(availableWidth, width * 0.4);
-            textOffset = -width / 6;
+            // Near the flat side, where there is more space for it
+            const isVertical = rotation % 180 !== 0;
+            textWidth = isVertical ? height * 0.55 : width * 0.65;
+            textOffset = isVertical ? -width / 5 : -width / 8;
         } else if (shape === "tag") {
             const pointLength = getTagPointLength(width, height);
             textWidth = width - 8 - pointLength / 2;

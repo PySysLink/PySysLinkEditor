@@ -1,5 +1,5 @@
 {
-  "version": 197,
+  "version": 215,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -343,7 +343,7 @@
       "blockLibrary": "composed_blocks",
       "blockType": "SignalGenerator",
       "label": "SignalGenerator",
-      "x": 500,
+      "x": 490,
       "y": 640,
       "rotation": 0,
       "inputPorts": 0,
@@ -2409,8 +2409,8 @@
       "blockLibrary": "annotations_library",
       "blockType": "note",
       "label": "note",
-      "x": 660,
-      "y": 480,
+      "x": 680,
+      "y": 470,
       "rotation": 0,
       "inputPorts": 0,
       "outputPorts": 0,
@@ -2496,7 +2496,7 @@
       "id": "sT1RQaPPjTD2YG2TQj3jemRROa2qg9eH",
       "sourceId": "pCar6Ff8H4u08UzSYkK1Zmrnwa8Hf82q",
       "sourcePort": 0,
-      "sourceX": 600,
+      "sourceX": 590,
       "sourceY": 670,
       "targetNodes": {
         "aBGGJXYuTM9KtOsNvPURzJJ9R58e4Qyw": {
@@ -2509,7 +2509,7 @@
       "segmentNode": {
         "id": "KwKjAjHCcDTxfEBliA73hq7Qsnfn4d02",
         "orientation": "Vertical",
-        "xOrY": 600,
+        "xOrY": 590,
         "children": [
           {
             "id": "aBGGJXYuTM9KtOsNvPURzJJ9R58e4Qyw",
@@ -2527,7 +2527,7 @@
       "sourceX": 910,
       "sourceY": 660,
       "targetNodes": {
-        "U5WuhuWoj4qtLl8e9yN9yqvZLJWMXhLM": {
+        "ylwGGjlhrCPdXRg7XKNa3jlTuGTsFbaX": {
           "targetId": "i3T8p0dxsiSYqizMvcCCY20DOz9CEE4g",
           "port": 0,
           "x": 1180,
@@ -2535,7 +2535,7 @@
         }
       },
       "segmentNode": {
-        "id": "U5WuhuWoj4qtLl8e9yN9yqvZLJWMXhLM",
+        "id": "ylwGGjlhrCPdXRg7XKNa3jlTuGTsFbaX",
         "orientation": "Horizontal",
         "xOrY": 660,
         "children": []
@@ -2618,7 +2618,7 @@
       "sourceX": 330,
       "sourceY": 920,
       "targetNodes": {
-        "y5HxHt8qmsag0l3P49ej5QKRoveTI6xZ": {
+        "176yrV9fJKczoExJ3r5dvdt9PMtHtf8n": {
           "targetId": "nvcptP4uajfnh5yoZV7DxCA7lF61JQWf",
           "port": 0,
           "x": 480,
@@ -2626,7 +2626,7 @@
         }
       },
       "segmentNode": {
-        "id": "y5HxHt8qmsag0l3P49ej5QKRoveTI6xZ",
+        "id": "176yrV9fJKczoExJ3r5dvdt9PMtHtf8n",
         "orientation": "Horizontal",
         "xOrY": 920,
         "children": []
@@ -3053,7 +3053,7 @@
         }
       ],
       "jsonData": {
-        "version": 197,
+        "version": 212,
         "simulation_configuration": "",
         "initialization_python_script_path": "",
         "toolkit_configuration_path": "",

@@ -1,5 +1,8 @@
 import { BlockRenderInformation, PortCategory, SubsystemRenderInformation } from "../../shared/JsonTypes";
 
+/** The diameter of the circle of a port, that is also in the CSS */
+export const PORT_SIZE = 10;
+
 /** Writes the label of a port, if its block defines one. The number and the type are shown when the mouse is over the port. */
 export function updatePortLabel(
     port: HTMLElement, portType: "input" | "output", index: number, information?: BlockRenderInformation | SubsystemRenderInformation | null

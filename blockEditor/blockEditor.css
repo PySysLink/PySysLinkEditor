@@ -6,6 +6,7 @@ body {
     --pysyslink-grid-dot: color-mix(in srgb, var(--vscode-editor-foreground) 24%, transparent);
     --pysyslink-grid-line: color-mix(in srgb, var(--vscode-editor-foreground) 10%, transparent);
     --pysyslink-block-shadow: transparent;
+    --pysyslink-label-opacity: 0.5;
 
     /* The same in all the themes */
     --pysyslink-block-selected-border: var(--vscode-editorCursor-foreground);
@@ -36,6 +37,7 @@ body.pysyslink-light {
     --pysyslink-grid-dot: rgba(67, 83, 101, 0.2);
     --pysyslink-grid-line: rgba(67, 83, 101, 0.1);
     --pysyslink-block-shadow: rgba(23, 33, 43, 0.12);
+    --pysyslink-label-opacity: 0.65;
 }
 
 html,
@@ -191,7 +193,7 @@ body {
   field-sizing: content;       /* As wide as its text, between the limits of ElementLabel */
   pointer-events: auto;
   cursor: text;
-  opacity: 0.5;                /* Semi-transparent by default */
+  opacity: var(--pysyslink-label-opacity); /* Semi-transparent by default */
   white-space: nowrap;         /* Prevent wrapping */
   overflow: hidden;            /* Hide overflow text */
   text-overflow: ellipsis;     /* Add ... if it’s too long */
@@ -364,6 +366,10 @@ body {
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+.block--triangle + .block-content .block-text {
+  padding: 0;
 }
 
 .block-outline {
@@ -723,6 +729,11 @@ circle.link-node:hover {
     stroke-width: 2px;
 }
 
+/* With its border, it is as large as a free port */
+.source-node.free .source-dot {
+    r: 4;
+}
+
 .source-node.free.selected {
     stroke: var(--pysyslink-link-selected);
 }
@@ -788,8 +799,8 @@ circle.link-node:hover {
 .input-port,
 .output-port {
   position: absolute;
-  width: 8px;
-  height: 8px;
+  width: 10px; /* PORT_SIZE */
+  height: 10px;
   background: transparent;
   color: var(--pysyslink-block-text);
   z-index: 3;

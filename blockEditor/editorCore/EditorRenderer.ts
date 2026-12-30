@@ -141,7 +141,7 @@ export class EditorRenderer {
         this.context.topControls.innerHTML = '';
 
         const btnZoomArea = createIconButton('zoom-in', 'Zoom to area');
-        const btnResetZoom = createIconButton('refresh', 'Reset zoom');
+        const btnResetZoom = createIconButton('screen-full', 'Reset zoom');
         const btnToggleBlockPalette = createIconButton('layout-sidebar-right', 'Toggle block palette');
         const btnActivateGridSnapping: any = document.createElement('vscode-checkbox');
         btnActivateGridSnapping.setAttribute('aria-label', 'Grid Snapping');

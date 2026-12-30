@@ -7,7 +7,7 @@ import { Rotatable } from "../interfaces/Rotatable";
 import { Selectable } from "../interfaces/Selectable";
 import { BlockVisual } from "./BlockVisual";
 import { ElementLabel } from "./ElementLabel";
-import { updatePortLabel } from "./PortLabel";
+import { PORT_SIZE, updatePortLabel } from "./PortLabel";
 
 export class SubsystemVisual extends Copiable implements Movable, Rotatable, Resizeable {
     id: string;
@@ -262,10 +262,8 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         position: { x: number; y: number },
         elementPosition: { x: number; y: number }
     ): void {
-        const socketSize = 8;
-        const outsideOffset = socketSize / 2;
-        port.style.left = `${position.x - elementPosition.x - (portType === "input" ? socketSize : 0)}px`;
-        port.style.top = `${position.y - elementPosition.y - outsideOffset}px`;
+        port.style.left = `${position.x - elementPosition.x - (portType === "input" ? PORT_SIZE : 0)}px`;
+        port.style.top = `${position.y - elementPosition.y - PORT_SIZE / 2}px`;
     }
 
     private updatePortConnections(json: JsonData): void {
