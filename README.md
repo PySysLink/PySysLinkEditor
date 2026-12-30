@@ -35,6 +35,7 @@ This extension provides:
    * Drag with Ctrl pressed to move a copy, and double‑click on a link to select all of it.
    * Connect ports by clicking and dragging between blocks.
    * To tidy a large diagram, select some blocks and press Ctrl+G to move them to a new subsystem. The links that cross its border get their ports.
+   * Add a *note* to write a text on the diagram, that does not change the simulation. Double‑click on it to edit the text, where `$\dot{x} = -k x$` is a LaTeX equation (`$$` for a bigger one, in its own line). Escape cancels the edition, and Ctrl+Enter or a click outside saves it.
 4. **Edit Parameters**:
 
    * Select a block ▶ edit its properties (literals or expressions) in the sidebar form.

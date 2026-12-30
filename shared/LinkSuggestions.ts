@@ -3,6 +3,7 @@ import { getElementBounds, getPortPosition } from "./JsonManager";
 import { BlockData, IdType, JsonData, Rotation, SubsystemData } from "./JsonTypes";
 import { Bounds, Link, LinkJson, SegmentNode } from "./Link";
 import { DIRECTIONS, Point } from "./LinkRouting";
+import { isNote } from "./Notes";
 import { getNonce } from "./util";
 
 const INSERTION_DISTANCE = 10;
@@ -115,7 +116,7 @@ export function findFacingPorts(json: JsonData): FacingPorts[] {
             .filter(port => !connected.has(`${type} ${element.id} ${port}`))
             .map(port => ({ blockId: element.id, port, rotation: element.rotation ?? 0, ...getPortPosition(json, element.id, type, port)! })));
     const inputs = getFreePorts("input");
-    const allBounds = elements(json).map(element => ({ id: element.id, bounds: getElementBounds(element) }));
+    const allBounds = elements(json).filter(element => !isNote(element)).map(element => ({ id: element.id, bounds: getElementBounds(element) }));
 
     return getFreePorts("output").flatMap(({ rotation, ...source }) => {
         const direction = DIRECTIONS[rotation];

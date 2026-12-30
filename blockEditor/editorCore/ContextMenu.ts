@@ -1,4 +1,5 @@
 import type { VscodeContextMenu } from "@vscode-elements/elements/dist/vscode-context-menu/vscode-context-menu.js";
+import { isNote } from "../../shared/Notes";
 import { isSubmodelBlock } from "../../shared/Submodels";
 import { BlockVisual } from "../visualElements/BlockVisual";
 import { SubsystemVisual } from "../visualElements/SubsystemVisual";
@@ -46,8 +47,8 @@ export class ContextMenu {
     };
 
     private open = async (e: MouseEvent): Promise<void> => {
-        if (e.target instanceof HTMLInputElement && !e.target.readOnly) {
-            return; // The text of a label is being edited, and the menu of VS Code is the one for it
+        if ((e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) && !e.target.readOnly) {
+            return; // The text of a label or a note is being edited, and the menu of VS Code is the one for it
         }
         e.preventDefault();
         if (this.communicationManager.isDragging) { return; }
@@ -71,6 +72,7 @@ export class ContextMenu {
         const block = this.communicationManager.getLocalJson()?.blocks?.find(({ id }) => id === single?.getId());
         // With only some parts of a link there is nothing to copy or rotate
         const hasElements = manager.canCopySelected();
+        const note = block && isNote(block) && single instanceof BlockVisual ? single : undefined;
         return [
             [
                 ...(hasElements ? [
@@ -87,7 +89,9 @@ export class ContextMenu {
             manager.canCreateSubsystemFromSelected() ? [
                 { label: "Create subsystem from selection", shortcut: `${CTRL}G`, action: () => manager.createSubsystemFromSelected() },
             ] : [],
-            [
+            note ? [
+                { label: "Edit text", shortcut: "Double click", action: () => note.beginNoteEdit(this.communicationManager) },
+            ] : [
                 ...(single instanceof BlockVisual || single instanceof SubsystemVisual ? [
                     { label: "Rename", shortcut: "Double click on label", action: () => single.beginLabelEdit() },
                 ] : []),

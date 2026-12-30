@@ -397,6 +397,58 @@ body {
   stroke-dasharray: 5 3;
 }
 
+/* Behind the blocks and the links, so that it can also be around them */
+.note {
+    z-index: 1;
+}
+
+.block--note {
+    --pysyslink-note: var(--vscode-charts-yellow, #cca700);
+    background: color-mix(in srgb, var(--pysyslink-note) 14%, var(--pysyslink-background)); /* Opaque, to hide the grid */
+    border: 1px solid color-mix(in srgb, var(--pysyslink-note) 55%, transparent);
+    border-radius: 3px;
+}
+
+.block--note.selected {
+    border: 1px dashed var(--pysyslink-block-selected-border);
+}
+
+.block-content--note,
+.note-editor {
+    position: absolute;
+    display: block;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    transform-origin: center center;
+    overflow: hidden;
+    font-family: inherit;
+    font-size: 0.9em;
+    line-height: 1.35;
+    color: var(--pysyslink-block-text);
+}
+
+.block--note + .block-content .block-text {
+    padding: 0;
+    font-size: 1em;
+    text-align: left;
+    white-space: pre-wrap;
+    color: var(--pysyslink-block-text);
+}
+
+.note-editor {
+    margin: 0;
+    border: 0;
+    resize: none;
+    overflow: auto;
+    background: transparent;
+    outline: 1px solid var(--vscode-focusBorder);
+    z-index: 4; /* Over the parts to resize it */
+}
+
+.editing-note .block-content {
+    visibility: hidden;
+}
+
 .subsystem-visual.block--square {
     outline: 2px solid var(--pysyslink-block-border);
     outline-offset: -8px;

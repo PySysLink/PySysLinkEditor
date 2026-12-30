@@ -6,7 +6,7 @@ import { JsonData, Rotation } from '../../shared/JsonTypes';
 import { correctPortEntries, getElementBounds, moveBlockInJson, moveTargetNode, updatePortAttachment } from '../../shared/JsonManager';
 import { Link, normalizeJunctions } from '../../shared/Link';
 import { createLinkBetween, findFacingPorts, findInsertion, splitLink } from '../../shared/LinkSuggestions';
-import { at, block, diagram, from, h, link, subsystem, to, v } from '../support/diagram';
+import { at, block, diagram, from, h, link, note, subsystem, to, v } from '../support/diagram';
 import { connections, drawings, linkProblems } from '../support/geometry';
 
 const correct = (json: JsonData): JsonData => ({ ...json, links: json.links!.map(item => correctPortEntries(json, item) ?? item) });
@@ -175,6 +175,8 @@ describe('ports that face each other', () => {
     it('only with the nearest one, and with nothing between them', () => {
         expect(facing(diagram([block('A', 0, 0), block('B', 200, 0), block('C', 400, 0)], []))).toEqual(['A:0 > B:0', 'B:0 > C:0']);
         expect(facing(diagram([block('A', 0, 0), block('X', 200, 10, { inputs: 0, outputs: 0 }), block('C', 400, 0)], []))).toEqual([]);
+        // The notes are behind the links
+        expect(facing(diagram([block('A', 0, 0), note('N', 100, 0, 'x'), block('C', 400, 0)], []))).toEqual(['A:0 > C:0']);
     });
 
     it('not if they are too close, not aligned or rotated', () => {

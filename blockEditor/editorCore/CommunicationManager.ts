@@ -20,6 +20,7 @@ import { BlockData, IdType, JsonData, Rotation, SubsystemData, SubsystemRenderIn
 import { ConfigurationFile } from "../../shared/ConfigurationFiles";
 import { getFreePortIndex } from "../../shared/Submodels";
 import { ROUTING_LIBRARY, getNewTag } from "../../shared/GotoFrom";
+import { NOTE_TEXT_PROPERTY } from "../../shared/Notes";
 import { ElementFactory, createSubsystemFromElements, getMovableElements } from "../../shared/SubsystemCreation";
 import { getNonce } from "../../shared/util";
 import { BlockType, Library, Palette, PaletteViewState } from "../../shared/BlockPalette";
@@ -494,6 +495,28 @@ export class CommunicationManager {
         if (json && block) {
             this.setLocalJson(updateBlockParameters(json, { ...block, label }));
         }
+    };
+
+    /** The note grows `missingHeight` pixels down in the screen, so that all its text can be seen */
+    public updateNoteText = (noteId: IdType, text: string, missingHeight: number): void => {
+        const json = this.getLocalJson();
+        const note = json?.blocks?.find(candidate => candidate.id === noteId);
+        const information = note?.blockRenderInformation;
+        if (!json || !note || !information) { return; }
+
+        const isVertical = note.rotation % 180 !== 0;
+        const size = { width: information.width || information.default_width, height: information.height || information.default_height };
+        const [side, maximum] = isVertical ? ["width", information.max_width] as const : ["height", information.max_height] as const;
+        const growth = Math.max(0, Math.min(Math.ceil(missingHeight / 10) * 10, maximum - size[side]));
+        size[side] += growth;
+        // The elements are rotated around their center, so a vertical note would also grow up
+        const shift = isVertical ? growth / 2 : 0;
+        this.setLocalJson(updateBlockParameters(json, {
+            ...note, x: note.x - shift, y: note.y + shift,
+            properties: { ...note.properties, [NOTE_TEXT_PROPERTY]: { ...(note.properties?.[NOTE_TEXT_PROPERTY] ?? { type: "multiline" }), value: text } },
+            // It is the same text that the toolkit gives
+            blockRenderInformation: { ...information, text, ...(growth > 0 ? size : {}) }
+        }));
     };
 
     public updateSubsystemLabel = (subsystemId: IdType, label: string): void => {

@@ -5,6 +5,7 @@ import { findElement, getElementBounds, getPortPosition } from "./JsonManager";
 import { BlockData, IdType, JsonData, SubsystemData } from "./JsonTypes";
 import { Bounds, Link, LinkJson, SegmentNode, TargetNodeInfo } from "./Link";
 import { ALL_DIRECTIONS, DIRECTIONS, Line, PathEnd, Point, findPath, isOpposite } from "./LinkRouting";
+import { isNote } from "./Notes";
 import { isPortBlock } from "./Submodels";
 import { getNonce } from "./util";
 
@@ -26,6 +27,8 @@ const BLOCK_GAP = 30;
 const GRID_SIZE = 20;
 
 const elementsOf = (json: JsonData): Element[] => [...(json.blocks ?? []), ...(json.subsystems ?? [])];
+/** The notes are behind the rest, and they can be around other elements */
+const obstaclesOf = (json: JsonData): Element[] => elementsOf(json).filter(element => !isNote(element));
 const toGrid = (value: number): number => Math.round(value / GRID_SIZE) * GRID_SIZE;
 
 function joinBounds(all: Bounds[]): Bounds {
@@ -119,7 +122,7 @@ interface Side {
 
 function route(side: Side, start: PathEnd, end: PathEnd, ownLines: Line[]): Point[] {
     const lines = (side.json.links ?? []).flatMap(getLines);
-    return findPath(start, end, elementsOf(side.json).map(getElementBounds), [...lines, ...ownLines]);
+    return findPath(start, end, obstaclesOf(side.json).map(getElementBounds), [...lines, ...ownLines]);
 }
 
 function getSourceEnd(json: JsonData, { sourceId, sourcePort, sourceX, sourceY }: LinkJson): PathEnd {
@@ -331,7 +334,8 @@ export function createSubsystemFromElements(
     const bounds = joinBounds(moved.map(getElementBounds));
 
     // As a feedback, that usually goes from the right to the left
-    const isBackwards = moved.every(element => element.rotation === 180);
+    const movedBlocks = moved.filter(element => !isNote(element));
+    const isBackwards = movedBlocks.length > 0 && movedBlocks.every(element => element.rotation === 180);
     const isOnLeft = (isInput: boolean) => isInput !== isBackwards;
     const subsystem = factory.createSubsystem();
     subsystem.rotation = isBackwards ? 180 : 0;
@@ -376,7 +380,7 @@ export function createSubsystemFromElements(
             block.rotation = subsystem.rotation;
             if (block.blockRenderInformation) { block.blockRenderInformation.text = tag; }
             setPosition(block, getX(getSize(block).width), startY);
-            const isFree = () => !elementsOf(side.json).some(element => areTouching(getElementBounds(element), getElementBounds(block)));
+            const isFree = () => !obstaclesOf(side.json).some(element => areTouching(getElementBounds(element), getElementBounds(block)));
             while (!isFree()) { block.y += GRID_SIZE; }
             side.json.blocks!.push(block);
             return block;

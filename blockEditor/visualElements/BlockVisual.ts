@@ -1,4 +1,5 @@
 import { BLOCK_SHAPES, BlockData, BlockRenderInformation, BlockShape, IdType, JsonData, Rotation } from "../../shared/JsonTypes";
+import { NOTE_TEXT_PROPERTY, isNote } from "../../shared/Notes";
 import { getNonce } from "../../shared/util";
 import { CommunicationManager } from "../editorCore/CommunicationManager";
 import { Copiable } from "../interfaces/Copiable";
@@ -7,6 +8,7 @@ import { Resizeable, ResizeMode } from "../interfaces/Resizeable";
 import { Rotatable } from "../interfaces/Rotatable";
 import { Selectable } from "../interfaces/Selectable";
 import { ElementLabel } from "./ElementLabel";
+import { NoteText } from "./NoteText";
 import { renderBlockText } from "./BlockTextRenderer";
 
 const TAG_INSET = 1;
@@ -128,7 +130,9 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
 
     private blockElement: HTMLElement;
     private blockVisual: HTMLElement;
-    private label: ElementLabel;
+    /** The notes do not have a label, only a text */
+    private label?: ElementLabel;
+    private noteText?: NoteText;
     private contentElement: HTMLElement;
 
 
@@ -169,6 +173,13 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.contentElement.classList.add('block-content');
         this.blockElement.appendChild(this.contentElement);
         
+        if (isNote(blockData)) {
+            this.blockElement.classList.add('note');
+            this.noteText = new NoteText(this.blockElement, this.contentElement, (text, missingHeight) => {
+                communicationManager.updateNoteText(this.id, text, missingHeight);
+            });
+        }
+
         this.applyRenderInfo(blockData.blockRenderInformation);
         this.updateTextOrientation(blockData.rotation);
 
@@ -184,13 +195,19 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.blockElement.classList.toggle('resize-cursor-rotated', normalizedRotation === 90 || normalizedRotation === 270);
         
         // Create external label
-        this.label = new ElementLabel(this.blockElement, blockData.label, label => communicationManager.updateBlockLabel(this.id, label));
+        if (!this.noteText) {
+            this.label = new ElementLabel(this.blockElement, blockData.label, label => communicationManager.updateBlockLabel(this.id, label));
+        }
 
         this.blockElement.addEventListener('dblclick', (e: MouseEvent) => {
             if (e.button !== 0) {
                 return;
             }
 
+            if (this.noteText) {
+                this.beginNoteEdit(communicationManager);
+                return;
+            }
             this.onDoubleClickCallbacks.forEach(cb => cb(e, this));
         });
 
@@ -337,8 +354,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.blockElement.style.height = `${height}px`;
         this.blockVisual.style.width = '100%';
         this.blockVisual.style.height = '100%';
-        this.contentElement.style.width = '100%';
-        this.contentElement.style.height = '100%';
+        this.updateTextOrientation(this.getRotation(communicationManager));
         this.updatePorts(communicationManager);
         communicationManager.resizeBlock(this.id, width, height, [this.id]);
 
@@ -429,6 +445,10 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
     }
 
     private updateTextOrientation(rotation: number): void {
+        if (this.noteText) {
+            this.noteText.updateOrientation(rotation);
+            return;
+        }
         const width = this.blockElement.offsetWidth || Number.parseFloat(this.blockElement.style.width) || 120;
         const height = this.blockElement.offsetHeight || Number.parseFloat(this.blockElement.style.height) || 60;
         const availableWidth = (rotation % 180 === 0 ? width : height) - 8;
@@ -471,7 +491,14 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
     }
 
     public beginLabelEdit(): void {
-        this.label.beginEdit();
+        this.label?.beginEdit();
+    }
+
+    public beginNoteEdit(communicationManager: CommunicationManager): void {
+        const blockData = communicationManager.getLocalJson()?.blocks?.find((block: BlockData) => block.id === this.id);
+        if (blockData) {
+            this.noteText?.beginEdit(String(blockData.properties?.[NOTE_TEXT_PROPERTY]?.value ?? ""), blockData.rotation);
+        }
     }
 
     private applyRenderInfo(renderInfo?: BlockRenderInformation | null) {
@@ -566,7 +593,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
             // --- Update ports if the amount has changed ---
             this.applyRenderInfo(blockData.blockRenderInformation);
             this.updateTextOrientation(blockData.rotation);
-            this.label.update(blockData.label, blockData.rotation);
+            this.label?.update(blockData.label, blockData.rotation);
 
             // Remove old input ports if count changed
             if (blockData.inputPorts !== this.inputPortNumber) {

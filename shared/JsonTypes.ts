@@ -106,8 +106,8 @@ export interface JsonData {
     subsystems: SubsystemData[] | undefined;
 }
 
-/** A tag is a square whose right side is a point, where the output port is */
-export const BLOCK_SHAPES = ["square", "triangle", "circle", "tag"] as const;
+/** A tag is a square whose right side is a point, where the output port is. The note is for the texts of the diagram. */
+export const BLOCK_SHAPES = ["square", "triangle", "circle", "tag", "note"] as const;
 export type BlockShape = typeof BLOCK_SHAPES[number];
 
 export interface FigurePath {

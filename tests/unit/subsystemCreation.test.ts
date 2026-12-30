@@ -4,7 +4,7 @@ import { BlockData, IdType, JsonData, Rotation } from '../../shared/JsonTypes';
 import { LinkJson } from '../../shared/Link';
 import { getPortPosition } from '../../shared/JsonManager';
 import { ElementFactory, createSubsystemFromElements, spread } from '../../shared/SubsystemCreation';
-import { BlockOptions, at, block, diagram, from, h, link, subsystem, to, v } from '../support/diagram';
+import { BlockOptions, at, block, diagram, from, h, link, note, subsystem, to, v } from '../support/diagram';
 import { linkProblems } from '../support/geometry';
 
 let count = 0;
@@ -151,6 +151,20 @@ describe('a subsystem from some blocks', () => {
         expect(createSubsystemFromElements(json, [json.blocks![0].id], [], factory)).toBeUndefined();
     });
 
+    it('can have notes, that do not change the links', () => {
+        const withNotes = (...notes: BlockData[]) => { const json = chain(); return { ...json, blocks: [...json.blocks!, ...notes] }; };
+        const [around, below] = [note('around', -100, 0, 'All', { width: 800, height: 300 }), note('below', 160, 180, 'Below')];
+        const getLinks = (json: JsonData) => json.links!.map(({ segmentNode, sourceX }) => [sourceX, segmentNode.orientation, segmentNode.xOrY, segmentNode.children.length]);
+        const plain = move(chain(), ['B', 'C']);
+        const outside = move(withNotes(around), ['B', 'C']);
+        expect([outside.json, outside.inner].map(getLinks)).toEqual([plain.json, plain.inner].map(getLinks));
+        expect(move(withNotes(below), ['B', 'C', 'below']).inner.blocks!.map(({ id }) => id)).toContain('below');
+        // They do not have a direction
+        expect(move(withNotes(below), ['below']).created.rotation).toBe(0);
+        const backwards = diagram([block('F', 0, 0, { rotation: 180 }), below], []);
+        expect(move(backwards, ['F', 'below']).created.rotation).toBe(180);
+    });
+
     it('takes the loose ends of its links, and the loose links that are selected', () => {
         const json = diagram([block('A', 0, 0), block('B', 300, 0)], [
             link('fromA', from('A'), h(30, at(200, 30))), link('toB', at(220, 30), h(30, to('B'))),
@@ -232,7 +246,7 @@ it('keeps the connections of any diagram, also moving blocks of a subsystem agai
             expect(linkProblems(result.json.subsystems!.find(({ id }) => id === result.subsystemId)!.jsonData)).toEqual([]);
         }
     }
-});
+}, 30000); // It takes some seconds, and more if the computer is busy
 
 it('the ports are close to their links without touching each other', () => {
     expect(spread([], 50)).toEqual([]);

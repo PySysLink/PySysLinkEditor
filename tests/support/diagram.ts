@@ -40,6 +40,13 @@ export function block(id: string, x: number, y: number, options: BlockOptions = 
     };
 }
 
+/** A note, that is as the ones of the toolkit */
+export function note(id: string, x: number, y: number, text: string, options: BlockOptions = {}): BlockData {
+    const result = block(id, x, y, { inputs: 0, outputs: 0, width: 200, height: 80, ...options });
+    Object.assign(result.blockRenderInformation!, { shape: 'note', text, default_width: 200, default_height: 80, max_width: 1200, max_height: 1200 });
+    return { ...result, blockLibrary: 'annotations_library', blockType: 'note', properties: { Text: { type: 'multiline', value: text } } };
+}
+
 export function subsystem(id: string, x: number, y: number, options: BlockOptions = {}): SubsystemData {
     const { rotation = 0, inputs = 1, outputs = 1, width = 60, height = 60 } = options;
     const { shape, icon, show_image_and_text, figure, additional_properties, ...information } = renderInformation(id, inputs, outputs, width, height);

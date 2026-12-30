@@ -33,3 +33,4 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - `goto` and `from` blocks, that connect blocks without drawing the link. They have a new block shape, `tag`
 - "Create subsystem from selection", in the menu of the right click or with `Ctrl+G`. The links that cross its border get their ports
 - The name of a subsystem is like the one of a block: it is shown once, in the same place and readable in any rotation, and it is changed with a double click on it or with "Rename"
+- Notes: texts on the diagram, with LaTeX equations, that are edited with a double click. They are handled as the blocks, and they need a version of the toolkit with the block `note`
