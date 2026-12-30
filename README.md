@@ -212,7 +212,7 @@ The token of `vsce login` is created in [Azure DevOps](https://dev.azure.com), i
 
 ## 📝 License
 
-Apache License Version 2.0 © Pello Usabiaga
+[GNU General Public License, version 3](LICENSE) © Pello Usabiaga
 
 ---
 
