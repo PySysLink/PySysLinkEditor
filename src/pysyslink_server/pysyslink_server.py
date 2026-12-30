@@ -220,12 +220,12 @@ async def get_subsystem_render_information(subsystem: str, pslkPath: str, contex
     )
     return render_information.to_json()
 
-async def get_block_html(block: str, pslkPath: str, subsystemIds: list = [], context: dict | None = None):
+async def get_block_html(block: str, pslkPath: str, subsystemIds: list = [], context: dict | None = None, theme: str = "light"):
     toolkit = get_toolkit()
-    # Older versions of the toolkit do not have this error
+    # Older versions of the toolkit do not have this error, or some of the arguments
     user_error = getattr(toolkit, "BlockHtmlError", ())
-    supports_subsystems = "parent_ids" in inspect.signature(toolkit.get_block_html).parameters
-    arguments = { "parent_ids": subsystemIds } if supports_subsystems else {}
+    supported = inspect.signature(toolkit.get_block_html).parameters
+    arguments = { name: value for name, value in (("parent_ids", subsystemIds), ("theme", theme)) if name in supported }
     arguments.update(get_context_arguments(context))
     try:
         # In a thread, as it may run a script of the user, and other requests can not wait for it

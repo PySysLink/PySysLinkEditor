@@ -10,7 +10,8 @@ export class Uri {
 
 export class EventEmitter<T> {
     private readonly listeners = new Set<(value: T) => void>();
-    readonly event = (listener: (value: T) => void) => {
+    readonly event = (callback: (value: T) => void, thisArgument?: unknown) => {
+        const listener = callback.bind(thisArgument);
         this.listeners.add(listener);
         return { dispose: () => { this.listeners.delete(listener); } };
     };
@@ -87,6 +88,7 @@ export class Panel {
 
 const changed = new EventEmitter<{ document: TextDocument }>();
 const saved = new EventEmitter<TextDocument>();
+const themeChanged = new EventEmitter<{ kind: number }>();
 const nothing = () => ({ dispose: () => {} });
 const showMessage = async (message: string, ..._options: unknown[]) => { test.messages.push(message); return test.answer; };
 
@@ -109,7 +111,9 @@ export const workspace = {
 
 export const window = {
     activeColorTheme: { kind: 1 },
-    onDidChangeActiveColorTheme: nothing,
+    onDidChangeActiveColorTheme: themeChanged.event,
+    /** Only in the tests */
+    setColorTheme: (kind: ColorThemeKind) => { window.activeColorTheme = { kind }; themeChanged.fire({ kind }); },
     showErrorMessage: showMessage, showWarningMessage: showMessage, showInformationMessage: showMessage,
     showQuickPick: async (items: { label: string }[]) => items.find(item => item.label === test.answer),
     createWebviewPanel: (_type: string, title: string) => (test.panel = new Panel(title)),
@@ -121,4 +125,4 @@ export const commands = {
 
 export enum ViewColumn { Active = -1 }
 export enum QuickPickItemKind { Separator = -1 }
-export enum ColorThemeKind { Light = 1, Dark = 2 }
+export enum ColorThemeKind { Light = 1, Dark = 2, HighContrast = 3, HighContrastLight = 4 }

@@ -63,7 +63,9 @@ export async function openPropertiesPanel(extensionUri: vscode.Uri, options: Pro
     let isOpen = true;
     const disposables: vscode.Disposable[] = [
         // It could not be saved without the editor
-        options.owner.onDidDispose(() => panel.dispose())
+        options.owner.onDidDispose(() => panel.dispose()),
+        // The page changes its own colors, but not the ones of the plot
+        vscode.window.onDidChangeActiveColorTheme(() => panel.webview.postMessage({ type: 'colorThemeChanged' }))
     ];
     panel.onDidDispose(() => {
         isOpen = false;

@@ -34,15 +34,6 @@ Blocks:
   OutputPortNumber[int]: 1
   OutputPortTypes[vector<string>]:
   - FullySupportedSignalValue.double
-- Id[string]: byO5he5z3kQuJZry7DZSfq3Ti9kodbHl
-  Name[string]: Scope scope Display 1
-  BlockType[string]: BasicCpp
-  BlockClass[string]: BasicBlocks/Display
-  InputPortNumber[int]: 1
-  InputPortTypes[vector<string>]:
-  - FullySupportedSignalValue.double
-  OutputPortNumber[int]: 0
-  OutputPortTypes[vector<string>]: []
 - Times[vector<double>]:
   - 0.0
   - 6.283185307179586
@@ -243,7 +234,7 @@ Blocks:
   DataType[string]: double
   Gains[vector<double>]:
   - 1.0
-  - 1.0
+  - -1.0
   Id[string]: fxFceibTYkL4Luuds0HiPub4Y3rBrtv9
   Name[string]: Adder
   BlockType[string]: BasicCpp
@@ -345,6 +336,32 @@ Blocks:
   OutputPortNumber[int]: 1
   OutputPortTypes[vector<string>]:
   - FullySupportedSignalValue.double
+- DataType[string]: double
+  InitialValue[double]: 0.0
+  LimitOutput[bool]: false
+  UpperLimit[double]: 1.0
+  LowerLimit[double]: -1.0
+  ContinuousSampleTimeGroup[int]: 1
+  ZeroCrossingDetection[bool]: true
+  Id[string]: NYaDzwjhDeOqtcHosLVwhcSwvkBV8SjC
+  Name[string]: Integrator
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Integrator
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 1
+  OutputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+- Id[string]: DciQvQ1wBl5OcfYXwCFnGvN0jef9J1Dg
+  Name[string]: Scope scope Display 1
+  BlockType[string]: BasicCpp
+  BlockClass[string]: BasicBlocks/Display
+  InputPortNumber[int]: 1
+  InputPortTypes[vector<string>]:
+  - FullySupportedSignalValue.double
+  OutputPortNumber[int]: 0
+  OutputPortTypes[vector<string>]: []
 - A[matrix<double>]: '[[-1.0]]'
   B[matrix<double>]: '[[1.0]]'
   C[matrix<double>]: '[[1.0]]'
@@ -438,7 +455,7 @@ Blocks:
   LowerLimit[double]: -1.0
   ContinuousSampleTimeGroup[int]: 1
   ZeroCrossingDetection[bool]: true
-  Id[string]: Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_Yi48Hyuqm0Iv3ndEVfQ1E9TywSXr72pS
+  Id[string]: Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_1k8NyghfTushDZwPXt50phQZNjmTTsNF
   Name[string]: Integrator
   BlockType[string]: BasicCpp
   BlockClass[string]: BasicBlocks/Integrator
@@ -544,23 +561,11 @@ Links:
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: Ol9iRN4EpPMmyuN2klLKA6k9irjTUVPb/state_space
   DestinationPortIdx[int]: 0
-- Id[string]: UBcxVx8xVKK80ir3YuFSF7nd0bpi1FSk_x1XE92lESia8oBJrthhWEhVQmtuKkD0u
-  Name[string]: UBcxVx8xVKK80ir3YuFSF7nd0bpi1FSk_x1XE92lESia8oBJrthhWEhVQmtuKkD0u
-  SourceBlockId[string]: Ol9iRN4EpPMmyuN2klLKA6k9irjTUVPb/state_space
-  SourcePortIdx[int]: 0
-  DestinationBlockId[string]: byO5he5z3kQuJZry7DZSfq3Ti9kodbHl
-  DestinationPortIdx[int]: 0
 - Id[string]: sT1RQaPPjTD2YG2TQj3jemRROa2qg9eH_Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_fQpqS7iK82F58Udnbak6PqwXOiNSKwIQ
   Name[string]: sT1RQaPPjTD2YG2TQj3jemRROa2qg9eH_Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_fQpqS7iK82F58Udnbak6PqwXOiNSKwIQ
   SourceBlockId[string]: pCar6Ff8H4u08UzSYkK1Zmrnwa8Hf82q/sine
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_tzKtnZVRhTFTht4WvmWViirDBSyY12oQ/state_space
-  DestinationPortIdx[int]: 0
-- Id[string]: sT1RQaPPjTD2YG2TQj3jemRROa2qg9eH_Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_oMupqMCVTnHbiMQNonrR77sbDM5AnnOp
-  Name[string]: sT1RQaPPjTD2YG2TQj3jemRROa2qg9eH_Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_oMupqMCVTnHbiMQNonrR77sbDM5AnnOp
-  SourceBlockId[string]: pCar6Ff8H4u08UzSYkK1Zmrnwa8Hf82q/sine
-  SourcePortIdx[int]: 0
-  DestinationBlockId[string]: Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_Yi48Hyuqm0Iv3ndEVfQ1E9TywSXr72pS
   DestinationPortIdx[int]: 0
 - Id[string]: sT1RQaPPjTD2YG2TQj3jemRROa2qg9eH_Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_Ufto1jtWnuEnJthvrScqlu6inVEFgByM
   Name[string]: sT1RQaPPjTD2YG2TQj3jemRROa2qg9eH_Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_Ufto1jtWnuEnJthvrScqlu6inVEFgByM
@@ -574,8 +579,14 @@ Links:
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_e7w8dcFZfZtiSf2wUYlr74X0Qjm3FgNN
   DestinationPortIdx[int]: 0
-- Id[string]: Ptwqcr4MJxm9lqfg76Bb8qjfgtlijYhu_wOMnMa7dTLC7tORnuHhKfOQNqdwR3iCB
-  Name[string]: Ptwqcr4MJxm9lqfg76Bb8qjfgtlijYhu_wOMnMa7dTLC7tORnuHhKfOQNqdwR3iCB
+- Id[string]: sT1RQaPPjTD2YG2TQj3jemRROa2qg9eH_Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_oMupqMCVTnHbiMQNonrR77sbDM5AnnOp
+  Name[string]: sT1RQaPPjTD2YG2TQj3jemRROa2qg9eH_Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_oMupqMCVTnHbiMQNonrR77sbDM5AnnOp
+  SourceBlockId[string]: pCar6Ff8H4u08UzSYkK1Zmrnwa8Hf82q/sine
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_1k8NyghfTushDZwPXt50phQZNjmTTsNF
+  DestinationPortIdx[int]: 0
+- Id[string]: Ptwqcr4MJxm9lqfg76Bb8qjfgtlijYhu_ylwGGjlhrCPdXRg7XKNa3jlTuGTsFbaX
+  Name[string]: Ptwqcr4MJxm9lqfg76Bb8qjfgtlijYhu_ylwGGjlhrCPdXRg7XKNa3jlTuGTsFbaX
   SourceBlockId[string]: Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_JWQo0E5z8GBjF3saoncxCDlenjqYE1GM/state_space
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: i3T8p0dxsiSYqizMvcCCY20DOz9CEE4g
@@ -592,35 +603,23 @@ Links:
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: eevCSmRmPzDdrLoa3urm3NB4bfd8gcsp
   DestinationPortIdx[int]: 0
-- Id[string]: aZ0pgWh00yDawBJqzsNSb4Hwg7IFoN8H_y5HxHt8qmsag0l3P49ej5QKRoveTI6xZ
-  Name[string]: aZ0pgWh00yDawBJqzsNSb4Hwg7IFoN8H_y5HxHt8qmsag0l3P49ej5QKRoveTI6xZ
+- Id[string]: aZ0pgWh00yDawBJqzsNSb4Hwg7IFoN8H_kEuVlgKOeAdbeKMT5YPlu6dOc3TW75Qp
+  Name[string]: aZ0pgWh00yDawBJqzsNSb4Hwg7IFoN8H_kEuVlgKOeAdbeKMT5YPlu6dOc3TW75Qp
   SourceBlockId[string]: QeiNPtG3TifMrgoQJnMakHHvvsTGeAtr
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: nvcptP4uajfnh5yoZV7DxCA7lF61JQWf
   DestinationPortIdx[int]: 0
-- Id[string]: mExC3hIUCOzhOL27z9hEXe8RuMSo9Lee_j50It5JrcWhxEjzehsHm9QOlBoQH753x
-  Name[string]: mExC3hIUCOzhOL27z9hEXe8RuMSo9Lee_j50It5JrcWhxEjzehsHm9QOlBoQH753x
+- Id[string]: mExC3hIUCOzhOL27z9hEXe8RuMSo9Lee_G9QTjN1vCapdqLfuSyxTZwdiNr8HSZay
+  Name[string]: mExC3hIUCOzhOL27z9hEXe8RuMSo9Lee_G9QTjN1vCapdqLfuSyxTZwdiNr8HSZay
   SourceBlockId[string]: jsjFd4Zf1iScahgS9HgHGKfioit1zo3Y/state_space
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: GrXPHEc9BtuphAXzP1C5E567tK6JuQxX
-  DestinationPortIdx[int]: 0
-- Id[string]: ZEmj12Br1zTdgF474gMlLv0Z7LUybHaC_mLOFlCVGGYwcgDwHRyWzWRA519FycHBO
-  Name[string]: ZEmj12Br1zTdgF474gMlLv0Z7LUybHaC_mLOFlCVGGYwcgDwHRyWzWRA519FycHBO
-  SourceBlockId[string]: Xj27UF6lRdAQQCcbn6Tey8dtuXMKvOkP/state_space
-  SourcePortIdx[int]: 0
-  DestinationBlockId[string]: xXggq3a51BRTz56DfWflCp6l7hVjP6Zr
   DestinationPortIdx[int]: 0
 - Id[string]: f1waCCf1AAeKv5AsB2K53X4fRsWm4pWI_p0wumPqVtdIRxctyzJXZtV6xRiPyUq0D
   Name[string]: f1waCCf1AAeKv5AsB2K53X4fRsWm4pWI_p0wumPqVtdIRxctyzJXZtV6xRiPyUq0D
   SourceBlockId[string]: nvcptP4uajfnh5yoZV7DxCA7lF61JQWf
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: fxFceibTYkL4Luuds0HiPub4Y3rBrtv9
-  DestinationPortIdx[int]: 0
-- Id[string]: ZkKDP2FU2LUr1qD87POjH7ZOWTZHc1l0_Esl4tf8VnSbf7d1xbUlCbODM9N1UbDd6
-  Name[string]: ZkKDP2FU2LUr1qD87POjH7ZOWTZHc1l0_Esl4tf8VnSbf7d1xbUlCbODM9N1UbDd6
-  SourceBlockId[string]: fxFceibTYkL4Luuds0HiPub4Y3rBrtv9
-  SourcePortIdx[int]: 0
-  DestinationBlockId[string]: InSkQWHBImfEhQXe7Btz62Omj6H6eLpi
   DestinationPortIdx[int]: 0
 - Id[string]: mTadzEkOlGOzxzD8hDQml5t8bpGT6rna_xBCHFsNJdC4bxYRWSe6i9ESUN64TE7p8
   Name[string]: mTadzEkOlGOzxzD8hDQml5t8bpGT6rna_xBCHFsNJdC4bxYRWSe6i9ESUN64TE7p8
@@ -630,15 +629,9 @@ Links:
   DestinationPortIdx[int]: 1
 - Id[string]: 0xaBvakESXaJkWDCOLyarg9DMgo1ul0X_l7u4IPmdVIy78sbCzv2OIDDNWBsiurz7
   Name[string]: 0xaBvakESXaJkWDCOLyarg9DMgo1ul0X_l7u4IPmdVIy78sbCzv2OIDDNWBsiurz7
-  SourceBlockId[string]: Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_Yi48Hyuqm0Iv3ndEVfQ1E9TywSXr72pS
+  SourceBlockId[string]: Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_1k8NyghfTushDZwPXt50phQZNjmTTsNF
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: eevCSmRmPzDdrLoa3urm3NB4bfd8gcsp_1
-  DestinationPortIdx[int]: 0
-- Id[string]: NcwgbfwexxCK7xI8CzrCcUO7Z9oTsok3_7CwVKkUGHsgW1fKOpdDKWKKPoROqGcl0
-  Name[string]: NcwgbfwexxCK7xI8CzrCcUO7Z9oTsok3_7CwVKkUGHsgW1fKOpdDKWKKPoROqGcl0
-  SourceBlockId[string]: hQl9UfMtkuzHUPVnZgxqs4xI9HjdNcsy
-  SourcePortIdx[int]: 0
-  DestinationBlockId[string]: jsjFd4Zf1iScahgS9HgHGKfioit1zo3Y/state_space
   DestinationPortIdx[int]: 0
 - Id[string]: NcwgbfwexxCK7xI8CzrCcUO7Z9oTsok3_qnDlifVLpxSLJwmn6Vk0mkqUELx9WpGb
   Name[string]: NcwgbfwexxCK7xI8CzrCcUO7Z9oTsok3_qnDlifVLpxSLJwmn6Vk0mkqUELx9WpGb
@@ -646,14 +639,20 @@ Links:
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: Xj27UF6lRdAQQCcbn6Tey8dtuXMKvOkP/state_space
   DestinationPortIdx[int]: 0
+- Id[string]: NcwgbfwexxCK7xI8CzrCcUO7Z9oTsok3_3agOUC4EkRndw4qfrPhUx8D1WrMVwEXj
+  Name[string]: NcwgbfwexxCK7xI8CzrCcUO7Z9oTsok3_3agOUC4EkRndw4qfrPhUx8D1WrMVwEXj
+  SourceBlockId[string]: hQl9UfMtkuzHUPVnZgxqs4xI9HjdNcsy
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: jsjFd4Zf1iScahgS9HgHGKfioit1zo3Y/state_space
+  DestinationPortIdx[int]: 0
 - Id[string]: 5g6PuO6InfNJu0ZYZvH1yCvHW6h7Pnvo_YjraHBXzaLRu7FxZhR55F8gA1OHeXyRW
   Name[string]: 5g6PuO6InfNJu0ZYZvH1yCvHW6h7Pnvo_YjraHBXzaLRu7FxZhR55F8gA1OHeXyRW
   SourceBlockId[string]: Tqwj2DwCeFnXkTetVjZwZM3d68Gyz5w0_h7GCYfTiqiYxPcZIh8nPeEmq7ykEAdPO
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: HleYji5JhXQfkSvmHQUy1Y2x5jDD9gdd/state_space
   DestinationPortIdx[int]: 0
-- Id[string]: LHkWkUL04ZVJAKLpGCblm1UKJB9Eodqt_jn95LzhfstLAkrTxPMxFIXcdTSZ8lt76
-  Name[string]: LHkWkUL04ZVJAKLpGCblm1UKJB9Eodqt_jn95LzhfstLAkrTxPMxFIXcdTSZ8lt76
+- Id[string]: LHkWkUL04ZVJAKLpGCblm1UKJB9Eodqt_tvRkcCD8MewuadvxP1Y7RM5bUYdo7bOT
+  Name[string]: LHkWkUL04ZVJAKLpGCblm1UKJB9Eodqt_tvRkcCD8MewuadvxP1Y7RM5bUYdo7bOT
   SourceBlockId[string]: HleYji5JhXQfkSvmHQUy1Y2x5jDD9gdd/state_space
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: Ha8XYJ0hO2bhkhYVUt5hWhKSQIQHwFyH
@@ -675,6 +674,24 @@ Links:
   SourceBlockId[string]: nyxwoFTi5GUmqdmQQvVeDR94jFwoguSI
   SourcePortIdx[int]: 0
   DestinationBlockId[string]: Tqwj2DwCeFnXkTetVjZwZM3d68Gyz5w0_oMZUnNLCIZgYjZtGpDWLvSOikvjnWuzB
+  DestinationPortIdx[int]: 0
+- Id[string]: SYu2mJkDbCJhMsiAjJHcIDFrViENmcqu_lDwc3ixQpDVAg72XgnQhFxVEGl6FRH12
+  Name[string]: SYu2mJkDbCJhMsiAjJHcIDFrViENmcqu_lDwc3ixQpDVAg72XgnQhFxVEGl6FRH12
+  SourceBlockId[string]: Xj27UF6lRdAQQCcbn6Tey8dtuXMKvOkP/state_space
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: xXggq3a51BRTz56DfWflCp6l7hVjP6Zr
+  DestinationPortIdx[int]: 0
+- Id[string]: uyYULx6z5s7NBv0UlhBBHxJe2W5RxHt1_94HQw45HhSwC6ayUuYxf3i6NZjBbps66
+  Name[string]: uyYULx6z5s7NBv0UlhBBHxJe2W5RxHt1_94HQw45HhSwC6ayUuYxf3i6NZjBbps66
+  SourceBlockId[string]: fxFceibTYkL4Luuds0HiPub4Y3rBrtv9
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: InSkQWHBImfEhQXe7Btz62Omj6H6eLpi
+  DestinationPortIdx[int]: 0
+- Id[string]: Z60UuDfW9m8KXQA1OaDfzsszO5W6TVxO_BjJ5DN3Z4BvBQDjCIyNQBCKW5OecUOwj
+  Name[string]: Z60UuDfW9m8KXQA1OaDfzsszO5W6TVxO_BjJ5DN3Z4BvBQDjCIyNQBCKW5OecUOwj
+  SourceBlockId[string]: Ol9iRN4EpPMmyuN2klLKA6k9irjTUVPb/state_space
+  SourcePortIdx[int]: 0
+  DestinationBlockId[string]: DciQvQ1wBl5OcfYXwCFnGvN0jef9J1Dg
   DestinationPortIdx[int]: 0
 - Id[string]: Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_zpQPjCov0uqKH0X0yu6Gl6KNaOirYsP4_Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_5oBP3OPRNyQWaXVPGdwJMS05nwxQUCYG
   Name[string]: Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_zpQPjCov0uqKH0X0yu6Gl6KNaOirYsP4_Vv4OPTHvv9jfFyftzEagnVegpZIzwBX8_5oBP3OPRNyQWaXVPGdwJMS05nwxQUCYG

@@ -517,6 +517,12 @@ window.addEventListener('message', event => {
             }
             break;
         }
+        case 'colorThemeChanged':
+            if (currentBlock && !onlyProperties) {
+                pendingPreview = undefined; // Its plot has the colors of the other theme
+                requestHTMLPreview();
+            }
+            break;
         case LOG_SETTINGS_MESSAGE_TYPE:
             break; // Handled by sendLogsToExtension
         default:

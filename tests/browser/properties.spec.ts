@@ -103,6 +103,20 @@ test('the form is shown before the plot, that does not replace a newer one', asy
     await expect(plot).toHaveText('gain 2');
 });
 
+test('the plot is drawn again when the theme changes, with what is written in the form', async ({ properties }) => {
+    let theme = 'light';
+    await properties.open(create({ gain: { type: 'double', value: 1 } }), {
+        requestHtml: async ({ properties }) => `<p>${theme} ${properties.gain.value}</p>`,
+    });
+    const plot = properties.page.locator('#plot-area');
+    await expect(plot).toHaveText('light 1');
+    await properties.group('gain').locator('input').fill('2');
+    await expect(plot).toHaveText('light 2');
+    theme = 'dark';
+    await properties.page.evaluate(() => window.postMessage({ type: 'colorThemeChanged' }, '*'));
+    await expect(plot).toHaveText('dark 2');
+});
+
 test('the HTML of a block has the colors of the theme, and its figures a white page', async ({ properties }) => {
     // As the FMU blocks, with a figure
     const html = '<style>.info th, .info td { border: 1px solid #ccc; } .info th { background: #eee; }</style><div class="info"><h2>Motor</h2>'

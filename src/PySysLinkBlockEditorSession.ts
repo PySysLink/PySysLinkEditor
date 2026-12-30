@@ -22,6 +22,11 @@ const log = getLogger('document');
 const serverLog = getLogger('server');
 const renderingLog = getLogger('rendering');
 
+function isDarkTheme(): boolean {
+    const { kind } = vscode.window.activeColorTheme;
+    return kind === vscode.ColorThemeKind.Dark || kind === vscode.ColorThemeKind.HighContrast; // The other one is HighContrastLight
+}
+
 export class PySysLinkBlockEditorSession {
     private webviewPanel: vscode.WebviewPanel;
     private selectedBlockId: IdType | undefined;
@@ -289,7 +294,9 @@ export class PySysLinkBlockEditorSession {
             title: `Plot for block ${block.label}`,
             block,
             documentPath: this.documentUri.fsPath,
-            requestHtml: block => this.requestHTML('getBlockHTML', { block, subsystemIds, ...this.documentManager.getServerArguments() }),
+            requestHtml: block => this.requestHTML('getBlockHTML', {
+                block, subsystemIds, ...this.documentManager.getServerArguments(), theme: isDarkTheme() ? 'dark' : 'light'
+            }),
             save: async (block, original) => {
                 if (!getBlockData(this.documentManager.getJson(subsystemIds), block.id)) {
                     throw new Error(`The block ${describeBlock(block)} does not exist now`);

@@ -7,7 +7,7 @@ import { BlockProperty, JsonData } from '../../shared/JsonTypes';
 import { SubmodelContexts } from '../../src/document/SubmodelContexts';
 import { block, diagram } from '../support/diagram';
 import { FakeServer, Request, createState, openEditor, writeJson } from '../support/session';
-import { TextDocument, test as host, workspace } from '../support/vscodeStub';
+import { TextDocument, test as host, window as vscodeWindow, workspace } from '../support/vscodeStub';
 
 let directory: string;
 let contexts: SubmodelContexts;
@@ -177,6 +177,26 @@ describe('the window of the properties', () => {
         const again = await openWindow(editor, 'A');
         editor.close();
         expect([other, inner, again].map(({ isDisposed }) => isDisposed)).toEqual([true, true, true]);
+    });
+
+    it('gives the theme to the server, and is told when it changes', async () => {
+        const editor = open(writeJson(directory, 'model.pslk', system([block('A', 0, 0)])));
+        await start(editor);
+        const window = await openWindow(editor, 'A');
+        window.receive({ type: 'ready' });
+        await settle();
+        const { block: shown } = window.posted.find(message => message.type === 'updateBlock');
+        for (const [kind, theme] of [[2, 'dark'], [3, 'dark'], [4, 'light'], [1, 'light']] as const) {
+            vscodeWindow.setColorTheme(kind);
+            expect(window.posted.at(-1)).toEqual({ type: 'colorThemeChanged' });
+            window.receive({ type: 'previewBlockHTML', requestId: theme, block: shown });
+            await settle();
+            expect(server.of('getBlockHTML').at(-1).theme).toBe(theme);
+        }
+        window.dispose();
+        const messages = window.posted.length;
+        vscodeWindow.setColorTheme(1);
+        expect(window.posted).toHaveLength(messages);
     });
 
     it('is opened without waiting for the server, and shows its error', async () => {
