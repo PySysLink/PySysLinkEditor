@@ -1,4 +1,4 @@
-import { BlockData, BlockRenderInformation, IdType, JsonData, Rotation } from "../../shared/JsonTypes";
+import { BLOCK_SHAPES, BlockData, BlockRenderInformation, BlockShape, IdType, JsonData, Rotation } from "../../shared/JsonTypes";
 import { getNonce } from "../../shared/util";
 import { CommunicationManager } from "../editorCore/CommunicationManager";
 import { Copiable } from "../interfaces/Copiable";
@@ -8,30 +8,63 @@ import { Rotatable } from "../interfaces/Rotatable";
 import { Selectable } from "../interfaces/Selectable";
 import { renderBlockText } from "./BlockTextRenderer";
 
-function createTriangleShapeElement(): SVGSVGElement {
-    const svgNamespace = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNamespace, "svg");
-    svg.classList.add("block-triangle-shape");
-    svg.setAttribute("viewBox", "0 0 120 60");
-    svg.setAttribute("preserveAspectRatio", "none");
-    svg.setAttribute("aria-hidden", "true");
+const TAG_INSET = 1;
+const TAG_RADIUS = 8;
 
-    const path = document.createElementNS(svgNamespace, "path");
-    path.setAttribute(
-        "d",
-        "M 6 2 L 116 27 Q 122 30 116 33 L 6 58 Q 2 59 2 55 L 2 5 Q 2 1 6 2 Z"
-    );
-    svg.appendChild(path);
-    return svg;
+/** Length of the point of a tag, that has the same angle for any width */
+function getTagPointLength(width: number, height: number): number {
+    return Math.min(height / 2, width * 0.4);
+}
+
+function getTagPath(width: number, height: number): string {
+    const [left, top, right, bottom] = [TAG_INSET, TAG_INSET, width - TAG_INSET, height - TAG_INSET];
+    const neck = right - getTagPointLength(width, height);
+    const radius = Math.min(TAG_RADIUS, height / 4);
+    return `M ${left + radius} ${top} L ${neck} ${top} L ${right} ${height / 2} L ${neck} ${bottom} L ${left + radius} ${bottom} ` +
+        `Q ${left} ${bottom} ${left} ${bottom - radius} L ${left} ${top + radius} Q ${left} ${top} ${left + radius} ${top} Z`;
+}
+
+/** The shapes that can not be drawn with the border of the element. The others do not have an outline. */
+function getOutline(shape: BlockShape, width: number, height: number): { viewBox: string, path: string } | undefined {
+    if (shape === "triangle") {
+        return { viewBox: "0 0 120 60", path: "M 6 2 L 116 27 Q 122 30 116 33 L 6 58 Q 2 59 2 55 L 2 5 Q 2 1 6 2 Z" };
+    }
+    if (shape === "tag") {
+        return { viewBox: `0 0 ${width} ${height}`, path: getTagPath(width, height) };
+    }
+    return undefined;
+}
+
+function renderOutline(blockVisual: HTMLElement, shape: BlockShape, width: number, height: number): void {
+    let svg = blockVisual.querySelector<SVGSVGElement>(".block-outline");
+    const outline = getOutline(shape, width, height);
+    if (!outline) {
+        svg?.remove();
+        return;
+    }
+    if (!svg) {
+        const svgNamespace = "http://www.w3.org/2000/svg";
+        svg = document.createElementNS(svgNamespace, "svg");
+        svg.classList.add("block-outline");
+        svg.setAttribute("preserveAspectRatio", "none");
+        svg.setAttribute("aria-hidden", "true");
+        svg.appendChild(document.createElementNS(svgNamespace, "path"));
+        blockVisual.appendChild(svg);
+    }
+    svg.setAttribute("viewBox", outline.viewBox);
+    svg.firstElementChild!.setAttribute("d", outline.path);
 }
 
 function renderBlockAppearance(
     blockVisual: HTMLElement,
     contentElement: HTMLElement,
-    renderInfo: BlockRenderInformation,
-    ensureTriangleShape: () => void
+    renderInfo: BlockRenderInformation
 ): void {
-    blockVisual.classList.add(`block--${renderInfo.shape}`);
+    // The shape of a submodel can change
+    BLOCK_SHAPES.forEach(shape => blockVisual.classList.toggle(`block--${shape}`, shape === renderInfo.shape));
+    renderOutline(
+        blockVisual, renderInfo.shape, renderInfo.width || renderInfo.default_width, renderInfo.height || renderInfo.default_height
+    );
     blockVisual.style.width = "100%";
     blockVisual.style.height = "100%";
     contentElement.innerHTML = "";
@@ -53,10 +86,6 @@ function renderBlockAppearance(
         renderBlockText(text, renderInfo.text);
         contentElement.appendChild(text);
     }
-
-    if (renderInfo.shape === "triangle") {
-        ensureTriangleShape();
-    }
 }
 
 export function createBlockPalettePreview(renderInfo: BlockRenderInformation): HTMLElement {
@@ -73,12 +102,7 @@ export function createBlockPalettePreview(renderInfo: BlockRenderInformation): H
     contentElement.classList.add("block-content");
     preview.append(blockVisual, contentElement);
 
-    renderBlockAppearance(
-        blockVisual,
-        contentElement,
-        renderInfo,
-        () => blockVisual.appendChild(createTriangleShapeElement())
-    );
+    renderBlockAppearance(blockVisual, contentElement, renderInfo);
 
     const scale = Math.min(1, 60 / width, 40 / height);
     preview.style.setProperty("--block-palette-preview-scale", String(scale));
@@ -103,7 +127,6 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
 
     private blockElement: HTMLElement;
     private blockVisual: HTMLElement;
-    private triangleShape?: SVGSVGElement;
     private labelElement: HTMLInputElement;
     private contentElement: HTMLElement;
     private originalLabel = "";
@@ -452,16 +475,28 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         const width = this.blockElement.offsetWidth || Number.parseFloat(this.blockElement.style.width) || 120;
         const height = this.blockElement.offsetHeight || Number.parseFloat(this.blockElement.style.height) || 60;
         const availableWidth = (rotation % 180 === 0 ? width : height) - 8;
-        const isTriangle = this.currentRenderInfo?.shape === "triangle";
-        const textWidth = isTriangle ? Math.min(availableWidth, width * 0.4) : availableWidth;
-        const triangleTextOffset = isTriangle ? -width / 6 : 0;
+        const shape = this.currentRenderInfo?.shape;
+        let textWidth = availableWidth;
+        let textOffset = 0;
+        let textRotation = -rotation;
+        if (shape === "triangle") {
+            textWidth = Math.min(availableWidth, width * 0.4);
+            textOffset = -width / 6;
+        } else if (shape === "tag") {
+            const pointLength = getTagPointLength(width, height);
+            textWidth = width - 8 - pointLength / 2;
+            textOffset = -pointLength / 4;
+            // The text of a vertical tag is also vertical, as it is long and narrow
+            const normalizedRotation = ((rotation % 360) + 360) % 360;
+            textRotation = normalizedRotation === 90 || normalizedRotation === 180 ? 180 : 0;
+        }
 
         this.contentElement.querySelectorAll<HTMLElement>(".block-text").forEach(text => {
-            text.style.transform = `rotate(${-rotation}deg)`;
+            text.style.transform = `rotate(${textRotation}deg)`;
             text.style.transformOrigin = "center center";
             text.style.maxWidth = `${Math.max(0, textWidth)}px`;
-            text.style.position = triangleTextOffset ? "relative" : "";
-            text.style.left = triangleTextOffset ? `${triangleTextOffset}px` : "";
+            text.style.position = textOffset ? "relative" : "";
+            text.style.left = textOffset ? `${textOffset}px` : "";
         });
     }
 
@@ -555,12 +590,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.blockElement.style.minHeight = `${renderInfo.min_height}px`;
         this.blockElement.style.maxWidth = `${renderInfo.max_width}px`;
         this.blockElement.style.maxHeight = `${renderInfo.max_height}px`;
-        renderBlockAppearance(
-            this.blockVisual,
-            this.contentElement,
-            renderInfo,
-            () => this.ensureTriangleShape()
-        );
+        renderBlockAppearance(this.blockVisual, this.contentElement, renderInfo);
 
         for (let i = 0; i < this.inputPorts.length; i++) {
             if (renderInfo.input_port_labels.length <= i) { break; }
@@ -571,15 +601,6 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
             if (renderInfo.output_port_labels.length <= i) { break; }
             this.setPortLabel(this.outputPorts[i], renderInfo.output_port_labels[i] ?? `Out ${i + 1}`);
         }
-    }
-
-    private ensureTriangleShape(): void {
-        if (this.triangleShape) {
-            return;
-        }
-
-        this.triangleShape = createTriangleShapeElement();
-        this.blockVisual.appendChild(this.triangleShape);
     }
 
     public select(): void {

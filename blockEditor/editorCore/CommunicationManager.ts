@@ -19,6 +19,7 @@ import { addBlockToJson, addLinkToJson, updatePortAttachment, attachLinkToPort,
 import { BlockData, IdType, JsonData, Rotation, SubsystemData, SubsystemRenderInformation } from "../../shared/JsonTypes";
 import { ConfigurationFile } from "../../shared/ConfigurationFiles";
 import { getFreePortIndex } from "../../shared/Submodels";
+import { ROUTING_LIBRARY, getNewTag } from "../../shared/GotoFrom";
 import { getNonce } from "../../shared/util";
 import { BlockType, Library, Palette, PaletteViewState } from "../../shared/BlockPalette";
 import { SegmentNode, LinkJson, TargetNodeInfo, Link, collectIdsInLinkData, normalizeJunctions } from "../../shared/Link";
@@ -678,6 +679,11 @@ export class CommunicationManager {
         if (library.pluginType === 'systemLibrary' && properties.PortIndex) {
             properties.PortIndex.value = getFreePortIndex(this.getLocalJson(), blockDef.name);
         }
+        const blockRenderInformation = structuredClone(blockDef.previewRenderInformation);
+        if (library.name === ROUTING_LIBRARY && properties.Tag) {
+            properties.Tag.value = getNewTag(this.getLocalJson(), blockDef.name) ?? properties.Tag.value;
+            blockRenderInformation.text = properties.Tag.value;
+        }
 
         log.debug(() => `Properties are: ${JSON.stringify(properties)}, from configuration values: ${JSON.stringify(blockDef.configurationValues)}`);
 
@@ -694,7 +700,7 @@ export class CommunicationManager {
             inputPortTypes: blockDef.inputPortTypes,
             outputPortTypes: blockDef.outputPortTypes,
             properties: properties,
-            blockRenderInformation: structuredClone(blockDef.previewRenderInformation)
+            blockRenderInformation
         };
 
         this.addBlock(newBlock);

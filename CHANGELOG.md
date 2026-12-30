@@ -30,3 +30,4 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - "Show hidden blocks" is at the bottom of the palette
 - The messages about a block have its name, its type and its id: `'speed' (Integrator, id 5ogS...)`
 - The simulations run with the Python interpreter selected in VS Code, like the palette, and not with the `pysyslink` that the terminal finds
+- `goto` and `from` blocks, that connect blocks without drawing the link. They have a new block shape, `tag`

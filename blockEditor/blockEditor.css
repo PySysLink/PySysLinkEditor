@@ -366,13 +366,14 @@ body {
     background: var(--pysyslink-block-selected-bg);
 }
 
-.block--triangle {
+.block--triangle,
+.block--tag {
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
-.block-triangle-shape {
+.block-outline {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -382,7 +383,7 @@ body {
   pointer-events: none;
 }
 
-.block-triangle-shape path {
+.block-outline path {
   fill: var(--pysyslink-block-body);
   stroke: var(--pysyslink-block-border);
   stroke-width: 2px;
@@ -390,7 +391,7 @@ body {
   vector-effect: non-scaling-stroke;
 }
 
-.block.selected .block-triangle-shape path {
+.block.selected .block-outline path {
   fill: var(--pysyslink-block-selected-bg);
   stroke: var(--pysyslink-block-selected-border);
   stroke-dasharray: 5 3;

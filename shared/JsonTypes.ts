@@ -106,7 +106,9 @@ export interface JsonData {
     subsystems: SubsystemData[] | undefined;
 }
 
-export type BlockShape = "square" | "triangle" | "circle";
+/** A tag is a square whose right side is a point, where the output port is */
+export const BLOCK_SHAPES = ["square", "triangle", "circle", "tag"] as const;
+export type BlockShape = typeof BLOCK_SHAPES[number];
 
 export interface FigurePath {
     x_values: number[];
