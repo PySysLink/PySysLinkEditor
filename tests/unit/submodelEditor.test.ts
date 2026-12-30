@@ -188,7 +188,7 @@ describe('the window of the properties', () => {
         const { block: shown } = window.posted.find(message => message.type === 'updateBlock');
         for (const [kind, theme] of [[2, 'dark'], [3, 'dark'], [4, 'light'], [1, 'light']] as const) {
             vscodeWindow.setColorTheme(kind);
-            expect(window.posted.at(-1)).toEqual({ type: 'colorThemeChanged' });
+            expect(window.posted.at(-1)).toEqual({ type: 'refreshBlockHTML' });
             window.receive({ type: 'previewBlockHTML', requestId: theme, block: shown });
             await settle();
             expect(server.of('getBlockHTML').at(-1).theme).toBe(theme);
@@ -197,6 +197,39 @@ describe('the window of the properties', () => {
         const messages = window.posted.length;
         vscodeWindow.setColorTheme(1);
         expect(window.posted).toHaveLength(messages);
+    });
+
+    it('is told when there are new results, once for each simulation', async () => {
+        const editor = open(writeJson(directory, 'model.pslk', system([block('A', 0, 0)])));
+        await start(editor);
+        blockHtml = { error: 'There is no data', resultsPath: '/results/first.json' };
+        const window = await openWindow(editor, 'A');
+        window.receive({ type: 'ready' });
+        await settle();
+        const { block: shown } = window.posted.find(message => message.type === 'updateBlock');
+        const refreshes = () => window.posted.filter(({ type }) => type === 'refreshBlockHTML').length;
+        const change = async (...paths: string[]) => {
+            for (const path of paths) { workspace.changeFile(path); await settle(); }
+            await new Promise(resolve => setTimeout(resolve, 320));
+        };
+        await change('/results/first.json', '/results/first.json', '/results/first.json');
+        expect(refreshes()).toBe(1);
+        await change('/results/other.json', '/other/first.json');
+        expect(refreshes()).toBe(1);
+
+        // The simulation options have another file now
+        blockHtml = { html: '<p>plot</p>', resultsPath: '/results/second.json' };
+        window.receive({ type: 'previewBlockHTML', requestId: '1', block: shown });
+        await settle();
+        await change('/results/first.json');
+        expect(refreshes()).toBe(1);
+        await change('/results/second.json');
+        expect(refreshes()).toBe(2);
+
+        workspace.changeFile('/results/second.json');
+        window.dispose();
+        await change('/results/second.json');
+        expect(refreshes()).toBe(2);
     });
 
     it('is opened without waiting for the server, and shows its error', async () => {

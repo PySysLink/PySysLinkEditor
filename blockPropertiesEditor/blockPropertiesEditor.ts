@@ -517,9 +517,10 @@ window.addEventListener('message', event => {
             }
             break;
         }
-        case 'colorThemeChanged':
+        case 'refreshBlockHTML':
+            // There are other results, or another theme
             if (currentBlock && !onlyProperties) {
-                pendingPreview = undefined; // Its plot has the colors of the other theme
+                pendingPreview = undefined; // Its plot is already an old one
                 requestHTMLPreview();
             }
             break;

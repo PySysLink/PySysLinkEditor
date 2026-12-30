@@ -27,6 +27,10 @@ export class Range {
     constructor(..._positions: number[]) {}
 }
 
+export class RelativePattern {
+    constructor(readonly base: Uri, readonly pattern: string) {}
+}
+
 export class WorkspaceEdit {
     readonly changes: { uri: Uri, text: string }[] = [];
     replace(uri: Uri, _range: Range, text: string): void { this.changes.push({ uri, text }); }
@@ -89,6 +93,8 @@ export class Panel {
 const changed = new EventEmitter<{ document: TextDocument }>();
 const saved = new EventEmitter<TextDocument>();
 const themeChanged = new EventEmitter<{ kind: number }>();
+/** The changes of the files, for the watchers of one folder */
+const fileChanged = new EventEmitter<Uri>();
 const nothing = () => ({ dispose: () => {} });
 const showMessage = async (message: string, ..._options: unknown[]) => { test.messages.push(message); return test.answer; };
 
@@ -100,13 +106,20 @@ export const workspace = {
     getConfiguration: () => ({ get: (_name: string, value: unknown) => value }),
     asRelativePath: (path: string) => path,
     findFiles: async () => test.files.map(Uri.file),
-    createFileSystemWatcher: () => ({ dispose: () => {}, onDidChange: nothing, onDidCreate: nothing, onDidDelete: nothing }),
+    createFileSystemWatcher: (pattern: string | RelativePattern) => ({
+        dispose: () => {}, onDidCreate: nothing, onDidDelete: nothing,
+        onDidChange: typeof pattern === 'string' ? nothing : (callback: (uri: Uri) => void) => fileChanged.event(uri => {
+            if (uri.fsPath.startsWith(`${pattern.base.fsPath}/`)) { callback(uri); }
+        }),
+    }),
     applyEdit: async (edit: WorkspaceEdit) => {
         edit.changes.forEach(({ uri, text }) => workspace.textDocuments.find(document => document.uri.fsPath === uri.fsPath)!.set(text));
         return true;
     },
     /** Only in the tests */
     save: (document: TextDocument) => saved.fire(document),
+    /** Only in the tests */
+    changeFile: (path: string) => fileChanged.fire(Uri.file(path)),
 };
 
 export const window = {

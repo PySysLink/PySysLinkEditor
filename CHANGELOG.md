@@ -43,5 +43,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - "Edit as expression" is a small link in the properties window, instead of a button, and the buttons of the lists, matrices and paths are gray
 - The columns of a matrix can be removed in the properties window
 - Notes: texts on the diagram, with LaTeX equations, that are edited with a double click. They are handled as the blocks, and they need a version of the toolkit with the block `note`
+- The plots of the scopes that are open are drawn again when a simulation ends, also if it is run in a terminal. It needs a new version of the toolkit
+- The arrow keys move the selection one step of the grid, or one pixel if the grid is not active
 - Links can have a name, that is written with a double click on them, with LaTeX equations. It can be dragged to other places next to its link: the middle of each segment, the source and the targets, at both sides. A new version of the toolkit shows the names in the legends of the scopes. The previous versions of the extension remove the name when they change the link
 - The ports only have a label if their block defines it, instead of "In 1" or "Out 1". Their number, label and type are shown when the mouse is over them

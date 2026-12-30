@@ -26,7 +26,7 @@ import { getNonce } from "../../shared/util";
 import { BlockType, Library, Palette, PaletteViewState } from "../../shared/BlockPalette";
 import { SegmentNode, LinkJson, LinkNamePosition, TargetNodeInfo, Link, collectIdsInLinkData, normalizeJunctions } from "../../shared/Link";
 import { Selectable } from "../interfaces/Selectable";
-import { findInsertion, splitLink } from "../../shared/LinkSuggestions";
+import { Insertion, findInsertion, splitLink } from "../../shared/LinkSuggestions";
 import { getLogger } from '../../shared/Log';
 
 const log = getLogger('document');
@@ -39,6 +39,8 @@ export class CommunicationManager {
     freezedLinkUpdates: boolean = false;
     disableSending: boolean = false;
     isDragging: boolean = false;
+    /** The drag is done with the arrow keys, and not with the mouse */
+    isMovingWithKeys: boolean = false;
 
     private localJson: JsonData | undefined;
     private serverJsonBeforeFreeze: JsonData | undefined;
@@ -829,10 +831,16 @@ export class CommunicationManager {
         }
     }
 
+    /** The link where a block that is dragged alone would be inserted. With the keys it goes over the links in small steps, and
+     * would be inserted in all of them. */
+    public findInsertion(json: JsonData, elementId: IdType): Insertion | undefined {
+        return this.isMovingWithKeys ? undefined : findInsertion(json, elementId);
+    }
+
     /** Moves the block to the link where it would be inserted, if there is one in reach */
     public snapElementToLink(elementId: IdType): void {
         const json = this.getLocalJson();
-        const insertion = json && findInsertion(json, elementId);
+        const insertion = json && this.findInsertion(json, elementId);
         const element = json && findElement(json, elementId);
         if (insertion && element) {
             const move = "jsonData" in element ? this.moveSubsystem : this.moveBlock;
@@ -843,7 +851,7 @@ export class CommunicationManager {
     /** Inserts the block in the link that is under it, if there is one */
     public insertElementInLink(elementId: IdType): void {
         const json = this.getLocalJson();
-        const insertion = json && findInsertion(json, elementId);
+        const insertion = json && this.findInsertion(json, elementId);
         const parts = insertion && splitLink(json, elementId, insertion);
         if (parts) {
             this.setLocalJson({ ...json, links: json.links?.flatMap(link => link.id === insertion.linkId ? parts : [link]) }, true);

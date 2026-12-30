@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import { test } from '../support/Editor';
-import { block, diagram, from, h, link, to, v } from '../support/diagram';
+import { Editor, test } from '../support/Editor';
+import { at, block, diagram, from, h, link, to, v } from '../support/diagram';
 import { connections, drawings, linkProblems } from '../support/geometry';
 import { everything, twoBlocks } from './scenes';
 
@@ -113,6 +113,125 @@ test.describe('moving everything together', () => {
         await editor.drag({ x: 120, y: 115 }, { x: 160, y: 175 });
         expect(connections(await editor.json())).toEqual(['A:0 > B:0']);
         expect(linkProblems(await editor.json())).toEqual([]);
+    });
+});
+
+test.describe('the arrow keys', () => {
+    const position = async (editor: Editor, id: string) => {
+        const { x, y } = (await editor.json()).blocks!.find(candidate => candidate.id === id)!;
+        return [x, y];
+    };
+    /** Also waits for the end of the movement */
+    const press = async (editor: Editor, key: string) => {
+        await editor.page.keyboard.press(key);
+        await editor.page.waitForTimeout(310);
+        await editor.settle();
+    };
+    const changes = async (editor: Editor) => (await editor.messages('updateJson')).length;
+
+    test('move the selection one step of the grid, or one pixel without it', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.click({ x: 420, y: 215 });
+        for (const [key, expected] of [['ArrowRight', [410, 200]], ['ArrowDown', [410, 210]], ['ArrowLeft', [400, 210]], ['ArrowUp', [400, 200]]] as const) {
+            await press(editor, key);
+            expect(await position(editor, 'B')).toEqual(expected);
+        }
+        await editor.setGrid(false);
+        await press(editor, 'ArrowRight');
+        expect(await position(editor, 'B')).toEqual([401, 200]);
+        await editor.setGrid(true);
+        await press(editor, 'ArrowDown');
+        expect(await position(editor, 'B')).toEqual([401, 210]); // Only in the direction of the key
+        await press(editor, 'ArrowRight');
+        expect(await position(editor, 'B')).toEqual([410, 210]);
+        expect(connections(await editor.json())).toEqual(['A:0 > B:0']);
+        expect(linkProblems(await editor.json())).toEqual([]);
+        expect((await editor.saved()).blocks).toEqual((await editor.json()).blocks);
+        expect((await editor.selection()).blocks).toEqual(['B']);
+    });
+
+    test('without a selection they do nothing', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await press(editor, 'ArrowRight');
+        expect(await changes(editor)).toBe(0);
+    });
+
+    test('move everything with the shape of its links', async ({ editor }) => {
+        await editor.open(everything());
+        const lines = drawings(await editor.json());
+        await editor.selectAll();
+        for (const key of ['ArrowRight', 'ArrowRight', 'ArrowDown']) { await press(editor, key); }
+        expect(drawings(await editor.json())).toEqual(moved(lines, 20, 10));
+    });
+
+    test('a key that is held is one change, that Escape cancels', async ({ editor }) => {
+        await editor.open(twoBlocks(), { replyDelay: 100 });
+        await editor.click({ x: 420, y: 215 });
+        const { keyboard } = editor.page;
+        const start = await changes(editor);
+        for (let i = 0; i < 5; i++) { await keyboard.down('ArrowRight'); }
+        expect(await changes(editor)).toBe(start);
+        await keyboard.up('ArrowRight');
+        await press(editor, 'ArrowRight'); // Soon after the other ones
+        expect([await position(editor, 'B'), await changes(editor)]).toEqual([[460, 200], start + 1]);
+
+        for (let i = 0; i < 3; i++) { await keyboard.down('ArrowDown'); }
+        await keyboard.press('Escape');
+        await keyboard.up('ArrowDown');
+        await editor.settle();
+        expect([await position(editor, 'B'), await changes(editor)]).toEqual([[460, 200], start + 1]);
+
+        // Not after releasing it
+        await keyboard.press('ArrowDown');
+        await keyboard.press('Escape');
+        await editor.settle();
+        expect([await position(editor, 'B'), await changes(editor)]).toEqual([[460, 210], start + 2]);
+        expect((await editor.selection()).blocks).toEqual([]);
+
+        // A click before releasing the key
+        await editor.click({ x: 468, y: 225 });
+        await keyboard.down('ArrowUp');
+        await editor.click({ x: 120, y: 115 });
+        await keyboard.up('ArrowUp');
+        await press(editor, 'ArrowLeft');
+        expect([await position(editor, 'B'), await position(editor, 'A')]).toEqual([[460, 200], [90, 100]]);
+    });
+
+    test('fast presses are not lost while the extension answers', async ({ editor }) => {
+        await editor.open(twoBlocks(), { replyDelay: 80 });
+        await editor.click({ x: 420, y: 215 });
+        for (let i = 0; i < 6; i++) {
+            await editor.page.keyboard.press('ArrowRight');
+            await editor.page.waitForTimeout(30);
+        }
+        await press(editor, 'ArrowLeft');
+        expect(await position(editor, 'B')).toEqual([450, 200]);
+    });
+
+    test('a block goes over a link without being inserted in it', async ({ editor }) => {
+        await editor.open(diagram([block('A', 100, 100), block('B', 500, 100), block('C', 250, 160)], [link('L', from('A'), h(130, to('B')))]));
+        await editor.click({ x: 270, y: 175 });
+        for (let i = 0; i < 14; i++) {
+            await press(editor, 'ArrowUp');
+            expect(await position(editor, 'C')).toEqual([250, 150 - 10 * i]);
+        }
+        expect(connections(await editor.json())).toEqual(['A:0 > B:0']);
+    });
+
+    test('a free end of a link is connected when it gets to a port', async ({ editor }) => {
+        await editor.open(diagram([block('A', 100, 100), block('B', 400, 100)], [link('L', from('A'), h(130, at(360, 130)))]));
+        await editor.click({ x: 360, y: 130 });
+        for (let i = 0; i < 4; i++) { await press(editor, 'ArrowRight'); }
+        expect(connections(await editor.json())).toEqual(['A:0 > B:0']);
+        expect(linkProblems(await editor.json())).toEqual([]);
+    });
+
+    test('are for the text while a label is edited', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        const label = editor.page.locator('.block .block-label').nth(1);
+        await label.dblclick();
+        await press(editor, 'ArrowLeft');
+        expect(await position(editor, 'B')).toEqual([400, 200]);
     });
 });
 

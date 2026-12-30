@@ -294,9 +294,9 @@ export class PySysLinkBlockEditorSession {
             title: `Plot for block ${block.label}`,
             block,
             documentPath: this.documentUri.fsPath,
-            requestHtml: block => this.requestHTML('getBlockHTML', {
+            requestHtml: (block, setResultsPath) => this.requestHTML('getBlockHTML', {
                 block, subsystemIds, ...this.documentManager.getServerArguments(), theme: isDarkTheme() ? 'dark' : 'light'
-            }),
+            }, setResultsPath),
             save: async (block, original) => {
                 if (!getBlockData(this.documentManager.getJson(subsystemIds), block.id)) {
                     throw new Error(`The block ${describeBlock(block)} does not exist now`);
@@ -504,8 +504,11 @@ export class PySysLinkBlockEditorSession {
         }, 200);
     };
 
-    private async requestHTML(method: string, params: object): Promise<string> {
+    private async requestHTML(
+        method: string, params: object, setResultsPath: (path: string | undefined) => void = () => {}
+    ): Promise<string> {
         const result = await this.pythonServer.sendRequestAsync({ method, params }, 30000);
+        setResultsPath(result?.resultsPath ?? undefined); // Also with an error, that can be because of the results
         if (result && typeof result.error === 'string') {
             throw new Error(result.error);
         }

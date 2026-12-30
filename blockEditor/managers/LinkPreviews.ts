@@ -1,7 +1,7 @@
 import { IdType, JsonData } from "../../shared/JsonTypes";
 import { Link, LinkJson, SegmentNode } from "../../shared/Link";
 import { correctPortEntries, isLinkInvolved } from "../../shared/JsonManager";
-import { createLinkBetween, FacingPorts, findFacingPorts, findInsertion, splitLink } from "../../shared/LinkSuggestions";
+import { createLinkBetween, FacingPorts, findFacingPorts, splitLink } from "../../shared/LinkSuggestions";
 import { CommunicationManager } from "../editorCore/CommunicationManager";
 import { LinkNode, LinkSegment } from "../visualElements/LinkHelpers";
 import { LinkVisual } from "../visualElements/LinkVisual";
@@ -58,7 +58,7 @@ export class LinkPreviews {
     public getReplacements(json: JsonData): Replacements {
         const selectedIds = this.getSelectedIds();
         const isDragging = this.communicationManager.isDragging;
-        const insertion = isDragging && selectedIds.length === 1 ? findInsertion(json, selectedIds[0]) : undefined;
+        const insertion = isDragging && selectedIds.length === 1 ? this.communicationManager.findInsertion(json, selectedIds[0]) : undefined;
         const parts = insertion && splitLink(json, selectedIds[0], insertion);
         const corrections = (json.links ?? [])
             .filter(link => this.editedLinkIds.has(link.id) || (isDragging && isLinkInvolved(link, selectedIds)))

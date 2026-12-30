@@ -32,6 +32,7 @@ This extension provides:
    * Drag blocks from the **Block Palette** sidebar onto the canvas.
    * Or double‑click on an empty place of the canvas, write part of the name of a block, and press Enter to insert the best match, that is highlighted, or click on another one.
    * Right‑click on the elements, or on the canvas, to cut, copy, paste, rotate and more.
+   * Move the selection with the arrow keys, one step of the grid each time, or one pixel if the grid is not active.
    * Drag with Ctrl pressed to move a copy, and double‑click on a link with Shift pressed to select all of it.
    * Connect ports by clicking and dragging between blocks.
    * Double‑click on a link to give a name to its signal, that the scopes show in their legend. Drag the name to move it to other places next to the link.
@@ -44,7 +45,7 @@ This extension provides:
 5. **Run Simulation**:
 
    * Click the ▶ “Play” button in the editor toolbar. The model is saved, and simulated in a terminal. No other file is needed.
-   * Double‑click on a scope to see its plot.
+   * Double‑click on a scope to see its plot. If its window stays open, the plot is drawn again after each simulation.
 
 ---
 

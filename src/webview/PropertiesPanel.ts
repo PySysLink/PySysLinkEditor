@@ -5,6 +5,7 @@ import { BlockData } from '../../shared/JsonTypes';
 import { havePropertiesSameDefinition } from '../../shared/Submodels';
 import { LOG_MESSAGE_TYPE, getLogger } from '../../shared/Log';
 import { connectWebviewLogs } from '../logging';
+import { ResultsWatcher } from '../simulation/ResultsWatcher';
 
 const log = getLogger('document');
 const serverLog = getLogger('server');
@@ -21,7 +22,8 @@ export interface PropertiesPanelOptions {
     /** Only shows the properties, for something that is not a block of the diagram */
     onlyProperties?: boolean;
     previewLabel?: string;
-    requestHtml: (block: BlockData) => Promise<string>;
+    /** The html is requested again when the file of the results changes, if it has one */
+    requestHtml: (block: BlockData, setResultsPath: (path: string | undefined) => void) => Promise<string>;
     /** Saves the block, that was the original one before the user edited it. Returns it as it is after that. */
     save: (block: BlockData, original: BlockData) => Promise<BlockData | undefined>;
     openSubmodel: (block: BlockData) => Promise<void>;
@@ -39,9 +41,14 @@ export async function openPropertiesPanel(extensionUri: vscode.Uri, options: Pro
     }
 
     let block = options.block;
+    let isOpen = true;
+    const results = new ResultsWatcher(() => refreshHtml());
+    const setResultsPath = (path: string | undefined): void => {
+        if (isOpen) { results.watch(path); }
+    };
     const getHtmlMessage = async (requestId: string, block: BlockData): Promise<object> => {
         try {
-            return { type: 'setBlockHTML', requestId, html: await options.requestHtml(block) };
+            return { type: 'setBlockHTML', requestId, html: await options.requestHtml(block, setResultsPath) };
         } catch (error) {
             // It is shown in the window, as the error can be in one of the properties
             serverLog.error('Error on python server while getting block HTML:', error);
@@ -60,12 +67,14 @@ export async function openPropertiesPanel(extensionUri: vscode.Uri, options: Pro
         { enableScripts: true, retainContextWhenHidden: true }
     );
     openPanels.set(options.key, panel);
-    let isOpen = true;
+    // The page requests it, with what is written in the form
+    const refreshHtml = (): void => { void panel.webview.postMessage({ type: 'refreshBlockHTML' }); };
     const disposables: vscode.Disposable[] = [
         // It could not be saved without the editor
         options.owner.onDidDispose(() => panel.dispose()),
         // The page changes its own colors, but not the ones of the plot
-        vscode.window.onDidChangeActiveColorTheme(() => panel.webview.postMessage({ type: 'colorThemeChanged' }))
+        vscode.window.onDidChangeActiveColorTheme(refreshHtml),
+        results
     ];
     panel.onDidDispose(() => {
         isOpen = false;

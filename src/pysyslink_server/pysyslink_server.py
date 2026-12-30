@@ -220,6 +220,16 @@ async def get_subsystem_render_information(subsystem: str, pslkPath: str, contex
     )
     return render_information.to_json()
 
+def get_results_path(pslkPath: str, context: dict | None) -> str | None:
+    if not hasattr(get_toolkit(), "get_results_path"):
+        return None # Older versions of the toolkit
+    try:
+        return get_toolkit().get_results_path(pslkPath, **get_context_arguments(context))
+    except Exception as e:
+        # The html of a block that needs the results has the error too
+        server.warn(f"The file with the results was not found: {e}")
+        return None
+
 async def get_block_html(block: str, pslkPath: str, subsystemIds: list = [], context: dict | None = None, theme: str = "light"):
     toolkit = get_toolkit()
     # Older versions of the toolkit do not have this error, or some of the arguments
@@ -227,14 +237,15 @@ async def get_block_html(block: str, pslkPath: str, subsystemIds: list = [], con
     supported = inspect.signature(toolkit.get_block_html).parameters
     arguments = { name: value for name, value in (("parent_ids", subsystemIds), ("theme", theme)) if name in supported }
     arguments.update(get_context_arguments(context))
+    results_path = get_results_path(pslkPath, context)
     try:
         # In a thread, as it may run a script of the user, and other requests can not wait for it
         html_str = await asyncio.to_thread(
             toolkit.get_block_html, get_toolkit_config_path(pslkPath, context), block, pslkPath, **arguments
         )
     except user_error as e:
-        return { "error": str(e) }
-    return { "html": html_str }
+        return { "error": str(e), "resultsPath": results_path }
+    return { "html": html_str, "resultsPath": results_path }
 
 async def get_mask_html(pslkPath: str, context: dict):
     toolkit = get_toolkit()

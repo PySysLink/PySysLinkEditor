@@ -159,7 +159,7 @@ test('the form is shown before the plot, that does not replace a newer one', asy
     await expect(plot).toHaveText('gain 2');
 });
 
-test('the plot is drawn again when the theme changes, with what is written in the form', async ({ properties }) => {
+test('the plot is drawn again when the theme or the results change, with what is written in the form', async ({ properties }) => {
     let theme = 'light';
     await properties.open(create({ gain: { type: 'double', value: 1 } }), {
         requestHtml: async ({ properties }) => `<p>${theme} ${properties.gain.value}</p>`,
@@ -169,7 +169,7 @@ test('the plot is drawn again when the theme changes, with what is written in th
     await properties.group('gain').locator('input').fill('2');
     await expect(plot).toHaveText('light 2');
     theme = 'dark';
-    await properties.page.evaluate(() => window.postMessage({ type: 'colorThemeChanged' }, '*'));
+    await properties.page.evaluate(() => window.postMessage({ type: 'refreshBlockHTML' }, '*'));
     await expect(plot).toHaveText('dark 2');
 });
 

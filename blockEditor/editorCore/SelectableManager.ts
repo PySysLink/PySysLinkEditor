@@ -20,6 +20,13 @@ const log = getLogger('selection');
 
 const DUPLICATE_DISTANCE = 20;
 
+/** The time without arrow keys that ends a movement */
+const KEY_MOVE_PAUSE = 300;
+
+const ARROW_DIRECTIONS: Record<string, [number, number]> = {
+    ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1],
+};
+
 
 type ClipboardPayload = {
     kind: "pysyslink-copy";
@@ -48,6 +55,9 @@ export class SelectableManager extends ElementManager {
 
     private pendingRotations = 0;
     private rotationTimer: number | null = null;
+
+    /** Set while the arrow keys are released, but they can still continue the same movement */
+    private keyMoveTimer: number | undefined = undefined;
 
     private currentMousePositionX = 0;
     private currentMousePositionY = 0;
@@ -111,6 +121,7 @@ export class SelectableManager extends ElementManager {
         if (isFromPopup(e)) { return; }
 
         if (e.key === 'Escape') {
+            if (this.keyMoveTimer !== undefined) { this.finishMoveWithKeys(); } // Only cancels it with the key pressed
             if (this.isDragging) {
                 this.cancelDrag();
             } else {
@@ -119,13 +130,20 @@ export class SelectableManager extends ElementManager {
             return;
         }
 
+        const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+
+        const direction = ARROW_DIRECTIONS[e.key];
+        if (direction && !isCtrlOrCmd && !e.altKey) {
+            if (this.moveWithKeys(...direction)) { e.preventDefault(); }
+            return;
+        }
+        this.finishMoveWithKeys(); // The other keys are for the elements where they are now
+
         if (e.key === 'Delete') {
             log.debug(`Delete called`);
             this.deleteSelected();
             return;
         } 
-
-        const isCtrlOrCmd = e.ctrlKey || e.metaKey;
 
         if (isCtrlOrCmd && e.key.toLowerCase() === 'c') {
             e.preventDefault();
@@ -405,8 +423,57 @@ export class SelectableManager extends ElementManager {
         this.startDrag();
     }
 
+    /**
+     * Moves the selection one step. It is like a drag that ends a moment after the last key, so that holding a key, or
+     * pressing it several times, is only one change of the document. Returns false if there is nothing to move.
+     */
+    private moveWithKeys(directionX: number, directionY: number): boolean {
+        const { isMovingWithKeys } = this.communicationManager;
+        if (this.isResizing || (this.isDragging && !isMovingWithKeys) || !this.getSelectedSelectables().some(isMovable)) {
+            return false;
+        }
+        if (!isMovingWithKeys) {
+            this.communicationManager.isMovingWithKeys = true;
+            this.setDragging(true);
+            document.addEventListener('keyup', this.onArrowKeyUp);
+            document.addEventListener('mousedown', this.finishMoveWithKeys, true);
+            window.addEventListener('blur', this.finishMoveWithKeys); // The key can be released in another window
+        }
+        this.stopKeyMoveTimer();
+        const step = this.snappingToGrid ? this.GRID_SIZE : 1;
+        this.moveAllSelectables(directionX * step, directionY * step);
+        return true;
+    }
+
+    private onArrowKeyUp = (e: KeyboardEvent): void => {
+        if (e.key in ARROW_DIRECTIONS) {
+            this.stopKeyMoveTimer();
+            this.keyMoveTimer = window.setTimeout(this.finishMoveWithKeys, KEY_MOVE_PAUSE);
+        }
+    };
+
+    private stopKeyMoveTimer(): void {
+        window.clearTimeout(this.keyMoveTimer);
+        this.keyMoveTimer = undefined;
+    }
+
+    private finishMoveWithKeys = (): void => {
+        if (this.communicationManager.isMovingWithKeys) {
+            this.onMouseUpDrag();
+        }
+    };
+
+    private stopListeningToKeys(): void {
+        this.communicationManager.isMovingWithKeys = false;
+        this.stopKeyMoveTimer();
+        document.removeEventListener('keyup', this.onArrowKeyUp);
+        document.removeEventListener('mousedown', this.finishMoveWithKeys, true);
+        window.removeEventListener('blur', this.finishMoveWithKeys);
+    }
+
     /** Leaves everything as it was before the drag */
     public cancelDrag(): void {
+        this.stopListeningToKeys();
         document.removeEventListener('mousemove', this.onMouseMoveDrag);
         document.removeEventListener('mouseup', this.onMouseUpDrag);
         if (this.isDragging) {
@@ -462,6 +529,7 @@ export class SelectableManager extends ElementManager {
         this.communicationManager.updatePortAttachment(selectedIds);
         this.linkInteractionManager?.previews.markSelectedAsEdited();
         this.onMouseUpCallbacks.forEach(callback => callback());
+        this.stopListeningToKeys();
         this.setDragging(false);
         this.linkInteractionManager?.highlightNodesNearPorts();
     };
@@ -583,7 +651,10 @@ export class SelectableManager extends ElementManager {
         if (this.snappingToGrid) {
             // Only the first element goes to the grid, and the other ones move the same distance to keep the shape
             const reference = selectedSelectables.map(s => this.initialPositionOfEachMovable.get(s.getId())).find(position => position);
-            const snap = (start: number, delta: number) => Math.round((start + delta) / this.GRID_SIZE) * this.GRID_SIZE - start;
+            const { isMovingWithKeys } = this.communicationManager;
+            const snap = (start: number, delta: number) => isMovingWithKeys && delta === 0
+                ? 0 // An arrow key only moves in its direction
+                : Math.round((start + delta) / this.GRID_SIZE) * this.GRID_SIZE - start;
             totalX = snap(reference?.x ?? 0, this.snapAppliedTotalX);
             totalY = snap(reference?.y ?? 0, this.snapAppliedTotalY);
         }
