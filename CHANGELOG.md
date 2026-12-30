@@ -40,6 +40,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - The free ports and the free starts of the links have the same size, the names of the blocks have more contrast in the light theme, and "Reset zoom" has its own icon
 - The information that a block shows in the properties window, like the one of the FMU blocks, has the colors of the theme
 - The new property "Plot theme" of the scopes draws them with the colors of the theme of VS Code, that is the default, or always with light or dark ones. It needs a new version of the toolkit
+- "Edit as expression" is a small link in the properties window, instead of a button, and the buttons of the lists, matrices and paths are gray
+- The columns of a matrix can be removed in the properties window
 - Notes: texts on the diagram, with LaTeX equations, that are edited with a double click. They are handled as the blocks, and they need a version of the toolkit with the block `note`
 - Links can have a name, that is written with a double click on them, with LaTeX equations. It can be dragged to other places next to its link: the middle of each segment, the source and the targets, at both sides. A new version of the toolkit shows the names in the legends of the scopes. The previous versions of the extension remove the name when they change the link
 - The ports only have a label if their block defines it, instead of "In 1" or "Out 1". Their number, label and type are shown when the mouse is over them

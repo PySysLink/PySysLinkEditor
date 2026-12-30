@@ -116,6 +116,30 @@ function renderEnum(property: PropertyDefinition): HTMLElement {
     return host;
 }
 
+/** A gray button, so that the ones to save the changes are the main ones */
+function createButton(text: string, readonly: boolean, onClick: () => void, changesValue = true): HTMLElement {
+    const button = document.createElement('vscode-button');
+    button.textContent = text;
+    button.setAttribute('type', 'button');
+    button.setAttribute('secondary', '');
+    if (changesValue) {
+        button.dataset.previewChange = 'true';
+    }
+    setDisabled(button, readonly);
+    button.addEventListener('click', onClick);
+    return button;
+}
+
+/** Changes between the editor of a type and an expression. It looks like a link, as it is not the main action. */
+function createModeButton(readonly: boolean): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mode-button';
+    button.dataset.previewChange = 'true';
+    button.disabled = readonly;
+    return button;
+}
+
 function renderBool(property: PropertyDefinition): HTMLElement {
     const metadata = getPropertyMetadata(property);
     const text = String(property.value ?? '');
@@ -126,11 +150,7 @@ function renderBool(property: PropertyDefinition): HTMLElement {
     checkbox.title = metadata.description ?? '';
     const input = createExpressionInput(property, expression, 'An expression, that can use the variables of the initialization script');
 
-    const modeButton = document.createElement('vscode-button');
-    modeButton.setAttribute('type', 'button');
-    modeButton.setAttribute('secondary', '');
-    modeButton.dataset.previewChange = 'true';
-    setDisabled(modeButton, Boolean(metadata.readonly));
+    const modeButton = createModeButton(Boolean(metadata.readonly));
     const update = (): void => {
         checkbox.hidden = !input.hidden;
         modeButton.textContent = input.hidden ? 'Edit as expression' : 'Edit as checkbox';
@@ -210,34 +230,19 @@ function renderArray(property: PropertyDefinition, values: unknown[], pathPicker
         row.appendChild(input);
 
         if (itemType === 'file' || itemType === 'directory') {
-            const browseButton = document.createElement('vscode-button');
-            browseButton.textContent = 'Browse…';
-            browseButton.setAttribute('type', 'button');
-            setDisabled(browseButton, Boolean(metadata.readonly));
-            browseButton.addEventListener('click', () => {
+            row.appendChild(createButton('Browse…', Boolean(metadata.readonly), () => {
                 if (input instanceof HTMLInputElement) {
                     pathPicker(input, itemType, metadata.filters);
                 }
-            });
-            row.appendChild(browseButton);
+            }, false));
         }
 
-        const removeButton = document.createElement('vscode-button');
-        removeButton.textContent = 'Remove';
-        removeButton.setAttribute('type', 'button');
-        removeButton.dataset.previewChange = 'true';
-        setDisabled(removeButton, Boolean(metadata.readonly));
-        removeButton.addEventListener('click', () => row.remove());
+        const removeButton = createButton('Remove', Boolean(metadata.readonly), () => row.remove());
         row.appendChild(removeButton);
         container.insertBefore(row, addButton);
     };
 
-    const addButton = document.createElement('vscode-button');
-    addButton.textContent = 'Add item';
-    addButton.setAttribute('type', 'button');
-    addButton.dataset.previewChange = 'true';
-    setDisabled(addButton, Boolean(metadata.readonly));
-    addButton.addEventListener('click', () => addRow(itemType === 'bool' ? false : ''));
+    const addButton = createButton('Add item', Boolean(metadata.readonly), () => addRow(itemType === 'bool' ? false : ''));
     container.appendChild(addButton);
     values.forEach(value => addRow(value));
     return container;
@@ -266,30 +271,30 @@ function renderMatrix(property: PropertyDefinition, values: unknown[][]): HTMLEl
             input.dataset.matrixCell = 'true';
             row.appendChild(input);
         }
-        const removeButton = document.createElement('vscode-button');
-        removeButton.textContent = 'Remove row';
-        removeButton.setAttribute('type', 'button');
-        removeButton.dataset.previewChange = 'true';
-        setDisabled(removeButton, Boolean(metadata.readonly));
-        removeButton.addEventListener('click', () => row.remove());
+        const removeButton = createButton('Remove row', Boolean(metadata.readonly), () => row.remove());
         row.appendChild(removeButton);
-        matrix.insertBefore(row, controls);
+        matrix.insertBefore(row, columnButtons);
+    };
+
+    // Under the matrix, a button for each column
+    const columnButtons = document.createElement('div');
+    columnButtons.className = 'matrix-columns';
+    const updateColumnButtons = (): void => {
+        columnButtons.replaceChildren(...Array.from({ length: columns }, (_, column) => {
+            const button = createButton('Remove', Boolean(metadata.readonly) || columns === 1, () => {
+                matrix.querySelectorAll('.matrix-row').forEach(row => row.children[column].remove());
+                columns -= 1;
+                updateColumnButtons();
+            });
+            button.title = `Remove column ${column + 1}`;
+            return button;
+        }), document.createElement('span')); // Under the buttons of the rows
     };
 
     const controls = document.createElement('div');
     controls.className = 'matrix-controls';
-    const addRowButton = document.createElement('vscode-button');
-    addRowButton.textContent = 'Add row';
-    addRowButton.setAttribute('type', 'button');
-    addRowButton.dataset.previewChange = 'true';
-    setDisabled(addRowButton, Boolean(metadata.readonly));
-    addRowButton.addEventListener('click', () => addRow());
-    const addColumnButton = document.createElement('vscode-button');
-    addColumnButton.textContent = 'Add column';
-    addColumnButton.setAttribute('type', 'button');
-    addColumnButton.dataset.previewChange = 'true';
-    setDisabled(addColumnButton, Boolean(metadata.readonly));
-    addColumnButton.addEventListener('click', () => {
+    const addRowButton = createButton('Add row', Boolean(metadata.readonly), () => addRow());
+    const addColumnButton = createButton('Add column', Boolean(metadata.readonly), () => {
         columns += 1;
         matrix.querySelectorAll<HTMLElement>('.matrix-row').forEach(row => {
             const input = makeArrayItem(
@@ -302,9 +307,11 @@ function renderMatrix(property: PropertyDefinition, values: unknown[][]): HTMLEl
             input.dataset.matrixCell = 'true';
             row.insertBefore(input, row.lastElementChild);
         });
+        updateColumnButtons();
     });
     controls.append(addRowButton, addColumnButton);
-    matrix.appendChild(controls);
+    matrix.append(columnButtons, controls);
+    updateColumnButtons();
     rows.forEach(row => addRow(row));
     return matrix;
 }
@@ -361,11 +368,7 @@ function renderCollection(property: PropertyDefinition, pathPicker: PathPicker):
     expression.placeholder = isMatrix ? 'np.eye(2)' : 'np.linspace(0, 1, 11)';
     markAsExpression(expression, 'double');
 
-    const modeButton = document.createElement('vscode-button');
-    modeButton.setAttribute('type', 'button');
-    modeButton.setAttribute('secondary', '');
-    modeButton.dataset.previewChange = 'true';
-    setDisabled(modeButton, Boolean(metadata.readonly));
+    const modeButton = createModeButton(Boolean(metadata.readonly));
 
     const setExpressionMode = (isExpression: boolean): void => {
         host.dataset.expressionMode = String(isExpression);
@@ -451,12 +454,8 @@ export function renderPropertyEditor(
         pathRow.className = 'path-editor';
         const input = createInput('text', property.value, Boolean(metadata.readonly), metadata.description);
         input.classList.add('path-input');
-        const button = document.createElement('vscode-button');
-        button.textContent = 'Browse…';
-        button.setAttribute('type', 'button');
-        setDisabled(button, Boolean(metadata.readonly));
-        button.addEventListener('click', () => pathPicker(input, type as PathKind, metadata.filters));
-        pathRow.append(input, button);
+        const browse = (): void => pathPicker(input, type as PathKind, metadata.filters);
+        pathRow.append(input, createButton('Browse…', Boolean(metadata.readonly), browse, false));
         control = pathRow;
     } else if (type === 'multiline' || type === 'expression') {
         const textarea = document.createElement('textarea');

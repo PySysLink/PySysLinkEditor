@@ -224,6 +224,7 @@ vscode-form-group > vscode-label {
 .path-editor,
 .collection-row,
 .matrix-row,
+.matrix-columns,
 .matrix-controls,
 .code-language-row,
 .form-actions {
@@ -277,7 +278,7 @@ vscode-form-group > vscode-label {
   flex: 0 0 auto;
   width: 18px;
   height: 18px;
-  margin: 4px 0;
+  margin: 0 0 8px; /* Its box is drawn 4px under its place */
 }
 
 .expression-host > [hidden] {
@@ -303,8 +304,35 @@ vscode-form-group > vscode-label {
   max-width: 32rem;
 }
 
-.collection-host > vscode-button {
+.collection-host > .mode-button {
   align-self: flex-start;
+}
+
+.mode-button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vscode-descriptionForeground);
+  font: inherit;
+  font-size: 0.9em;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.mode-button:hover {
+  color: var(--vscode-textLink-foreground);
+}
+
+.mode-button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
+.mode-button:disabled {
+  color: var(--vscode-disabledForeground);
+  cursor: default;
 }
 
 .collection-host > [hidden] {
@@ -332,15 +360,25 @@ vscode-form-group > vscode-label {
   overflow-x: auto;
 }
 
-.matrix-row {
+.matrix-row,
+.matrix-columns {
   width: max-content;
   min-width: 100%;
   margin-bottom: 4px;
 }
 
-.matrix-row > input,
-.matrix-row > select {
+/* The same widths for both, so that each button is under its column */
+.matrix-row > *,
+.matrix-columns > * {
+  box-sizing: border-box;
   flex: 1 0 80px;
+  width: 9rem;
+}
+
+.matrix-row > :last-child,
+.matrix-columns > :last-child {
+  flex: none;
+  width: 7rem;
 }
 
 .matrix-controls {

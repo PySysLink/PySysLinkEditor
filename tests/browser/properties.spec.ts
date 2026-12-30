@@ -33,7 +33,9 @@ test('a boolean can be an expression', async ({ properties }) => {
     expect(await properties.apply()).toEqual({ enabled: true, computed: 'k > 1', gain: 2 });
     await expect(properties.group('gain')).toBeHidden();
     const enabled = properties.group('enabled');
-    await enabled.getByText('Edit as expression').click();
+    const middle = async (selector: string) => { const { y, height } = (await enabled.locator(selector).boundingBox())!; return y + height / 2; };
+    expect(Math.abs(await middle('vscode-checkbox .icon') - await middle('.mode-button'))).toBeLessThan(1.5);
+    await enabled.getByRole('button', { name: 'Edit as expression' }).click();
     await expect(enabled.locator('input:visible')).toHaveValue('True');
     await enabled.locator('[data-scalar-expression]').fill('not other');
     await expect(properties.group('gain')).toBeVisible(); // It can be false
@@ -58,6 +60,60 @@ test('a submodel shows its parameters when they change, and opens its file', asy
     await expect(properties.group('k').locator('input')).toHaveValue('3');
     await properties.page.screenshot({ path: `${IMAGES}/properties-submodel.png` });
     expect(await properties.apply()).toEqual({ SubmodelPath: 'pid.spslk', k: 3 });
+});
+
+test('the plot is drawn again when the items of a list or a matrix change', async ({ properties }) => {
+    await properties.open(create({ list: { type: 'string[]', value: ['a', 'b'] }, matrix: { type: 'matrix<double>', value: [[1], [2]] } }), {
+        requestHtml: async ({ properties }) => JSON.stringify([properties.list.value, properties.matrix.value]),
+    });
+    const plot = properties.page.locator('#plot-area');
+    const click = (name: string, text: string) => properties.group(name).locator('vscode-button', { hasText: text }).first().click();
+    await click('list', 'Remove');
+    await expect(plot).toHaveText('[["b"],[[1],[2]]]');
+    await click('list', 'Add item');
+    await expect(plot).toHaveText('[["b",""],[[1],[2]]]');
+    await click('matrix', 'Remove row');
+    await expect(plot).toHaveText('[["b",""],[[2]]]');
+    // The new numbers have to be written first
+    for (const text of ['Add row', 'Add column']) {
+        await click('matrix', text);
+        await expect(properties.page.locator('#preview-status')).toContainText('Preview not updated');
+    }
+    // Only the ones that save the changes are blue
+    expect(await properties.page.locator('#app vscode-button:not([secondary])').allTextContents()).toEqual(['Cancel', 'Apply', 'Apply & Close']);
+});
+
+test('any column of a matrix can be removed, except the only one', async ({ properties }) => {
+    const wide = Array.from({ length: 14 }, (_, i) => i);
+    await properties.open(create({ m: { type: 'matrix<double>', value: [[1, 2, 3], [4, 5, 6]] }, wide: { type: 'matrix<double>', value: [wide] } }), {
+        requestHtml: async ({ properties }) => JSON.stringify(properties.m.value),
+    });
+    const plot = properties.page.locator('#plot-area');
+    const buttons = properties.group('m').locator('.matrix-columns vscode-button');
+    // Each button is under its column, also if they do not fit in the window
+    for (const name of ['m', 'wide']) {
+        const [cells, places] = await Promise.all(['.matrix-row:first-child > input', '.matrix-columns > vscode-button'].map(selector =>
+            properties.group(name).locator(selector).evaluateAll(elements => elements.map(element => {
+                const { x, width } = element.getBoundingClientRect();
+                return [Math.round(x), Math.round(width)];
+            }))));
+        expect(places).toEqual(cells);
+    }
+    await properties.page.screenshot({ path: `${IMAGES}/properties-matrix.png` });
+
+    await buttons.nth(1).click();
+    await expect(plot).toHaveText('[[1,3],[4,6]]');
+    await buttons.nth(0).click();
+    await expect(plot).toHaveText('[[3],[6]]');
+    await expect(buttons).toHaveCount(1);
+    await expect(buttons).toHaveAttribute('disabled');
+
+    await properties.group('m').getByText('Add column').click();
+    await expect(buttons).toHaveCount(2);
+    await buttons.nth(0).click();
+    await properties.group('m').locator('.matrix-row input').first().fill('7');
+    await properties.group('m').locator('.matrix-row input').last().fill('8');
+    expect((await properties.apply()).m).toEqual([[7], [8]]);
 });
 
 test('the mask of a submodel is checked while it is edited', async ({ properties }) => {
