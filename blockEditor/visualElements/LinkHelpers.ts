@@ -393,7 +393,7 @@ export class LinkSegment extends Copiable implements Movable {
     xOrY: number;
     linkId: IdType;
 
-    segmentElement: SVGPolylineElement;
+    segmentElement: SVGGElement;
     public getId(): IdType {
         return this.id;    
     }
@@ -415,18 +415,27 @@ export class LinkSegment extends Copiable implements Movable {
         this.xOrY = xOrY;
         this.linkId = linkId;
         
-        this.segmentElement = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        // The mouse finds an invisible line, as the one that is drawn has gaps when it is selected
+        this.segmentElement = document.createElementNS("http://www.w3.org/2000/svg", "g");
         this.segmentElement.classList.add('link-line');
-        this.segmentElement.setAttribute("stroke-linejoin", "miter");
+        for (const name of ["link-line-drawn", "link-line-grab"]) {
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+            line.classList.add(name);
+            this.segmentElement.appendChild(line);
+        }
 
         if (this._isSelected) {
             this.segmentElement.classList.add('selected');
         }
 
-        const segmentLimits = communicationManager.getLimitsOfSegment(this.linkId, this.id);
-        
-        if (segmentLimits) {
-            this.getElement().setAttribute("points", `${segmentLimits.before.x},${segmentLimits.before.y} ${segmentLimits.after.x},${segmentLimits.after.y}`);
+        this.updatePoints(communicationManager);
+    }
+
+    private updatePoints(communicationManager: CommunicationManager): void {
+        const limits = communicationManager.getLimitsOfSegment(this.linkId, this.id);
+        if (limits) {
+            const points = `${limits.before.x},${limits.before.y} ${limits.after.x},${limits.after.y}`;
+            Array.from(this.segmentElement.children).forEach(line => line.setAttribute("points", points));
         }
     }
 
@@ -451,11 +460,7 @@ export class LinkSegment extends Copiable implements Movable {
         this.orientation = segmentNode.orientation;
         this.xOrY = segmentNode.xOrY;
 
-        const segmentLimits = communicationManager.getLimitsOfSegment(this.linkId, this.id);
-        
-        if (segmentLimits) {
-            this.getElement().setAttribute("points", `${segmentLimits.before.x},${segmentLimits.before.y} ${segmentLimits.after.x},${segmentLimits.after.y}`);
-        }
+        this.updatePoints(communicationManager);
     }
 
     public delete = (communicationManager: CommunicationManager): void => {

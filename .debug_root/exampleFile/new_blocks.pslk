@@ -1,5 +1,5 @@
 {
-  "version": 78,
+  "version": 197,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -552,8 +552,8 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "TableSource",
       "label": "TableSource",
-      "x": 300,
-      "y": 910,
+      "x": 190,
+      "y": 890,
       "rotation": 0,
       "inputPorts": 0,
       "outputPorts": 1,
@@ -702,8 +702,8 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "Kaixo lagun",
-      "x": 860,
-      "y": 920,
+      "x": 750,
+      "y": 900,
       "rotation": 0,
       "inputPorts": 1,
       "outputPorts": 0,
@@ -790,8 +790,8 @@
       "blockLibrary": "scope_library",
       "blockType": "scope",
       "label": "scope",
-      "x": 1190,
-      "y": 530,
+      "x": 1200,
+      "y": 510,
       "rotation": 0,
       "inputPorts": 1,
       "outputPorts": 0,
@@ -1524,8 +1524,8 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Integrator",
       "label": "Integrator",
-      "x": 590,
-      "y": 910,
+      "x": 480,
+      "y": 890,
       "rotation": 0,
       "inputPorts": 1,
       "outputPorts": 1,
@@ -1637,8 +1637,8 @@
       "blockLibrary": "core_BasicBlocks",
       "blockType": "Adder",
       "label": "Adder",
-      "x": 750,
-      "y": 920,
+      "x": 640,
+      "y": 900,
       "rotation": 0,
       "inputPorts": 2,
       "outputPorts": 1,
@@ -1745,8 +1745,8 @@
       "blockLibrary": "composed_blocks",
       "blockType": "SignalGenerator",
       "label": "SignalGenerator",
-      "x": 470,
-      "y": 1020,
+      "x": 320,
+      "y": 1000,
       "rotation": 0,
       "inputPorts": 0,
       "outputPorts": 1,
@@ -2551,8 +2551,8 @@
         "UiSHTePygjSaxYmtgwXGAZO1kM1pIGBI": {
           "targetId": "VDu56J0Wq3AVIptScgKSI9jqZN0xYa22",
           "port": 0,
-          "x": 1190,
-          "y": 560
+          "x": 1200,
+          "y": 540
         }
       },
       "segmentNode": {
@@ -2563,12 +2563,12 @@
           {
             "id": "osv2CohahTAGldRmhSUWWRX8MUqFWW7t",
             "orientation": "Vertical",
-            "xOrY": 1170,
+            "xOrY": 1160,
             "children": [
               {
                 "id": "UiSHTePygjSaxYmtgwXGAZO1kM1pIGBI",
                 "orientation": "Horizontal",
-                "xOrY": 560,
+                "xOrY": 540,
                 "children": []
               }
             ]
@@ -2615,20 +2615,20 @@
       "id": "aZ0pgWh00yDawBJqzsNSb4Hwg7IFoN8H",
       "sourceId": "QeiNPtG3TifMrgoQJnMakHHvvsTGeAtr",
       "sourcePort": 0,
-      "sourceX": 440,
-      "sourceY": 940,
+      "sourceX": 330,
+      "sourceY": 920,
       "targetNodes": {
         "y5HxHt8qmsag0l3P49ej5QKRoveTI6xZ": {
           "targetId": "nvcptP4uajfnh5yoZV7DxCA7lF61JQWf",
           "port": 0,
-          "x": 590,
-          "y": 940
+          "x": 480,
+          "y": 920
         }
       },
       "segmentNode": {
         "id": "y5HxHt8qmsag0l3P49ej5QKRoveTI6xZ",
         "orientation": "Horizontal",
-        "xOrY": 940,
+        "xOrY": 920,
         "children": []
       }
     },
@@ -2674,65 +2674,23 @@
       }
     },
     {
-      "id": "ZEmj12Br1zTdgF474gMlLv0Z7LUybHaC",
-      "sourceId": "Xj27UF6lRdAQQCcbn6Tey8dtuXMKvOkP",
-      "sourcePort": 0,
-      "sourceX": 1860,
-      "sourceY": 650,
-      "targetNodes": {
-        "mLOFlCVGGYwcgDwHRyWzWRA519FycHBO": {
-          "targetId": "xXggq3a51BRTz56DfWflCp6l7hVjP6Zr",
-          "port": 0,
-          "x": 1960,
-          "y": 650
-        }
-      },
-      "segmentNode": {
-        "id": "mLOFlCVGGYwcgDwHRyWzWRA519FycHBO",
-        "orientation": "Horizontal",
-        "xOrY": 650,
-        "children": []
-      }
-    },
-    {
       "id": "f1waCCf1AAeKv5AsB2K53X4fRsWm4pWI",
       "sourceId": "nvcptP4uajfnh5yoZV7DxCA7lF61JQWf",
       "sourcePort": 0,
-      "sourceX": 650,
-      "sourceY": 940,
+      "sourceX": 540,
+      "sourceY": 920,
       "targetNodes": {
         "p0wumPqVtdIRxctyzJXZtV6xRiPyUq0D": {
           "targetId": "fxFceibTYkL4Luuds0HiPub4Y3rBrtv9",
           "port": 0,
-          "x": 750,
-          "y": 940
+          "x": 640,
+          "y": 920
         }
       },
       "segmentNode": {
         "id": "p0wumPqVtdIRxctyzJXZtV6xRiPyUq0D",
         "orientation": "Horizontal",
-        "xOrY": 940,
-        "children": []
-      }
-    },
-    {
-      "id": "ZkKDP2FU2LUr1qD87POjH7ZOWTZHc1l0",
-      "sourceId": "fxFceibTYkL4Luuds0HiPub4Y3rBrtv9",
-      "sourcePort": 0,
-      "sourceX": 810,
-      "sourceY": 950,
-      "targetNodes": {
-        "Esl4tf8VnSbf7d1xbUlCbODM9N1UbDd6": {
-          "targetId": "InSkQWHBImfEhQXe7Btz62Omj6H6eLpi",
-          "port": 0,
-          "x": 860,
-          "y": 950
-        }
-      },
-      "segmentNode": {
-        "id": "Esl4tf8VnSbf7d1xbUlCbODM9N1UbDd6",
-        "orientation": "Horizontal",
-        "xOrY": 950,
+        "xOrY": 920,
         "children": []
       }
     },
@@ -2740,31 +2698,38 @@
       "id": "mTadzEkOlGOzxzD8hDQml5t8bpGT6rna",
       "sourceId": "cxpFBAH3JnbEOsLEe0Cy9QGnIwRCDioq",
       "sourcePort": 0,
-      "sourceX": 570,
-      "sourceY": 1050,
+      "sourceX": 420,
+      "sourceY": 1030,
       "targetNodes": {
         "xBCHFsNJdC4bxYRWSe6i9ESUN64TE7p8": {
           "targetId": "fxFceibTYkL4Luuds0HiPub4Y3rBrtv9",
           "port": 1,
-          "x": 750,
-          "y": 960
+          "x": 640,
+          "y": 940
         }
       },
       "segmentNode": {
-        "id": "zJXgMKOqpxDMnyXUL28JeG6FtLBBvfQs",
-        "orientation": "Horizontal",
-        "xOrY": 1050,
+        "id": "u04BRCJ0WJQEhhH41evCB5ouIOZgD7qq",
+        "orientation": "Vertical",
+        "xOrY": 420,
         "children": [
           {
-            "id": "nIxONABKop1jcK71LrInrkoKkUQWAqYp",
-            "orientation": "Vertical",
-            "xOrY": 700,
+            "id": "zJXgMKOqpxDMnyXUL28JeG6FtLBBvfQs",
+            "orientation": "Horizontal",
+            "xOrY": 1030,
             "children": [
               {
-                "id": "xBCHFsNJdC4bxYRWSe6i9ESUN64TE7p8",
-                "orientation": "Horizontal",
-                "xOrY": 960,
-                "children": []
+                "id": "nIxONABKop1jcK71LrInrkoKkUQWAqYp",
+                "orientation": "Vertical",
+                "xOrY": 590,
+                "children": [
+                  {
+                    "id": "xBCHFsNJdC4bxYRWSe6i9ESUN64TE7p8",
+                    "orientation": "Horizontal",
+                    "xOrY": 940,
+                    "children": []
+                  }
+                ]
               }
             ]
           }
@@ -2995,6 +2960,48 @@
           }
         ]
       }
+    },
+    {
+      "id": "SYu2mJkDbCJhMsiAjJHcIDFrViENmcqu",
+      "sourceId": "Xj27UF6lRdAQQCcbn6Tey8dtuXMKvOkP",
+      "sourcePort": 0,
+      "sourceX": 1860,
+      "sourceY": 650,
+      "targetNodes": {
+        "lDwc3ixQpDVAg72XgnQhFxVEGl6FRH12": {
+          "targetId": "xXggq3a51BRTz56DfWflCp6l7hVjP6Zr",
+          "port": 0,
+          "x": 1960,
+          "y": 650
+        }
+      },
+      "segmentNode": {
+        "id": "lDwc3ixQpDVAg72XgnQhFxVEGl6FRH12",
+        "orientation": "Horizontal",
+        "xOrY": 650,
+        "children": []
+      }
+    },
+    {
+      "id": "uyYULx6z5s7NBv0UlhBBHxJe2W5RxHt1",
+      "sourceId": "fxFceibTYkL4Luuds0HiPub4Y3rBrtv9",
+      "sourcePort": 0,
+      "sourceX": 700,
+      "sourceY": 930,
+      "targetNodes": {
+        "zdSd21yuN5bEtdERQsSFA0jh4NoitvFq": {
+          "targetId": "InSkQWHBImfEhQXe7Btz62Omj6H6eLpi",
+          "port": 0,
+          "x": 750,
+          "y": 930
+        }
+      },
+      "segmentNode": {
+        "id": "zdSd21yuN5bEtdERQsSFA0jh4NoitvFq",
+        "orientation": "Horizontal",
+        "xOrY": 930,
+        "children": []
+      }
     }
   ],
   "subsystems": [
@@ -3046,7 +3053,7 @@
         }
       ],
       "jsonData": {
-        "version": 77,
+        "version": 197,
         "simulation_configuration": "",
         "initialization_python_script_path": "",
         "toolkit_configuration_path": "",
@@ -3753,7 +3760,7 @@
             "id": "NcpTbgrhVZCVRC0swEBNJR9mst23fl7A",
             "blockLibrary": "subsystems_library",
             "blockType": "output_port",
-            "label": "TransferFunction",
+            "label": "Hs_out",
             "x": 1200,
             "y": 630,
             "rotation": 0,
@@ -4355,7 +4362,7 @@
         ],
         "output_port_labels": [
           "Derivative",
-          "TransferFunction",
+          "Hs_out",
           "Delay",
           "Integrator"
         ],

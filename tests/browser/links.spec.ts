@@ -312,3 +312,36 @@ test.describe('entering an input port', () => {
         });
     }
 });
+
+test.describe('a selected link', () => {
+    test('looks like a selected block, and the mouse finds it also between its dashes', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.click({ x: 120, y: 115 });
+        await editor.doubleClick({ x: 280, y: 180 }, ['Shift']);
+        expect(await editor.selection()).toMatchObject({ blocks: ['A'], segments: 3 });
+        const color = await editor.page.locator('.block.selected .block--square').evaluate(element => getComputedStyle(element).borderTopColor);
+        for (const line of await editor.page.locator('.link-line-drawn').all()) {
+            await expect(line).toHaveCSS('stroke', color);
+            await expect(line).toHaveCSS('stroke-dasharray', '5px, 3px');
+        }
+        for (let y = 150; y < 166; y++) {
+            expect(await editor.elementAt({ x: 280, y })).toContain('link-line');
+        }
+    });
+
+    test('has small nodes between its segments, that are grabbed from around them', async ({ editor }) => {
+        await editor.open(twoBlocks());
+        const node = editor.page.locator('circle.link-node').first();
+        await expect(node).toHaveCSS('r', '3.5px');
+        expect(await editor.elementAt({ x: 284, y: 127 })).toContain('link-node');
+    });
+});
+
+for (const theme of ['light', 'dark', 'highContrast']) {
+    test(`the links are drawn with the ${theme} theme`, async ({ editor }) => {
+        await editor.open(twoBlocks());
+        await editor.page.evaluate(kind => window.dispatchEvent(new MessageEvent('message', { data: { type: 'colorThemeKindChanged', kind } })), theme);
+        const border = await editor.page.locator('.block--square').first().evaluate(element => getComputedStyle(element).borderTopColor);
+        await expect(editor.page.locator('.link-line').first()).toHaveCSS('stroke', border);
+    });
+}

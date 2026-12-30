@@ -69,7 +69,7 @@ export class Editor {
             document.addEventListener('DOMContentLoaded', () => {
                 const colors: Record<string, string> = {
                     'editor-background': '#ffffff', 'editor-foreground': '#333333', 'foreground': '#333333', 'errorForeground': '#e51400',
-                    'editorWidget-border': '#c8c8c8', 'panel-border': '#c8c8c8', 'editorCursor-foreground': '#e51400', 'focusBorder': '#007acc',
+                    'editorWidget-border': '#c8c8c8', 'panel-border': '#c8c8c8', 'editorCursor-foreground': '#000000', 'focusBorder': '#007acc',
                     'font-family': 'sans-serif', 'font-size': '13px', 'editorWidget-background': '#f3f3f3',
                     'menu-background': '#ffffff', 'menu-foreground': '#333333', 'menu-border': '#cecece', 'menu-separatorBackground': '#d4d4d4',
                 };
@@ -239,7 +239,7 @@ export class Editor {
 
     /** The lines of the links as they are in the page, to compare them with the data */
     async lines(): Promise<string[]> {
-        return this.page.evaluate(() => [...document.querySelectorAll('.links > .link-line')].map(line => line.getAttribute('points') ?? '').sort());
+        return this.page.evaluate(() => [...document.querySelectorAll('.links > .link-line > .link-line-drawn')].map(line => line.getAttribute('points') ?? '').sort());
     }
 
     async screenshot(name: string): Promise<void> {

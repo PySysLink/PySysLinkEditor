@@ -6,6 +6,16 @@ body {
     --pysyslink-grid-dot: color-mix(in srgb, var(--vscode-editor-foreground) 24%, transparent);
     --pysyslink-grid-line: color-mix(in srgb, var(--vscode-editor-foreground) 10%, transparent);
     --pysyslink-block-shadow: transparent;
+
+    /* The same in all the themes */
+    --pysyslink-block-selected-border: var(--vscode-editorCursor-foreground);
+    --pysyslink-block-selected-bg: var(--vscode-editorCursor-background, rgba(128,128,128,0.2));
+    --pysyslink-selection-border: var(--vscode-focusBorder, #007acc);
+    --pysyslink-selection-fill: color-mix(in srgb, var(--pysyslink-selection-border) 20%, transparent);
+    --pysyslink-link: var(--pysyslink-block-border);
+    --pysyslink-link-selected: var(--pysyslink-block-selected-border);
+    --pysyslink-link-highlight: var(--pysyslink-block-border);
+    --pysyslink-link-connecting: var(--pysyslink-selection-border);
 }
 
 body.pysyslink-dark {
@@ -16,14 +26,6 @@ body.pysyslink-dark {
     --pysyslink-grid-dot: rgba(136, 160, 188, 0.28);
     --pysyslink-grid-line: rgba(136, 160, 188, 0.1);
     --pysyslink-block-shadow: rgba(0, 0, 0, 0.24);
-    --pysyslink-block-selected-border: var(--vscode-editorCursor-foreground);
-    --pysyslink-block-selected-bg: var(--vscode-editorCursor-background, rgba(128,128,128,0.2));
-    --pysyslink-selection-border: var(--vscode-focusBorder, #007acc);
-    --pysyslink-selection-fill: color-mix(in srgb, var(--pysyslink-selection-border) 20%, transparent);
-    --pysyslink-link: var(--pysyslink-block-border);
-    --pysyslink-link-selected: var(--vscode-errorForeground);
-    --pysyslink-link-highlight: var(--pysyslink-block-border);
-    --pysyslink-link-connecting: #a69f39;
 }
 
 body.pysyslink-light {
@@ -34,14 +36,6 @@ body.pysyslink-light {
     --pysyslink-grid-dot: rgba(67, 83, 101, 0.2);
     --pysyslink-grid-line: rgba(67, 83, 101, 0.1);
     --pysyslink-block-shadow: rgba(23, 33, 43, 0.12);
-    --pysyslink-block-selected-border: var(--vscode-editorCursor-foreground);
-    --pysyslink-block-selected-bg: var(--vscode-editorCursor-background, rgba(128,128,128,0.2));
-    --pysyslink-selection-border: var(--vscode-focusBorder, #007acc);
-    --pysyslink-selection-fill: color-mix(in srgb, var(--pysyslink-selection-border) 20%, transparent);
-    --pysyslink-link: var(--pysyslink-block-border);
-    --pysyslink-link-selected: var(--vscode-errorForeground);
-    --pysyslink-link-highlight: var(--pysyslink-block-border);
-    --pysyslink-link-connecting: #a69f39;
 }
 
 html,
@@ -599,13 +593,25 @@ body {
   stroke: var(--pysyslink-link-highlight);
 }
 
+/* Dashed, like the border of a selected block */
 .link-line.selected {
     stroke-width: 2;
     stroke: var(--pysyslink-link-selected);
+    stroke-dasharray: 5 3;
 }
 
 .link-line.selected:hover {
     stroke-width: 4; /* Thicker line on hover */
+}
+
+/* They have the style of their .link-line, except for this */
+.link-line-drawn {
+    pointer-events: none;
+}
+
+.link-line-grab {
+    stroke: transparent;
+    stroke-dasharray: none;
 }
 
 .link-names {
@@ -652,7 +658,6 @@ body {
 }
 
 .link-node {
-    r: 5; /* Radius of the circle */
     fill: transparent;
     pointer-events: all; /* Allow interaction with the node */
     cursor: pointer; /* Show pointer cursor on hover */
@@ -663,6 +668,19 @@ body {
     fill: var(--pysyslink-link);
     stroke: var(--pysyslink-link-highlight);
     stroke-width: 3px;
+}
+
+/* The nodes between the segments. Their transparent border makes them easier to grab */
+circle.link-node {
+    r: 3.5;
+    stroke: transparent;
+    stroke-width: 3px;
+}
+
+circle.link-node:hover {
+    r: 4.5;
+    stroke: transparent;
+    stroke-width: 1px;
 }
 
 .link-node.selected {
@@ -729,13 +747,13 @@ body {
     pointer-events: none;
 }
 
-/* Links two ports that face/* Links two ports that face each other when it is clicked */
+/* Links two ports that face each other when it is clicked */
 .connect-arrow {
     fill: var(--pysyslink-link-connecting);
     stroke: var(--pysyslink-link-connecting);
     stroke-dasharray: 4 3;
-    fill-opacity: 0.08;
-    stroke-opacity: 0.6;
+    fill-opacity: 0.12;
+    stroke-opacity: 0.85;
     pointer-events: all;
     cursor: pointer;
 }

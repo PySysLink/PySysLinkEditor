@@ -15,7 +15,7 @@ const previews = (editor: Editor) => editor.page.locator('.link-preview').count(
 /** The lines that are seen, of the links and of their previews. Joined, as a link can have several segments in a line. */
 const seen = (editor: Editor) => editor.page.evaluate(() => [...document.querySelectorAll('.links .link-line, .links .target-node')]
     .filter(line => getComputedStyle(line).opacity === '1')
-    .map(line => [line.getAttribute('points'), line.getAttribute('transform')?.replace(' rotate(0)', ''), getComputedStyle(line).stroke, getComputedStyle(line).fill, getComputedStyle(line).strokeDasharray].join(' '))
+    .map(line => [(line.querySelector('.link-line-drawn') ?? line).getAttribute('points'), line.getAttribute('transform')?.replace(' rotate(0)', ''), getComputedStyle(line).stroke, getComputedStyle(line).fill, getComputedStyle(line).strokeDasharray].join(' '))
     .sort());
 const arrows = (editor: Editor) => editor.page.locator('.connect-arrow').count();
 const free = (editor: Editor) => editor.page.locator('.link-node.free').count();

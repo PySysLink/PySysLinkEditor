@@ -34,6 +34,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - "Create subsystem from selection", in the menu of the right click or with `Ctrl+G`. The links that cross its border get their ports
 - The name of a subsystem is like the one of a block: it is shown once, in the same place and readable in any rotation, and it is changed with a double click on it or with "Rename". The buttons to navigate between subsystems also show it, instead of the id
 - The names of the blocks and the subsystems can be a little wider than them before they are cut
+- The selected links have the same color and dashed line as the selected blocks, and smaller nodes between their segments. The arrow that links two ports that face each other has the blue of the selections
+- The links are also drawn with the high contrast themes
 - Notes: texts on the diagram, with LaTeX equations, that are edited with a double click. They are handled as the blocks, and they need a version of the toolkit with the block `note`
 - Links can have a name, that is written with a double click on them, with LaTeX equations. It can be dragged to other places next to its link: the middle of each segment, the source and the targets, at both sides. A new version of the toolkit shows the names in the legends of the scopes. The previous versions of the extension remove the name when they change the link
 - The ports only have a label if their block defines it, instead of "In 1" or "Out 1". Their number, label and type are shown when the mouse is over them
