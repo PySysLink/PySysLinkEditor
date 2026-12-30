@@ -6,7 +6,7 @@ import { Resizeable, ResizeMode } from "../interfaces/Resizeable";
 import { Rotatable } from "../interfaces/Rotatable";
 import { Selectable } from "../interfaces/Selectable";
 import { BlockVisual } from "./BlockVisual";
-import { renderBlockText } from "./BlockTextRenderer";
+import { ElementLabel } from "./ElementLabel";
 
 export class SubsystemVisual extends Copiable implements Movable, Rotatable, Resizeable {
     id: string;
@@ -26,8 +26,7 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
 
     private subsystemElement: HTMLElement;
     private subsystemVisual: HTMLElement;
-    private labelElement: HTMLElement;
-    private contentElement: HTMLElement;
+    private label: ElementLabel;
 
 
     inputPortNumber: number;
@@ -61,10 +60,6 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         this.subsystemElement.appendChild(this.subsystemVisual);
 
 
-        this.contentElement = document.createElement('div');
-        this.contentElement.classList.add('subsystem-content');
-        this.subsystemElement.appendChild(this.contentElement);
-        
         this.applyRenderInfo(subsystemData.subsystemRenderInformation);
 
         this.subsystemElement.appendChild(this.createResizeHandle('r'));
@@ -79,12 +74,7 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         this.subsystemElement.classList.toggle('resize-cursor-rotated', normalizedRotation === 90 || normalizedRotation === 270);
 
         // Create external label
-        this.labelElement = document.createElement('div');
-        this.labelElement.classList.add('subsystem-label');
-        this.labelElement.textContent = subsystemData.label;
-
-        // Assemble
-        this.subsystemElement.appendChild(this.labelElement);
+        this.label = new ElementLabel(this.subsystemElement, subsystemData.label, label => communicationManager.updateSubsystemLabel(this.id, label));
 
         this.subsystemElement.addEventListener('dblclick', (e: MouseEvent) => {
             if (e.button !== 0) {
@@ -219,8 +209,6 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         this.subsystemElement.style.height = `${height}px`;
         this.subsystemVisual.style.width = '100%';
         this.subsystemVisual.style.height = '100%';
-        this.contentElement.style.width = '100%';
-        this.contentElement.style.height = '100%';
         this.updatePorts(communicationManager);
         communicationManager.resizeSubsystem(this.id, width, height, [this.id]);
 
@@ -310,18 +298,6 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         });
     }
 
-    private updateTextOrientation(rotation: number): void {
-        const width = this.subsystemElement.offsetWidth || Number.parseFloat(this.subsystemElement.style.width) || 120;
-        const height = this.subsystemElement.offsetHeight || Number.parseFloat(this.subsystemElement.style.height) || 60;
-        const availableWidth = (rotation % 180 === 0 ? width : height) - 8;
-
-        this.contentElement.querySelectorAll<HTMLElement>(".block-text").forEach(text => {
-            text.style.transform = `rotate(${-rotation}deg)`;
-            text.style.transformOrigin = "center center";
-            text.style.maxWidth = `${Math.max(0, availableWidth)}px`;
-        });
-    }
-
     private updatePortLabelOrientation(rotation: number): void {
         const normalizedRotation = ((rotation % 360) + 360) % 360;
         const counterRotation = normalizedRotation === 180 ? "-180deg" : "";
@@ -335,6 +311,10 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         });
     }
     
+    public beginLabelEdit(): void {
+        this.label.beginEdit();
+    }
+
     private applyRenderInfo(renderInfo?: SubsystemRenderInformation | null) {
         this.currentRenderInfo = renderInfo;
         if (!renderInfo) {return;}
@@ -358,17 +338,7 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         this.subsystemVisual.style.width = '100%';
         this.subsystemVisual.style.height = '100%';
     
-        if (renderInfo.text) {
-            const txt = document.createElement('div');
-            txt.classList.add('block-text');
-            renderBlockText(txt, renderInfo.text);
-            // Clear childs
-            if (this.contentElement.lastChild) {
-                this.contentElement.removeChild(this.contentElement.lastChild);
-            }
-            this.contentElement.appendChild(txt);
-        }
-
+        // The text of a subsystem is its name, that is already in the label
         this.subsystemVisual.classList.add('block--square');
 
         for (let i = 0; i < this.inputPorts.length; i++) {
@@ -431,7 +401,6 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
     public updateFromJson(json: JsonData, communicationManager: CommunicationManager): void {
         const subsystemData = json.subsystems?.find((subsystem: SubsystemData) => subsystem.id === this.id);
         if (subsystemData) {
-            this.labelElement.textContent = subsystemData.label;
             this.subsystemElement.style.left = `calc(var(--canvas-origin-x, 50%) + ${subsystemData.x}px)`;
             this.subsystemElement.style.top = `calc(var(--canvas-origin-y, 50%) + ${subsystemData.y}px)`;
             this.subsystemElement.style.transform = `rotate(${subsystemData.rotation}deg)`;
@@ -442,7 +411,7 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
 
             // --- Update ports if the amount has changed ---
             this.applyRenderInfo(subsystemData.subsystemRenderInformation);
-            this.updateTextOrientation(subsystemData.rotation);
+            this.label.update(subsystemData.label, subsystemData.rotation);
 
             // Remove old input ports if count changed
             if (subsystemData.inputPorts !== this.inputPortNumber) {

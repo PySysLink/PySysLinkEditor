@@ -496,6 +496,14 @@ export class CommunicationManager {
         }
     };
 
+    public updateSubsystemLabel = (subsystemId: IdType, label: string): void => {
+        const json = this.getLocalJson();
+        if (json) {
+            const subsystems = json.subsystems?.map(subsystem => subsystem.id === subsystemId ? { ...subsystem, label } : subsystem);
+            this.setLocalJson({ ...json, subsystems });
+        }
+    };
+
     public rotateLink(linkId: string, rotationDirection: string, centralX: number, centralY: number, selectedSelectableIds: string[]) {
         let json = this.getLocalJson();
         if (json) {

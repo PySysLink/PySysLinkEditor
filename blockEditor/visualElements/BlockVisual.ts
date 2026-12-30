@@ -6,6 +6,7 @@ import { Movable } from "../interfaces/Movable";
 import { Resizeable, ResizeMode } from "../interfaces/Resizeable";
 import { Rotatable } from "../interfaces/Rotatable";
 import { Selectable } from "../interfaces/Selectable";
+import { ElementLabel } from "./ElementLabel";
 import { renderBlockText } from "./BlockTextRenderer";
 
 const TAG_INSET = 1;
@@ -127,10 +128,8 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
 
     private blockElement: HTMLElement;
     private blockVisual: HTMLElement;
-    private labelElement: HTMLInputElement;
+    private label: ElementLabel;
     private contentElement: HTMLElement;
-    private originalLabel = "";
-    private isEditingLabel = false;
 
 
     inputPortNumber: number;
@@ -185,49 +184,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.blockElement.classList.toggle('resize-cursor-rotated', normalizedRotation === 90 || normalizedRotation === 270);
         
         // Create external label
-        this.labelElement = document.createElement('input');
-        this.labelElement.type = 'text';
-        this.labelElement.classList.add('block-label');
-        this.labelElement.value = blockData.label;
-        this.labelElement.readOnly = true;
-        this.labelElement.style.padding = '1px 4px';
-        this.labelElement.style.background = 'transparent';
-
-        // Assemble
-        this.blockElement.appendChild(this.labelElement);
-
-        this.labelElement.addEventListener('mousedown', (e: MouseEvent) => {
-            e.stopPropagation();
-        });
-        this.labelElement.addEventListener('click', (e: MouseEvent) => {
-            e.stopPropagation();
-        });
-        this.labelElement.addEventListener('dblclick', (e: MouseEvent) => {
-            if (e.button !== 0) {
-                return;
-            }
-
-            e.preventDefault();
-            e.stopPropagation();
-            this.beginLabelEdit();
-        });
-        this.labelElement.addEventListener('keydown', (e: KeyboardEvent) => {
-            if (!this.isEditingLabel) {
-                return;
-            }
-            e.stopPropagation();
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                this.labelElement.blur();
-            } else if (e.key === 'Escape') {
-                e.preventDefault();
-                this.labelElement.value = this.originalLabel;
-                this.labelElement.blur();
-            }
-        });
-        this.labelElement.addEventListener('blur', () => {
-            this.finishLabelEdit(communicationManager);
-        });
+        this.label = new ElementLabel(this.blockElement, blockData.label, label => communicationManager.updateBlockLabel(this.id, label));
 
         this.blockElement.addEventListener('dblclick', (e: MouseEvent) => {
             if (e.button !== 0) {
@@ -500,34 +457,6 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         });
     }
 
-    private updateLabelOrientation(rotation: number): void {
-        const normalizedRotation = ((rotation % 360) + 360) % 360;
-        const width = this.blockElement.offsetWidth || Number.parseFloat(this.blockElement.style.width) || 120;
-        const height = this.blockElement.offsetHeight || Number.parseFloat(this.blockElement.style.height) || 60;
-        const isVertical = normalizedRotation === 90 || normalizedRotation === 270;
-        const labelWidth = isVertical ? height : width;
-        const labelHeight = this.labelElement.offsetHeight || 16;
-        const margin = 10;
-        const sideOffset = margin + labelWidth / 2 + labelHeight / 2;
-
-        this.labelElement.style.width = `${labelWidth}px`;
-        this.labelElement.style.maxWidth = `${labelWidth}px`;
-        this.labelElement.style.left = `${(width - labelWidth) / 2}px`;
-        this.labelElement.style.textAlign = isVertical ? "right" : "center";
-        this.labelElement.style.top = normalizedRotation === 180
-            ? "-20px"
-            : normalizedRotation === 270
-                ? `-${sideOffset}px`
-                : "auto";
-        this.labelElement.style.bottom = normalizedRotation === 0
-            ? "-20px"
-            : normalizedRotation === 90
-                ? `-${sideOffset}px`
-                : "auto";
-        this.labelElement.style.transform = `rotate(${-rotation}deg)`;
-        this.labelElement.style.transformOrigin = "center center";
-    }
-
     private updatePortLabelOrientation(rotation: number): void {
         const normalizedRotation = ((rotation % 360) + 360) % 360;
         const counterRotation = normalizedRotation === 180 ? "-180deg" : "";
@@ -542,33 +471,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
     }
 
     public beginLabelEdit(): void {
-        if (this.isEditingLabel) {
-            return;
-        }
-        this.isEditingLabel = true;
-        this.originalLabel = this.labelElement.value;
-        this.labelElement.readOnly = false;
-        document.addEventListener('mousedown', this.onOutsideLabelMouseDown);
-        this.labelElement.focus();
-        this.labelElement.select();
-    }
-
-    private onOutsideLabelMouseDown = (e: MouseEvent): void => {
-        if (e.target instanceof Node && !this.labelElement.contains(e.target)) {
-            this.labelElement.blur();
-        }
-    };
-
-    private finishLabelEdit(communicationManager: CommunicationManager): void {
-        if (!this.isEditingLabel) {
-            return;
-        }
-        this.isEditingLabel = false;
-        document.removeEventListener('mousedown', this.onOutsideLabelMouseDown);
-        this.labelElement.readOnly = true;
-        if (this.labelElement.value !== this.originalLabel) {
-            communicationManager.updateBlockLabel(this.id, this.labelElement.value);
-        }
+        this.label.beginEdit();
     }
 
     private applyRenderInfo(renderInfo?: BlockRenderInformation | null) {
@@ -652,9 +555,6 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
     public updateFromJson(json: JsonData, communicationManager: CommunicationManager): void {
         const blockData = json.blocks?.find((block: BlockData) => block.id === this.id);
         if (blockData) {
-            if (!this.isEditingLabel) {
-                this.labelElement.value = blockData.label;
-            }
             this.blockElement.style.left = `calc(var(--canvas-origin-x, 50%) + ${blockData.x}px)`;
             this.blockElement.style.top = `calc(var(--canvas-origin-y, 50%) + ${blockData.y}px)`;
             this.blockElement.style.transform = `rotate(${blockData.rotation}deg)`;
@@ -666,7 +566,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
             // --- Update ports if the amount has changed ---
             this.applyRenderInfo(blockData.blockRenderInformation);
             this.updateTextOrientation(blockData.rotation);
-            this.updateLabelOrientation(blockData.rotation);
+            this.label.update(blockData.label, blockData.rotation);
 
             // Remove old input ports if count changed
             if (blockData.inputPorts !== this.inputPortNumber) {

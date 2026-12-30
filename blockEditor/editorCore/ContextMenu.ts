@@ -88,8 +88,10 @@ export class ContextMenu {
                 { label: "Create subsystem from selection", shortcut: `${CTRL}G`, action: () => manager.createSubsystemFromSelected() },
             ] : [],
             [
-                ...(single instanceof BlockVisual ? [
+                ...(single instanceof BlockVisual || single instanceof SubsystemVisual ? [
                     { label: "Rename", shortcut: "Double click on label", action: () => single.beginLabelEdit() },
+                ] : []),
+                ...(single instanceof BlockVisual ? [
                     { label: "Open", shortcut: "Double click", action: () => this.communicationManager.notifyDoubleClickOnBlock(single.id) },
                 ] : []),
                 ...(single && block && isSubmodelBlock(block) ? [

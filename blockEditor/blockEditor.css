@@ -402,10 +402,6 @@ body {
     outline-offset: -8px;
 }
 
-.subsystem-label {
-    color: var(--pysyslink-block-text);
-}
-
 
 .selection-box {
     position: absolute;

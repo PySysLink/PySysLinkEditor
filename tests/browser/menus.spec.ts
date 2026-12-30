@@ -55,6 +55,14 @@ test.describe('the menu', () => {
         expect(await editor.messages('doubleClickOnSubsystem')).toEqual([{ type: 'doubleClickOnSubsystem', subsystemId: 'S' }]);
     });
 
+    test('of a subsystem renames it', async ({ editor }) => {
+        await editor.open(diagram([], [], [subsystem('S', 100, 100)]));
+        await editor.rightClick({ x: 130, y: 115 }, 'Rename');
+        await editor.page.keyboard.type('Control');
+        await editor.press('Enter');
+        expect((await editor.saved()).subsystems!.map(({ label }) => label)).toEqual(['Control']);
+    });
+
     test('of an empty place', async ({ editor }) => {
         await editor.open(twoBlocks());
         await editor.rightClick(EMPTY);

@@ -285,7 +285,7 @@ export class EditorRenderer {
 
         const includeElement = (element: HTMLElement | SVGElement): void => {
             includeRect(element.getBoundingClientRect());
-            element.querySelectorAll(".block-label, .subsystem-label").forEach(label => {
+            element.querySelectorAll(".block-label").forEach(label => {
                 includeRect(label.getBoundingClientRect());
             });
         };
