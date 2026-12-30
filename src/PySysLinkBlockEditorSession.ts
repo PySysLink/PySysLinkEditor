@@ -14,6 +14,7 @@ import { connectWebviewLogs } from './logging';
 import { ConfigurationFile, RESERVED_NAMES } from '../shared/ConfigurationFiles';
 import { SUBMODEL_EXTENSION, SubmodelContext, isSubmodelBlock, isSubmodelFile } from '../shared/Submodels';
 import { getLogger } from '../shared/Log';
+import { describeBlock } from '../shared/util';
 
 export const EDITOR_VIEW_TYPE = 'pysyslink-editor.modelBlockEditor';
 
@@ -291,7 +292,7 @@ export class PySysLinkBlockEditorSession {
             requestHtml: block => this.requestHTML('getBlockHTML', { block, subsystemIds, ...this.documentManager.getServerArguments() }),
             save: async (block, original) => {
                 if (!getBlockData(this.documentManager.getJson(subsystemIds), block.id)) {
-                    throw new Error(`The block ${block.label} does not exist now`);
+                    throw new Error(`The block ${describeBlock(block)} does not exist now`);
                 }
                 await this.documentManager.updateBlockParameters(getBlockChanges(original, block), subsystemIds);
                 this.updateWebview();
@@ -375,7 +376,7 @@ export class PySysLinkBlockEditorSession {
                 method: 'getSubmodelPath', params: { block, ...this.documentManager.getServerArguments() }
             }, 10000);
             if (!result?.path) {
-                vscode.window.showWarningMessage(`Choose the file of the submodel "${block.label}" first, in its properties.`);
+                vscode.window.showWarningMessage(`Choose the file of the submodel ${describeBlock(block)} first, in its properties.`);
                 return;
             }
             const uri = vscode.Uri.file(result.path);
@@ -396,7 +397,7 @@ export class PySysLinkBlockEditorSession {
         } catch (error) {
             const details = error instanceof Error ? error.message : String(error);
             log.error('Could not open the submodel:', error);
-            vscode.window.showErrorMessage(`Could not open the submodel "${block.label}": ${details}`);
+            vscode.window.showErrorMessage(`Could not open the submodel ${describeBlock(block)}: ${details}`);
         }
     }
 

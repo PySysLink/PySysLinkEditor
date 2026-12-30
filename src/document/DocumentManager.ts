@@ -6,6 +6,7 @@ import { PythonServerManager } from '../simulation/PythonServerManager';
 import { SimulationManager } from '../SimulationManager';
 import { SubmodelContext, isSubmodelBlock, isSubmodelFile, serializeContent, updateSubmodelProperties } from '../../shared/Submodels';
 import { getLogger } from '../../shared/Log';
+import { describeBlock } from '../../shared/util';
 
 const log = getLogger('document');
 const serverLog = getLogger('server');
@@ -349,7 +350,7 @@ export class DocumentManager {
                     }
                 }
             } catch (err) {
-                serverLog.error(`Error getting block render information for block ${block.id}:`, err);
+                serverLog.error(`Error getting block render information for block ${describeBlock(block)}:`, err);
             }
         });
 
@@ -366,7 +367,7 @@ export class DocumentManager {
                     subsystem.outputPortTypes = subsystemRenderInfo.output_port_types;
                 }
             } catch (err) {
-                serverLog.error(`Error getting subsystem render information for subsystem ${subsystem.id}:`, err);
+                serverLog.error(`Error getting subsystem render information for block ${describeBlock(subsystem)}:`, err);
             }
         });
 
@@ -403,7 +404,7 @@ export class DocumentManager {
             }
             return renderInfo;
         } catch (error) {
-            serverLog.error(`Error on python server while getting block render information: ${error}`);
+            serverLog.error(`Error on python server while getting block render information for block ${describeBlock(block)}: ${error}`);
             errors.add(`Error on python server while getting block render information: ${error}`);
         }
     }
@@ -430,7 +431,7 @@ export class DocumentManager {
             }
             return renderInfo;
         } catch (error) {
-            serverLog.error(`Error on python server while getting subsystem render information: ${error}`);
+            serverLog.error(`Error on python server while getting subsystem render information for block ${describeBlock(subsystem)}: ${error}`);
             errors.add(`Error on python server while getting subsystem render information: ${error}`);
         }
     }

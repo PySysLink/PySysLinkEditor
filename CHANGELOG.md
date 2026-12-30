@@ -28,3 +28,4 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - The palette and the blocks are updated when the toolkit configuration is saved
 - The model is saved before it is simulated
 - "Show hidden blocks" is at the bottom of the palette
+- The messages about a block have its name, its type and its id: `'speed' (Integrator, id 5ogS...)`

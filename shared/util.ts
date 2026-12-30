@@ -1,3 +1,10 @@
+import type { BlockData, SubsystemData } from "./JsonTypes";
+
+/** How the messages name a block: the label and the type are for the user, and the id is the only unique one. */
+export function describeBlock(block: BlockData | SubsystemData): string {
+	return `'${block.label}' (${"blockType" in block ? block.blockType : "subsystem"}, id ${block.id})`;
+}
+
 export function getNonce() {
 	let text = '';
 	const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';

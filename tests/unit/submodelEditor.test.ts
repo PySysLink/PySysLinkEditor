@@ -309,7 +309,7 @@ describe('the block of a submodel', () => {
 
         editor.send({ type: 'openSubmodel', blockId: 'empty' });
         await settle();
-        expect(host.messages.at(-1)).toContain('Choose the file of the submodel "Name of empty" first');
+        expect(host.messages.at(-1)).toContain("Choose the file of the submodel 'Name of empty' (submodel, id empty) first");
     });
 
     it('is returned to from its file, in the subsystem where it is', async () => {
