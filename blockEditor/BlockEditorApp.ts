@@ -9,7 +9,6 @@ import { EditorRenderer } from "./editorCore/EditorRenderer";
 // import { ElementFactory } from "./managers/ElementFactory";
 // import { ImageInteractionManager } from "./managers/ImageInteractionManager";
 // import { LinkInteractionManager } from "./managers/LinkInteractionManager";
-// import { NoteInteractionManager } from "./managers/NoteInteractionManager";
 import { SelectableManager } from "./editorCore/SelectableManager";
 import { ZoomController } from "./editorCore/ZoomController";
 import { Library, Palette } from "../shared/BlockPalette";

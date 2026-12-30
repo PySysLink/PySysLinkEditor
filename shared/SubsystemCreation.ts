@@ -136,8 +136,8 @@ function getTargetEnd(json: JsonData, { targetId, x, y }: TargetNodeInfo): PathE
 }
 
 // The segments are not repeated, so only the ones in the same line have to be joined
-const createLink = (id: IdType, { sourceId, sourcePort, sourceX, sourceY }: Pick<LinkJson, "sourceId" | "sourcePort" | "sourceX" | "sourceY">, tree: Tree): LinkJson =>
-    new Link({ id, sourceId, sourcePort, sourceX, sourceY, ...tree }).toJson(false);
+const createLink = (id: IdType, { sourceId, sourcePort, sourceX, sourceY, name }: Pick<LinkJson, "sourceId" | "sourcePort" | "sourceX" | "sourceY" | "name">, tree: Tree): LinkJson =>
+    new Link({ id, name, sourceId, sourcePort, sourceX, sourceY, ...tree }).toJson(false);
 
 /** The link to the targets that are on this side, from the first point where it is on this side */
 interface EndPart extends Tree {
@@ -169,7 +169,7 @@ function takeEnd(side: Side, link: LinkJson, segmentIds: IdType[]): EndPart {
 }
 
 /** The first part of a link that was cut, from a port of the border to the rest of it */
-function connectStart(side: Side, id: IdType, blockId: IdType, port: number, { segmentNode, targetNodes, junction }: EndPart): void {
+function connectStart(side: Side, id: IdType, blockId: IdType, port: number, name: string | undefined, { segmentNode, targetNodes, junction }: EndPart): void {
     const position = getPortPosition(side.json, blockId, "output", port)!;
     const source = { sourceId: blockId, sourcePort: port, sourceX: position.x, sourceY: position.y };
     const target = targetNodes[segmentNode.id];
@@ -184,7 +184,7 @@ function connectStart(side: Side, id: IdType, blockId: IdType, port: number, { s
     } else {
         last.children = segmentNode.children;
     }
-    side.json.links!.push(createLink(id, source, { segmentNode: first, targetNodes }));
+    side.json.links!.push(createLink(id, { ...source, name }, { segmentNode: first, targetNodes }));
 }
 
 /**
@@ -235,7 +235,7 @@ function connectEnd(side: Side, id: IdType, link: LinkJson, keptIds: IdType[], o
     const { first, last } = createSegments(route(side, start, getTargetEnd(side.json, target), kept));
     attach(first);
     targetNodes[last.id] = target;
-    side.json.links!.push(createLink(id, source, { segmentNode: root, targetNodes }));
+    side.json.links!.push(createLink(id, { ...source, name: link.name }, { segmentNode: root, targetNodes }));
 }
 
 // ---------- The ports ----------
@@ -262,11 +262,11 @@ function classify(link: LinkJson, isInside: (id: IdType) => boolean, isSelected:
     };
 }
 
-/** The signal is named as the block where it comes from */
-function getSignalName(json: JsonData, { sourceId, sourcePort }: LinkJson, usedNames: Set<string>): string {
+/** The name of the link, or the one of the block where it comes from */
+function getSignalName(json: JsonData, { sourceId, sourcePort, name: linkName }: LinkJson, usedNames: Set<string>): string {
     const element = findElement(json, sourceId);
-    let name = "signal";
-    if (element) {
+    let name = linkName || "signal";
+    if (element && !linkName) {
         const information = "jsonData" in element ? element.subsystemRenderInformation : element.blockRenderInformation;
         name = getTag(element) ?? element.label;
         if (element.outputPorts > 1) {
@@ -440,11 +440,11 @@ export function createSubsystemFromElements(
         innerParts.forEach(({ link, part, insideIds: inside, outsideIds: outside }, position) => {
             const [port, index] = [ports[position], getIndex(position)];
             if (part) {
-                connectStart(inner, getNonce(), port.id, 0, part);
+                connectStart(inner, getNonce(), port.id, 0, link.name, part);
                 connectEnd(outer, link.id, link, outside, inside[0], subsystem.id, index);
             } else {
                 connectEnd(inner, getNonce(), link, inside, outside[0], port.id, 0);
-                connectStart(outer, link.id, subsystem.id, index, takeEnd(outer, link, outside));
+                connectStart(outer, link.id, subsystem.id, index, link.name, takeEnd(outer, link, outside));
             }
         });
     }

@@ -22,7 +22,6 @@ export class EditorSystems {
     readonly blockManager: BlockInteractionManager;
     readonly subsystemManager: SubsystemInteractionManager;
     readonly linkManager: LinkInteractionManager;
-    // readonly noteManager: NoteInteractionManager;
     // readonly imageManager: ImageInteractionManager;
     readonly selectableManager: SelectableManager;
     readonly blockPalette: BlockPalette;
@@ -79,12 +78,6 @@ export class EditorSystems {
         this.elementManagers.push(this.selectableManager);
 
         
-        // this.noteManager =
-        //     new NoteInteractionManager(
-        //         this.communicationManager,
-        //         this.elementEventBus
-        //     );
-
         // this.imageManager =
         //     new ImageInteractionManager(
         //         this.communicationManager,
@@ -129,10 +122,6 @@ export class EditorSystems {
         this.blockManager.registerStartResize(this.selectableManager.startResize);
         this.subsystemManager.registerStartResize(this.selectableManager.startResize);
 
-
-        // this.selectableManager.registerSelectableList(
-        //     () => this.noteManager.getNotes()
-        // );
 
         // this.selectableManager.registerSelectableList(
         //     () => this.imageManager.getImages()

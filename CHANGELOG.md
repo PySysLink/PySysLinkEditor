@@ -11,7 +11,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - Double click on an empty place of the diagram searches a block of the palette and inserts it there. The best match is highlighted, and inserted with Enter
 - Own menu with the right click on the diagram, and `Ctrl+X` and `Ctrl+A`
 - Duplicate the selection with `Ctrl+D`, or dragging it with `Ctrl` pressed
-- Double click on a link selects all of it
+- `Shift` and double click on a link selects all of it
 - Pasted blocks keep their name when it was the same as their id
 - Submodels: systems in their own `.spslk` file, that are used as a block with parameters. They need a version of the toolkit with submodels
 - Enumerations and booleans can be expressions in the properties window
@@ -34,3 +34,5 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - "Create subsystem from selection", in the menu of the right click or with `Ctrl+G`. The links that cross its border get their ports
 - The name of a subsystem is like the one of a block: it is shown once, in the same place and readable in any rotation, and it is changed with a double click on it or with "Rename"
 - Notes: texts on the diagram, with LaTeX equations, that are edited with a double click. They are handled as the blocks, and they need a version of the toolkit with the block `note`
+- Links can have a name, that is written with a double click on them, with LaTeX equations. It can be dragged to other places next to its link: the middle of each segment, the source and the targets, at both sides. A new version of the toolkit shows the names in the legends of the scopes. The previous versions of the extension remove the name when they change the link
+- The ports only have a label if their block defines it, instead of "In 1" or "Out 1". Their number, label and type are shown when the mouse is over them

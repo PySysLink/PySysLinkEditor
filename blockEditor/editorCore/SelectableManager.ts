@@ -206,8 +206,30 @@ export class SelectableManager extends ElementManager {
         this.getSelectableList().forEach(selectable => selectable.select());
     }
 
+    public selectLink(linkId: IdType, isAdded = false): void {
+        if (!isAdded) { this.unselectAll(); }
+        this.linkInteractionManager?.links.find(link => link.id === linkId)?.selectNodesAndSegments();
+    }
+
+    public editLinkName(linkId: IdType, clientX: number, clientY: number): void {
+        this.linkInteractionManager?.names.edit(linkId, clientX, clientY);
+    }
+
+    /** The link whose parts are the only selected elements */
+    public getOnlySelectedLinkId(): IdType | undefined {
+        const ids = new Set(this.getSelectedSelectables().map(selectable =>
+            selectable instanceof LinkSegment ? selectable.linkId : selectable instanceof LinkNode ? selectable.getLinkId() : undefined
+        ));
+        return ids.size === 1 ? [...ids][0] : undefined;
+    }
+
     /** Selects the element that has this node, if it was not selected before. Returns false if there is none. */
     public selectForMenu(node: Node): boolean {
+        const namedLinkId = this.linkInteractionManager?.names.getLinkIdOf(node);
+        if (namedLinkId !== undefined) {
+            this.selectLink(namedLinkId);
+            return true;
+        }
         const selectable = this.getSelectableList().find(candidate => candidate.getElement().contains(node));
         if (selectable && !selectable.isSelected()) {
             this.unselectAll();
@@ -344,9 +366,12 @@ export class SelectableManager extends ElementManager {
                 if (!this.isDragging && !isDuplicating) {
                     // If no drag occurred, treat it as a simple click
                     if (e.detail >= 2 && linkId !== undefined) {
-                        // Double click: the whole link. Not with its own event, as its elements can be new ones after the first click.
-                        if (!e.shiftKey) { this.unselectAll(); }
-                        this.linkInteractionManager?.links.find(link => link.id === linkId)?.selectNodesAndSegments();
+                        // Double click. Not with its own event, as the elements of the link can be new ones after the first click.
+                        if (e.shiftKey) {
+                            this.selectLink(linkId, true);
+                        } else {
+                            this.editLinkName(linkId, e.clientX, e.clientY);
+                        }
                     } else if (e.shiftKey) {
                         // Toggle selection if Shift is pressed
                         if (wasSelectableSelected) {
@@ -829,7 +854,7 @@ export class SelectableManager extends ElementManager {
         const getNew = (id: string): string => idMap.get(id) ?? id;
         const replace = (value: unknown, key: string): unknown => {
             if (typeof value === "string") {
-                return ["id", "sourceId", "targetId"].includes(key) ? getNew(value) : value;
+                return ["id", "sourceId", "targetId", "segmentId"].includes(key) ? getNew(value) : value;
             }
             if (Array.isArray(value)) {
                 return value.map(item => replace(item, ""));

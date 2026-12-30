@@ -9,6 +9,9 @@ import { LinkVisual } from "../visualElements/LinkVisual";
 // Distance from the ports to the arrow that links them, so the ports can still be clicked
 const CONNECT_ARROW_MARGIN = 16;
 
+/** The links that are shown in place of others */
+interface Replacements { replacedIds: Set<IdType>, links: LinkJson[] }
+
 function createSvgElement(name: string, attributes: Record<string, string>): SVGElement {
     const element = document.createElementNS("http://www.w3.org/2000/svg", name);
     Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
@@ -52,7 +55,7 @@ export class LinkPreviews {
     }
 
     /** The links that will replace others: corrected, or split by the block that is dragged over them */
-    private getReplacements(json: JsonData): { replacedIds: Set<IdType>, links: LinkJson[] } {
+    public getReplacements(json: JsonData): Replacements {
         const selectedIds = this.getSelectedIds();
         const isDragging = this.communicationManager.isDragging;
         const insertion = isDragging && selectedIds.length === 1 ? findInsertion(json, selectedIds[0]) : undefined;
@@ -70,8 +73,12 @@ export class LinkPreviews {
 
     /** The diagram as it will be with the previewed links */
     public applyTo(json: JsonData): JsonData {
-        const { replacedIds, links } = this.getReplacements(json);
-        return links.length === 0 ? json : { ...json, links: [...(json.links ?? []).filter(link => !replacedIds.has(link.id)), ...links] };
+        const replacements = this.getReplacements(json);
+        return replacements.links.length === 0 ? json : { ...json, links: this.getShownLinks(json, replacements) };
+    }
+
+    public getShownLinks(json: JsonData, { replacedIds, links }: Replacements): LinkJson[] {
+        return [...(json.links ?? []).filter(link => !replacedIds.has(link.id)), ...links];
     }
 
     public createConnectArrows(json: JsonData): SVGElement[] {
@@ -79,8 +86,7 @@ export class LinkPreviews {
     }
 
     /** Draws the previews, and hides the links that they replace. These ones are still there, to continue editing them. */
-    public createLinks(json: JsonData, visuals: LinkVisual[]): SVGElement[] {
-        const { replacedIds, links } = this.getReplacements(json);
+    public createLinks({ replacedIds, links }: Replacements, visuals: LinkVisual[]): SVGElement[] {
         for (const visual of visuals) {
             const isReplaced = replacedIds.has(visual.id);
             const preview = links.find(link => link.id === visual.id);

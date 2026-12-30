@@ -7,6 +7,7 @@ import { Rotatable } from "../interfaces/Rotatable";
 import { Selectable } from "../interfaces/Selectable";
 import { BlockVisual } from "./BlockVisual";
 import { ElementLabel } from "./ElementLabel";
+import { updatePortLabel } from "./PortLabel";
 
 export class SubsystemVisual extends Copiable implements Movable, Rotatable, Resizeable {
     id: string;
@@ -240,13 +241,7 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         const port = document.createElement("div");
         port.classList.add(`${portType}-port`);
 
-        const label = document.createElement("span");
-        label.classList.add("port-label");
-        const portLabels = portType === "input"
-            ? this.currentRenderInfo?.input_port_labels
-            : this.currentRenderInfo?.output_port_labels;
-        label.textContent = portLabels?.[portIndex] ?? `${portType === "input" ? "In" : "Out"} ${portIndex + 1}`;
-        port.appendChild(label);
+        updatePortLabel(port, portType, portIndex, this.currentRenderInfo);
 
         const position = communicationManager.getPortPosition(this.id, portType, portIndex, true);
         const thisPosition = this.getPosition(communicationManager);
@@ -271,13 +266,6 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         const outsideOffset = socketSize / 2;
         port.style.left = `${position.x - elementPosition.x - (portType === "input" ? socketSize : 0)}px`;
         port.style.top = `${position.y - elementPosition.y - outsideOffset}px`;
-    }
-
-    private setPortLabel(port: HTMLElement, label: string): void {
-        const labelElement = port.querySelector(".port-label");
-        if (labelElement) {
-            labelElement.textContent = label;
-        }
     }
 
     private updatePortConnections(json: JsonData): void {
@@ -341,15 +329,8 @@ export class SubsystemVisual extends Copiable implements Movable, Rotatable, Res
         // The text of a subsystem is its name, that is already in the label
         this.subsystemVisual.classList.add('block--square');
 
-        for (let i = 0; i < this.inputPorts.length; i++) {
-            if (renderInfo.input_port_labels.length <= i) { break; }
-            this.setPortLabel(this.inputPorts[i], renderInfo.input_port_labels[i] ?? `In ${i + 1}`);
-        }
-
-        for (let i = 0; i < this.outputPorts.length; i++) {
-            if (renderInfo.output_port_labels.length <= i) { break; }
-            this.setPortLabel(this.outputPorts[i], renderInfo.output_port_labels[i] ?? `Out ${i + 1}`);
-        }
+        this.inputPorts.forEach((port, index) => updatePortLabel(port, "input", index, renderInfo));
+        this.outputPorts.forEach((port, index) => updatePortLabel(port, "output", index, renderInfo));
     }
 
     public select(): void {

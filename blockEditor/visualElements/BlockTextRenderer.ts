@@ -35,6 +35,11 @@ function isPureNumericText(text: string): boolean {
 export function renderBlockText(element: HTMLElement, text: string): void {
     const shouldEnlarge = !isPureNumericText(text) && getVisibleCharacterCount(text) <= 4;
     element.classList.toggle('block-text--short', shouldEnlarge);
+    renderMathText(element, text);
+}
+
+/** The equations of the text are LaTeX, inside of $ or $$ */
+export function renderMathText(element: HTMLElement, text: string): void {
     element.textContent = text;
     renderMathInElement(element, {
         delimiters: [

@@ -24,7 +24,7 @@ import { NOTE_TEXT_PROPERTY } from "../../shared/Notes";
 import { ElementFactory, createSubsystemFromElements, getMovableElements } from "../../shared/SubsystemCreation";
 import { getNonce } from "../../shared/util";
 import { BlockType, Library, Palette, PaletteViewState } from "../../shared/BlockPalette";
-import { SegmentNode, LinkJson, TargetNodeInfo, Link, collectIdsInLinkData, normalizeJunctions } from "../../shared/Link";
+import { SegmentNode, LinkJson, LinkNamePosition, TargetNodeInfo, Link, collectIdsInLinkData, normalizeJunctions } from "../../shared/Link";
 import { Selectable } from "../interfaces/Selectable";
 import { findInsertion, splitLink } from "../../shared/LinkSuggestions";
 import { getLogger } from '../../shared/Log';
@@ -526,6 +526,15 @@ export class CommunicationManager {
             this.setLocalJson({ ...json, subsystems });
         }
     };
+
+    /** Without a name, the link does not have it anymore */
+    public setLinkName(linkId: IdType, name: string, position: LinkNamePosition): void {
+        const json = this.getLocalJson();
+        if (json) {
+            const links = json.links?.map(link => link.id === linkId ? { ...link, name, namePosition: position } : link);
+            this.setLocalJson({ ...json, links });
+        }
+    }
 
     public rotateLink(linkId: string, rotationDirection: string, centralX: number, centralY: number, selectedSelectableIds: string[]) {
         let json = this.getLocalJson();

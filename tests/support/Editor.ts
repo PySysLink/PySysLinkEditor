@@ -174,9 +174,11 @@ export class Editor {
         await this.settle();
     }
 
-    async doubleClick(point: Point): Promise<void> {
+    async doubleClick(point: Point, modifiers: ('Shift' | 'Control')[] = []): Promise<void> {
         const { x, y } = await this.toScreen(point);
+        for (const key of modifiers) { await this.page.keyboard.down(key); }
         await this.page.mouse.dblclick(x, y);
+        for (const key of modifiers) { await this.page.keyboard.up(key); }
         await this.settle();
     }
 

@@ -602,6 +602,49 @@ body {
     stroke-width: 4; /* Thicker line on hover */
 }
 
+.link-names {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5; /* Over the links */
+}
+
+.link-name {
+    position: absolute;
+    white-space: nowrap;
+    font-size: 0.85em;
+    line-height: 1.2;
+    color: var(--pysyslink-block-text);
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+}
+
+.link-name.editing {
+    visibility: hidden;
+}
+
+.link-names .link-name-editor {
+    width: auto;
+    margin: 0;
+    padding: 0 2px;
+    border: 0;
+    outline: 1px solid var(--pysyslink-selection-border);
+    font-family: inherit;
+    background: var(--pysyslink-background);
+    cursor: text;
+    user-select: text;
+}
+
+/* The places where the name can be, while it is dragged */
+.link-name-place {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--pysyslink-selection-border);
+}
+
 .link-node {
     r: 5; /* Radius of the circle */
     fill: transparent;
@@ -744,8 +787,11 @@ body {
   bottom: calc(100% + 1px);
   color: var(--pysyslink-block-text);
   font-size: 10px;
-  line-height: 1;
+  line-height: 1.2;
   white-space: nowrap;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .input-port .port-label {

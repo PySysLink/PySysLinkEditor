@@ -39,10 +39,10 @@ test.describe('the menu', () => {
         expect(await editor.selection()).toEqual(selection);
     });
 
-    test('of a part of a link only deletes it', async ({ editor }) => {
+    test('of a part of a link deletes it, and has the actions of the link', async ({ editor }) => {
         await editor.open(twoBlocks());
         await editor.rightClick({ x: 280, y: 180 });
-        expect(await editor.menu()).toEqual(['Delete']);
+        expect(await editor.menu()).toEqual(['Delete', 'Name link', 'Select whole link']);
         await editor.press('Escape');
         await editor.rightClick({ x: 280, y: 180 }, 'Delete');
         expect((await editor.json()).links).toEqual([]);
@@ -237,12 +237,11 @@ test.describe('duplicating', () => {
     });
 });
 
-test.describe('double click on a link', () => {
+test.describe('Shift and double click on a link', () => {
     test('selects all of it, and it can be copied', async ({ editor }) => {
         await editor.open(everything());
-        await editor.click({ x: 120, y: 115 });
         for (const point of [{ x: 280, y: 200 }, { x: 330, y: 130 }]) {
-            await editor.doubleClick(point);
+            await editor.doubleClick(point, ['Shift']);
             // It has 4 segments, 3 nodes between them, its source and its two targets
             expect(await editor.selection()).toMatchObject({ blocks: [], segments: 4, nodes: 6 });
         }
@@ -252,17 +251,16 @@ test.describe('double click on a link', () => {
         await editor.press('Escape');
         await editor.press('Control+d');
         expect((await editor.json()).links).toHaveLength(5);
-        await editor.doubleClick({ x: 280, y: 200 });
+        await editor.press('Escape');
+        await editor.doubleClick({ x: 280, y: 200 }, ['Shift']);
         await editor.press('Delete');
         expect((await editor.json()).links!.some(item => item.id === 'L')).toBe(false);
     });
 
-    test('with Shift adds it to the selection, and one click selects only a part', async ({ editor }) => {
+    test('adds it to the selection, and one click selects only a part', async ({ editor }) => {
         await editor.open(twoBlocks());
         await editor.click({ x: 120, y: 115 });
-        await editor.page.keyboard.down('Shift');
-        await editor.doubleClick({ x: 280, y: 180 });
-        await editor.page.keyboard.up('Shift');
+        await editor.doubleClick({ x: 280, y: 180 }, ['Shift']);
         expect(await editor.selection()).toMatchObject({ blocks: ['A'], segments: 3 });
         await editor.page.waitForTimeout(600); // Not a triple click
         await editor.click({ x: 280, y: 180 });
@@ -273,11 +271,11 @@ test.describe('double click on a link', () => {
         await editor.open(twoBlocks());
         await editor.click({ x: 420, y: 215 });
         await editor.rotate();
-        await editor.doubleClick({ x: 280, y: 150 });
+        await editor.doubleClick({ x: 280, y: 150 }, ['Shift']);
         // It stays selected, so its correction is still a preview
         expect(await editor.page.locator('.links > .link-line:not(.selected), .links > .link-node:not(.selected)').count()).toBe(0);
         await editor.press('Escape');
-        await editor.doubleClick({ x: 280, y: 150 });
+        await editor.doubleClick({ x: 280, y: 150 }, ['Shift']);
         const selection = await editor.selection();
         expect([selection.segments, selection.nodes]).toEqual([selection.allSegments, selection.allNodes]);
     });

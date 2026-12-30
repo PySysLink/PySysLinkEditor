@@ -1,9 +1,7 @@
 import { LinkVisual } from './visualElements/LinkVisual';
 import { BlockVisual } from './visualElements/BlockVisual';
-// import { NoteVisual } from './visualElements/NoteVisual';
 // import { ImageVisual } from './visualElements/ImageVisual';
 import { LinkInteractionManager } from './managers/LinkInteractionManager';
-// import { NoteInteractionManager } from './managers/NoteInteractionManager';
 // import { ImageInteractionManager } from './managers/ImageInteractionManager';
 import { Selectable } from './interfaces/Selectable';
 import { SelectableManager } from './editorCore/SelectableManager';

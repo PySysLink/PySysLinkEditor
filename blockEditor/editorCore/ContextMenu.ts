@@ -54,7 +54,7 @@ export class ContextMenu {
         if (this.communicationManager.isDragging) { return; }
 
         const isOnElement = this.selectableManager.selectForMenu(e.target as Node);
-        const groups = (isOnElement ? this.getSelectionItems() : this.getCanvasItems(e.clientX, e.clientY)).filter(group => group.length > 0);
+        const groups = (isOnElement ? this.getSelectionItems(e.clientX, e.clientY) : this.getCanvasItems(e.clientX, e.clientY)).filter(group => group.length > 0);
         this.items = groups.flat();
         this.menu.data = groups.flatMap((group, index) => [
             ...(index > 0 ? [{ label: "", separator: true }] : []),
@@ -65,11 +65,13 @@ export class ContextMenu {
         placePopup(this.menu, e.clientX, e.clientY);
     };
 
-    private getSelectionItems(): MenuItem[][] {
+    private getSelectionItems(clientX: number, clientY: number): MenuItem[][] {
         const manager = this.selectableManager;
         const selected = manager.getSelectedSelectables();
         const single = selected.length === 1 ? selected[0] : undefined;
         const block = this.communicationManager.getLocalJson()?.blocks?.find(({ id }) => id === single?.getId());
+        const linkId = manager.getOnlySelectedLinkId();
+        const link = this.communicationManager.getLocalJson()?.links?.find(({ id }) => id === linkId);
         // With only some parts of a link there is nothing to copy or rotate
         const hasElements = manager.canCopySelected();
         const note = block && isNote(block) && single instanceof BlockVisual ? single : undefined;
@@ -88,6 +90,10 @@ export class ContextMenu {
             ] : [],
             manager.canCreateSubsystemFromSelected() ? [
                 { label: "Create subsystem from selection", shortcut: `${CTRL}G`, action: () => manager.createSubsystemFromSelected() },
+            ] : [],
+            link ? [
+                { label: link.name ? "Rename link" : "Name link", shortcut: "Double click", action: () => manager.editLinkName(link.id, clientX, clientY) },
+                { label: "Select whole link", shortcut: "Shift+Double click", action: () => manager.selectLink(link.id) },
             ] : [],
             note ? [
                 { label: "Edit text", shortcut: "Double click", action: () => note.beginNoteEdit(this.communicationManager) },

@@ -6,7 +6,6 @@ import { BlockPalette } from "./BlockPalette";
 import { CommunicationManager } from "./CommunicationManager";
 // import { ImageInteractionManager } from "../managers/ImageInteractionManager";
 // import { LinkInteractionManager } from "../managers/LinkInteractionManager";
-// import { NoteInteractionManager } from "../managers/NoteInteractionManager";
 import { SelectableManager } from "./SelectableManager";
 import { CanvasBounds, ZoomController } from "./ZoomController";
 import { configureSidebarResizing } from "./SidebarResizing";
@@ -92,7 +91,9 @@ export class EditorRenderer {
     }
 
     private clearCanvas(): void {
-        this.context.canvas.innerHTML = '';
+        const { layer } = this.systems.linkManager.names;
+        Array.from(this.context.canvas.childNodes).filter(child => child !== layer).forEach(child => child.remove());
+        if (!layer.isConnected) { this.context.canvas.appendChild(layer); }
     }
 
     private renderBlocks(): void {
@@ -435,18 +436,7 @@ export class EditorRenderer {
     }
 
     // private renderGenericElements(): void {
-    //     this.renderNotes();
     //     this.renderImages();
-    // }
-
-    // private renderNotes(): void {
-    //     this.noteInteractionManager
-    //         .getNotes()
-    //         .forEach(note => {
-    //             note.addElementToCanvas(
-    //                 this.context.canvas
-    //             );
-    //         });
     // }
 
     // private renderImages(): void {

@@ -32,8 +32,9 @@ This extension provides:
    * Drag blocks from the **Block Palette** sidebar onto the canvas.
    * Or double‑click on an empty place of the canvas, write part of the name of a block, and press Enter to insert the best match, that is highlighted, or click on another one.
    * Right‑click on the elements, or on the canvas, to cut, copy, paste, rotate and more.
-   * Drag with Ctrl pressed to move a copy, and double‑click on a link to select all of it.
+   * Drag with Ctrl pressed to move a copy, and double‑click on a link with Shift pressed to select all of it.
    * Connect ports by clicking and dragging between blocks.
+   * Double‑click on a link to give a name to its signal, that the scopes show in their legend. Drag the name to move it to other places next to the link.
    * To tidy a large diagram, select some blocks and press Ctrl+G to move them to a new subsystem. The links that cross its border get their ports.
    * Add a *note* to write a text on the diagram, that does not change the simulation. Double‑click on it to edit the text, where `$\dot{x} = -k x$` is a LaTeX equation (`$$` for a bigger one, in its own line). Escape cancels the edition, and Ctrl+Enter or a click outside saves it.
 4. **Edit Parameters**:

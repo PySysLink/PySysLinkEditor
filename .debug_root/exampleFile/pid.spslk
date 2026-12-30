@@ -1,12 +1,12 @@
 {
-  "version": 13,
+  "version": 128,
   "blocks": [
     {
       "id": "FcVTpXHnDFlcwi3LJaIMzkItVFy1DNNw",
       "blockLibrary": "subsystems_library",
       "blockType": "input_port",
       "label": "reference",
-      "x": -570,
+      "x": -500,
       "y": -10,
       "rotation": 0,
       "inputPorts": 0,
@@ -33,7 +33,7 @@
         "text": "input_port",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 60,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -90,7 +90,7 @@
         "text": "output_port",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 60,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -120,7 +120,7 @@
       "blockLibrary": "subsystems_library",
       "blockType": "input_port",
       "label": "feedback",
-      "x": -570,
+      "x": -500,
       "y": 100,
       "rotation": 0,
       "inputPorts": 0,
@@ -147,7 +147,7 @@
         "text": "input_port",
         "show_image_and_text": false,
         "figure": null,
-        "default_width": 140,
+        "default_width": 60,
         "default_height": 60,
         "min_width": 60,
         "min_height": 20,
@@ -384,8 +384,8 @@
           }
         ],
         "input_port_labels": [
-          "A",
-          "B"
+          "+",
+          "+"
         ],
         "output_port_labels": [
           null
@@ -718,8 +718,8 @@
           }
         ],
         "input_port_labels": [
-          "A",
-          "B"
+          "+",
+          "−"
         ],
         "output_port_labels": [
           null
@@ -913,7 +913,7 @@
       "id": "2H5cxivQ3WCbjobtIU33ZHyvuy6oYpwZ",
       "sourceId": "uuM7tAg2N6N1rEEt0GgNGvFoNkUPuubS",
       "sourcePort": 0,
-      "sourceX": -430,
+      "sourceX": -440,
       "sourceY": 130,
       "targetNodes": {
         "lfAnlr6gxB09ZYtYfZejaI3CJbcFQmGY": {
@@ -948,7 +948,7 @@
       "id": "EBkGABgoiNHF318zHOe2JN1f3qi22yJF",
       "sourceId": "FcVTpXHnDFlcwi3LJaIMzkItVFy1DNNw",
       "sourcePort": 0,
-      "sourceX": -430,
+      "sourceX": -440,
       "sourceY": 20,
       "targetNodes": {
         "ClpGxHFKaBJ2R3FW9IBNN0c8jALUK2ds": {

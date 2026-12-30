@@ -8,6 +8,7 @@ import { Resizeable, ResizeMode } from "../interfaces/Resizeable";
 import { Rotatable } from "../interfaces/Rotatable";
 import { Selectable } from "../interfaces/Selectable";
 import { ElementLabel } from "./ElementLabel";
+import { updatePortLabel } from "./PortLabel";
 import { NoteText } from "./NoteText";
 import { renderBlockText } from "./BlockTextRenderer";
 
@@ -386,13 +387,7 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         const port = document.createElement("div");
         port.classList.add(`${portType}-port`);
 
-        const label = document.createElement("span");
-        label.classList.add("port-label");
-        const portLabels = portType === "input"
-            ? this.currentRenderInfo?.input_port_labels
-            : this.currentRenderInfo?.output_port_labels;
-        label.textContent = portLabels?.[portIndex] ?? `${portType === "input" ? "In" : "Out"} ${portIndex + 1}`;
-        port.appendChild(label);
+        updatePortLabel(port, portType, portIndex, this.currentRenderInfo);
 
         const position = communicationManager.getPortPosition(this.id, portType, portIndex, true);
         const thisPosition = this.getPosition(communicationManager);
@@ -417,13 +412,6 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         const outsideOffset = socketSize / 2;
         port.style.left = `${position.x - elementPosition.x - (portType === "input" ? socketSize : 0)}px`;
         port.style.top = `${position.y - elementPosition.y - outsideOffset}px`;
-    }
-
-    private setPortLabel(port: HTMLElement, label: string): void {
-        const labelElement = port.querySelector(".port-label");
-        if (labelElement) {
-            labelElement.textContent = label;
-        }
     }
 
     private updatePortConnections(json: JsonData): void {
@@ -522,15 +510,8 @@ export class BlockVisual extends Copiable implements Movable, Rotatable, Resizea
         this.blockElement.style.maxHeight = `${renderInfo.max_height}px`;
         renderBlockAppearance(this.blockVisual, this.contentElement, renderInfo);
 
-        for (let i = 0; i < this.inputPorts.length; i++) {
-            if (renderInfo.input_port_labels.length <= i) { break; }
-            this.setPortLabel(this.inputPorts[i], renderInfo.input_port_labels[i] ?? `In ${i + 1}`);
-        }
-
-        for (let i = 0; i < this.outputPorts.length; i++) {
-            if (renderInfo.output_port_labels.length <= i) { break; }
-            this.setPortLabel(this.outputPorts[i], renderInfo.output_port_labels[i] ?? `Out ${i + 1}`);
-        }
+        this.inputPorts.forEach((port, index) => updatePortLabel(port, "input", index, renderInfo));
+        this.outputPorts.forEach((port, index) => updatePortLabel(port, "output", index, renderInfo));
     }
 
     public select(): void {

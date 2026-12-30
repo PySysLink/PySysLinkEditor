@@ -12,6 +12,7 @@ import { ElementManager } from '../interfaces/ElementManager';
 import { SubsystemInteractionManager } from './SubsystemInteractionManager';
 import { getCanvasOrigin } from '../../shared/util';
 import { LinkEnd } from '../../shared/JsonManager';
+import { LinkNames } from './LinkNames';
 import { LinkPreviews } from './LinkPreviews';
 import { getLogger } from '../../shared/Log';
 
@@ -37,6 +38,7 @@ export class LinkInteractionManager extends ElementManager {
     private subsystemInteractionManager: SubsystemInteractionManager;
     private selectableManager: SelectableManager;
     public readonly previews: LinkPreviews;
+    public readonly names: LinkNames;
 
     constructor (communicationManager: CommunicationManager, canvas: HTMLElement, blockInteractionManager: BlockInteractionManager,
         subsystemInteractionManager: SubsystemInteractionManager, selectableManager: SelectableManager, getZoomLevelReal: () => number
@@ -46,6 +48,9 @@ export class LinkInteractionManager extends ElementManager {
         this.subsystemInteractionManager = subsystemInteractionManager;
         this.selectableManager = selectableManager;
         this.previews = new LinkPreviews(communicationManager, () => selectableManager.getSelectedSelectables().map(selectable => selectable.getId()));
+        this.names = new LinkNames(
+            communicationManager, (x, y) => selectableManager.screenToCanvas(x, y), (id, isAdded) => selectableManager.selectLink(id, isAdded)
+        );
         this.canvas = canvas;
         this.blockInteractionManager = blockInteractionManager;
         this.getZoomLevelReal = getZoomLevelReal;
@@ -238,7 +243,9 @@ export class LinkInteractionManager extends ElementManager {
         this.links.forEach(link => link.updateFromJson(json, this.communicationManager));
         // The previous elements, and the ones of the new links, have been replaced by the update
         this.highlightNodesNearPorts();
-        const previews = this.previews.createLinks(json, this.links);
+        const replacements = this.previews.getReplacements(json);
+        const previews = this.previews.createLinks(replacements, this.links);
+        this.names.update(this.previews.getShownLinks(json, replacements));
         const parts = this.links.flatMap(link => link.getParts()).sort((a, b) => getDrawingOrder(a) - getDrawingOrder(b));
         const [segments, nodes] = [parts.filter(part => part instanceof LinkSegment), parts.filter(part => part instanceof LinkNode)];
         this.linksSvg.replaceChildren(

@@ -27,8 +27,22 @@ export interface TargetNodeInfo {
     y: number;
 }
 
+/**
+ * Where the name of a link is: at the middle of a segment, or at one of the ends of the link, that are the start of the
+ * first segment and the end of the ones with a target. `before` is above or on the left, and `after` below or on the right.
+ */
+export interface LinkNamePosition {
+    place: "middle" | "source" | "target";
+    /** Not needed for the source */
+    segmentId?: IdType;
+    side: "before" | "after";
+}
+
 export interface LinkJson {
     id: IdType;
+    /** Empty if it was removed */
+    name?: string;
+    namePosition?: LinkNamePosition;
     sourceId: IdType;
     sourcePort: number;
     sourceX: number;
@@ -93,6 +107,11 @@ export class Link {
 
     public segmentNode: SegmentNode;
 
+    name?: string;
+    namePosition?: LinkNamePosition;
+    /** To find the place of the name after changing the segments: the one that has it and the previous ones, and its target */
+    private nameAnchor: { segmentIds: IdType[], target?: TargetNodeInfo } = { segmentIds: [] };
+
     constructor(json: LinkJson) {
         this.id = json.id;
         this.sourceId = json.sourceId;
@@ -102,6 +121,41 @@ export class Link {
         this.targetNodes = json.targetNodes;
 
         this.segmentNode = this.parseSegmentNode(json.segmentNode);
+
+        this.name = json.name;
+        this.namePosition = json.namePosition && { ...json.namePosition };
+        const segmentId = this.namePosition?.segmentId;
+        if (segmentId !== undefined) {
+            this.nameAnchor.target = this.targetNodes[segmentId];
+            for (let node = this.findSegmentNodeById(segmentId); node; node = this.findParentSegmentNode(node.id)) {
+                this.nameAnchor.segmentIds.push(node.id);
+            }
+        }
+    }
+
+    /** The middle of the longest segment */
+    public getDefaultNamePosition(): LinkNamePosition {
+        let longest = { id: this.segmentNode.id, length: 0 };
+        const visit = (node: SegmentNode): void => {
+            const limits = this.getLimitsOfSegment(node.id);
+            const length = limits ? Math.abs(limits.after.x - limits.before.x) + Math.abs(limits.after.y - limits.before.y) : 0;
+            if (length > longest.length) { longest = { id: node.id, length }; }
+            node.children.forEach(visit);
+        };
+        visit(this.segmentNode);
+        return { place: "middle", segmentId: longest.id, side: "before" };
+    }
+
+    /** The name follows its target, or the segment that has replaced its one */
+    private updateNamePosition(): void {
+        if (!this.name || this.namePosition?.place === "source") { return; }
+        const { segmentIds, target } = this.nameAnchor;
+        const segmentId = this.namePosition?.place === "target"
+            ? Object.keys(this.targetNodes).find(id => this.targetNodes[id] === target)
+                ?? Object.keys(this.targetNodes).find(id => target && target.targetId !== "undefined"
+                    && this.targetNodes[id].targetId === target.targetId && this.targetNodes[id].port === target.port)
+            : segmentIds.find(id => this.findSegmentNodeById(id));
+        this.namePosition = this.namePosition && segmentId !== undefined ? { ...this.namePosition, segmentId } : this.getDefaultNamePosition();
     }
 
     private parseSegmentNode(node: SegmentNode): SegmentNode {
@@ -129,8 +183,11 @@ export class Link {
 
         log.debug(() => `All alignment done with removeColinear: ${removeColinearSegments}.`);
 
+        this.updateNamePosition();
         return {
             id: this.id,
+            ...(this.name !== undefined ? { name: this.name } : {}),
+            ...(this.name && this.namePosition ? { namePosition: this.namePosition } : {}),
             sourceId: this.sourceId,
             sourcePort: this.sourcePort,
             sourceX: this.sourceX,
@@ -907,6 +964,12 @@ export class Link {
             log.warn(`Segment ${segmentId} not found in link ${this.id}`);
             return;
         }
+        if (!this.name && mergedLink.name) {
+            this.name = mergedLink.name;
+            // Its source does not exist now
+            this.namePosition = mergedLink.namePosition?.place === "source" ? undefined : mergedLink.namePosition;
+            this.nameAnchor = mergedLink.nameAnchor;
+        }
 
         const end = this.targetNodes[segmentId];
         if (end?.targetId === "undefined" && Math.hypot(end.x - mergeX, end.y - mergeY) <= 10) {
@@ -1028,6 +1091,9 @@ export class Link {
                 delete this.targetNodes[id];
             }
         }
+        if (idsToRemove.includes(this.namePosition?.segmentId ?? "")) {
+            this.namePosition = undefined;
+        }
 
         return true;
     }
@@ -1055,6 +1121,12 @@ export class Link {
         }
 
         if (isSourceSelected && areAllTargetsSelected) {
+            // The side of the name also rotates
+            const named = this.namePosition?.place === "source" ? this.segmentNode : this.findSegmentNodeById(this.namePosition?.segmentId ?? "");
+            if (this.namePosition && named && (named.orientation === "Horizontal") === (rotationDirection === "clockwise")) {
+                this.namePosition.side = this.namePosition.side === "before" ? "after" : "before";
+            }
+
             // Rotate entire link 
             this.segmentNode = rotateSegmentNode(this.segmentNode, centralX, centralY);
             
