@@ -6,7 +6,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
-- Initial release
+## [0.4.0]
+
 - The log messages are in the output channel "PySysLink". The settings `pysyslink.log.level` and `pysyslink.log.topics` choose which ones are shown, also in the simulations. They need a version of the toolkit with the option `--log-level`
 - Double click on an empty place of the diagram searches a block of the palette and inserts it there. The best match is highlighted, and inserted with Enter
 - Own menu with the right click on the diagram, and `Ctrl+X` and `Ctrl+A`

@@ -14,6 +14,13 @@ venv/
 .env/
 __pycache__/
 node_modules/
+# The page of the editor loads the styles of its icons and its equations from here
+!node_modules/@vscode/codicons/LICENSE*
+!node_modules/@vscode/codicons/dist/codicon.css
+!node_modules/@vscode/codicons/dist/codicon.ttf
+!node_modules/katex/LICENSE
+!node_modules/katex/dist/katex.min.css
+!node_modules/katex/dist/fonts/*.woff2
 .debug_root/
 build/
 tests/
