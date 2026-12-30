@@ -1,5 +1,5 @@
 {
-  "version": 215,
+  "version": 36,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -2618,7 +2618,7 @@
       "sourceX": 330,
       "sourceY": 920,
       "targetNodes": {
-        "176yrV9fJKczoExJ3r5dvdt9PMtHtf8n": {
+        "kEuVlgKOeAdbeKMT5YPlu6dOc3TW75Qp": {
           "targetId": "nvcptP4uajfnh5yoZV7DxCA7lF61JQWf",
           "port": 0,
           "x": 480,
@@ -2626,7 +2626,7 @@
         }
       },
       "segmentNode": {
-        "id": "176yrV9fJKczoExJ3r5dvdt9PMtHtf8n",
+        "id": "kEuVlgKOeAdbeKMT5YPlu6dOc3TW75Qp",
         "orientation": "Horizontal",
         "xOrY": 920,
         "children": []
@@ -2989,7 +2989,7 @@
       "sourceX": 700,
       "sourceY": 930,
       "targetNodes": {
-        "zdSd21yuN5bEtdERQsSFA0jh4NoitvFq": {
+        "94HQw45HhSwC6ayUuYxf3i6NZjBbps66": {
           "targetId": "InSkQWHBImfEhQXe7Btz62Omj6H6eLpi",
           "port": 0,
           "x": 750,
@@ -2997,7 +2997,7 @@
         }
       },
       "segmentNode": {
-        "id": "zdSd21yuN5bEtdERQsSFA0jh4NoitvFq",
+        "id": "94HQw45HhSwC6ayUuYxf3i6NZjBbps66",
         "orientation": "Horizontal",
         "xOrY": 930,
         "children": []
@@ -3053,7 +3053,7 @@
         }
       ],
       "jsonData": {
-        "version": 212,
+        "version": 33,
         "simulation_configuration": "",
         "initialization_python_script_path": "",
         "toolkit_configuration_path": "",

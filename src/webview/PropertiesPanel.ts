@@ -147,12 +147,9 @@ export async function openPropertiesPanel(extensionUri: vscode.Uri, options: Pro
 <style>
     html, body {
         background-color: var(--vscode-editor-background) !important;
-        color: black;
+        color: var(--vscode-foreground);
         margin: 0;
         padding: 0;
-    }
-    div[id^=\"fig_el\"] {
-        background-color: white !important;
     }
     .pysyslink-container {
         display: flex;
@@ -162,10 +159,27 @@ export async function openPropertiesPanel(extensionUri: vscode.Uri, options: Pro
         flex: 0 0 auto;
         overflow: auto;
         padding: 8px;
+    }
+    /* The figures have the colors of a white page: the first ones are of mpld3, and the others are static */
+    #plot-area div[id^="fig_el"],
+    #plot-area svg {
+        max-width: 100%;
+        color: black;
         background-color: white;
     }
+    #plot-area div[id^="fig_el"] {
+        width: fit-content;
+    }
+    /* The tables of the blocks can have fixed colors, that are for a light theme */
+    #plot-area th,
+    #plot-area td {
+        border-color: color-mix(in srgb, var(--vscode-foreground) 30%, transparent);
+    }
+    #plot-area th {
+        background-color: color-mix(in srgb, var(--vscode-foreground) 10%, transparent);
+    }
     .props-area {
-        border-top: 1px solid #ddd;
+        border-top: 1px solid var(--vscode-panel-border);
         padding: 8px;
         background: var(--vscode-editor-background);
     }

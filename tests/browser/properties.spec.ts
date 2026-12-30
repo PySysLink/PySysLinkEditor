@@ -102,3 +102,20 @@ test('the form is shown before the plot, that does not replace a newer one', asy
     await properties.page.waitForTimeout(100);
     await expect(plot).toHaveText('gain 2');
 });
+
+test('the HTML of a block has the colors of the theme, and its figures a white page', async ({ properties }) => {
+    // As the FMU blocks, with a figure
+    const html = '<style>.info th, .info td { border: 1px solid #ccc; } .info th { background: #eee; }</style><div class="info"><h2>Motor</h2>'
+        + '<table><tr><th>Variable</th><th>Unit</th></tr><tr><td>speed</td><td>rad/s</td></tr></table></div>'
+        + '<svg width="200" height="80"><text x="10" y="40">A figure</text></svg>';
+    await properties.open(create({ gain: { type: 'double', value: 2 } }), { requestHtml: async () => html });
+    const { page } = properties;
+    await page.evaluate(() => Object.entries({ foreground: '#cccccc', 'editor-background': '#1f1f1f', 'panel-border': '#2b2b2b', 'input-background': '#313131', 'input-foreground': '#cccccc' })
+        .forEach(([name, value]) => document.documentElement.style.setProperty(`--vscode-${name}`, value)));
+    const plot = page.locator('#plot-area');
+    await page.screenshot({ path: `${IMAGES}/properties-html-dark.png` });
+    await expect(plot.locator('h2')).toHaveCSS('color', 'rgb(204, 204, 204)');
+    await expect(plot).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(plot.locator('th').first()).not.toHaveCSS('background-color', 'rgb(238, 238, 238)');
+    await expect(plot.locator('svg')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
