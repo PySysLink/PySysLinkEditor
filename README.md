@@ -34,6 +34,7 @@ This extension provides:
    * Right‑click on the elements, or on the canvas, to cut, copy, paste, rotate and more.
    * Drag with Ctrl pressed to move a copy, and double‑click on a link to select all of it.
    * Connect ports by clicking and dragging between blocks.
+   * To tidy a large diagram, select some blocks and press Ctrl+G to move them to a new subsystem. The links that cross its border get their ports.
 4. **Edit Parameters**:
 
    * Select a block ▶ edit its properties (literals or expressions) in the sidebar form.

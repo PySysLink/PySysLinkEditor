@@ -148,6 +148,13 @@ export class SelectableManager extends ElementManager {
             return;
         }
 
+        if (isCtrlOrCmd && e.key.toLowerCase() === 'g') {
+            e.preventDefault();
+            e.stopPropagation();
+            this.createSubsystemFromSelected();
+            return;
+        }
+
         if (isCtrlOrCmd && e.key.toLowerCase() === 'a') {
             e.preventDefault();
             e.stopPropagation();
@@ -959,6 +966,26 @@ export class SelectableManager extends ElementManager {
             this.addCopies(payload, DUPLICATE_DISTANCE, DUPLICATE_DISTANCE);
             this.communicationManager.unfreeze();
         }
+    }
+
+    public canCreateSubsystemFromSelected(): boolean {
+        return this.communicationManager.canCreateSubsystemFrom(this.getSelectedSelectables().map(selectable => selectable.getId()));
+    }
+
+    /** Moves the selected elements to a new subsystem in their place, and selects it */
+    public createSubsystemFromSelected(): void {
+        const linkIds = (this.linkInteractionManager?.links ?? [])
+            .filter(link => link.segments.every(segment => segment.isSelected())).map(link => link.id);
+        this.communicationManager.freeze();
+        const id = this.communicationManager.createSubsystemFrom(
+            this.getSelectedSelectables().map(selectable => selectable.getId()), linkIds, this.snapToGrid
+        );
+        if (id === undefined) {
+            this.communicationManager.discardFreezed();
+            return;
+        }
+        this.idsToSelect = [id];
+        this.communicationManager.unfreeze();
     }
 
     // At the start of a drag, so they are the ones that move. If it is cancelled they are removed with everything since the freeze.

@@ -2,6 +2,7 @@
 import { getElementBounds, getPortPosition } from "./JsonManager";
 import { BlockData, IdType, JsonData, Rotation, SubsystemData } from "./JsonTypes";
 import { Bounds, Link, LinkJson, SegmentNode } from "./Link";
+import { DIRECTIONS, Point } from "./LinkRouting";
 import { getNonce } from "./util";
 
 const INSERTION_DISTANCE = 10;
@@ -9,8 +10,6 @@ const INSERTION_DISTANCE = 10;
 const MIN_LINK_LENGTH = 10;
 /** Between the ports, so there is place for the arrow */
 const MIN_FACING_DISTANCE = 50;
-
-interface Point { x: number, y: number }
 
 export interface Insertion {
     linkId: IdType;
@@ -34,9 +33,6 @@ function getConnectedPorts(json: JsonData): Set<string> {
         ...Object.values(link.targetNodes).map(target => `input ${target.targetId} ${target.port}`)
     ]));
 }
-
-/** Direction from the input to the output of a block */
-const DIRECTIONS: Record<Rotation, Point> = { 0: { x: 1, y: 0 }, 90: { x: 0, y: 1 }, 180: { x: -1, y: 0 }, 270: { x: 0, y: -1 } };
 
 /** Distance from one point to other one in a direction, and to the side of it */
 function getDistances(from: Point, to: Point, direction: Point): { ahead: number, aside: number } {

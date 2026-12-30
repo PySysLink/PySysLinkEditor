@@ -20,6 +20,7 @@ import { BlockData, IdType, JsonData, Rotation, SubsystemData, SubsystemRenderIn
 import { ConfigurationFile } from "../../shared/ConfigurationFiles";
 import { getFreePortIndex } from "../../shared/Submodels";
 import { ROUTING_LIBRARY, getNewTag } from "../../shared/GotoFrom";
+import { ElementFactory, createSubsystemFromElements, getMovableElements } from "../../shared/SubsystemCreation";
 import { getNonce } from "../../shared/util";
 import { BlockType, Library, Palette, PaletteViewState } from "../../shared/BlockPalette";
 import { SegmentNode, LinkJson, TargetNodeInfo, Link, collectIdsInLinkData, normalizeJunctions } from "../../shared/Link";
@@ -584,9 +585,14 @@ export class CommunicationManager {
     private createSubsystem(position: { x: number, y: number }, information: SubsystemRenderInformation): IdType | undefined {
         const json = this.getLocalJson();
         if (!json) { return undefined; }
-        const id = getNonce();
-        this.setLocalJson(addSubsystemToJson(json, {
-            id,
+        const subsystem = this.buildSubsystem(position, information);
+        this.setLocalJson(addSubsystemToJson(json, subsystem), true);
+        return subsystem.id;
+    }
+
+    private buildSubsystem(position: { x: number, y: number }, information: SubsystemRenderInformation): SubsystemData {
+        return {
+            id: getNonce(),
             label: "New Subsystem",
             ...position,
             rotation: 0,
@@ -604,8 +610,39 @@ export class CommunicationManager {
                 subsystems: []
             },
             subsystemRenderInformation: structuredClone(information)
-        }), true);
-        return id;
+        };
+    }
+
+    /** Undefined if the blocks of the subsystems are not available, for example because the libraries are not loaded yet */
+    private getElementFactory(): ElementFactory | undefined {
+        const find = (name: string) => this.libraries
+            .flatMap(library => library.blockTypes.map(blockType => ({ library, blockType })))
+            .find(({ library, blockType }) => ["subsystems_library", ROUTING_LIBRARY].includes(library.name) && blockType.name === name);
+        const subsystem = find("subsystem");
+        if (!subsystem || !find("input_port") || !find("output_port")) { return undefined; }
+        const position = { x: 0, y: 0 };
+        return {
+            createSubsystem: () => this.buildSubsystem(position, subsystem.blockType.previewRenderInformation),
+            createBlock: name => {
+                const { library, blockType } = find(name)!;
+                return this.buildBlock(library, blockType, position);
+            }
+        };
+    }
+
+    public canCreateSubsystemFrom(selectedIds: IdType[]): boolean {
+        const json = this.getLocalJson();
+        return json !== undefined && getMovableElements(json, selectedIds).length > 0 && this.getElementFactory() !== undefined;
+    }
+
+    /** Moves the elements to a new subsystem, and returns its id */
+    public createSubsystemFrom(selectedIds: IdType[], selectedLinkIds: IdType[], snap: (value: number) => number): IdType | undefined {
+        const json = this.getLocalJson();
+        const factory = this.getElementFactory();
+        const result = json && factory && createSubsystemFromElements(json, selectedIds, selectedLinkIds, factory, snap);
+        if (!result) { return undefined; }
+        this.setLocalJson(result.json, true);
+        return result.subsystemId;
     }
 
     public getIdsOfSubsystem(id: string, selectedSelectables: Selectable[]): [JsonData, IdType[]] {
@@ -662,6 +699,12 @@ export class CommunicationManager {
     }
 
     private createBlock(library: Library, blockDef: BlockType, position: { x: number, y: number }): IdType {
+        const block = this.buildBlock(library, blockDef, position);
+        this.addBlock(block);
+        return block.id;
+    }
+
+    private buildBlock(library: Library, blockDef: BlockType, position: { x: number, y: number }): BlockData {
         let properties: BlockData['properties'] = {};
         if (blockDef.configurationValues) {
             for (const key in blockDef.configurationValues) {
@@ -688,23 +731,21 @@ export class CommunicationManager {
         log.debug(() => `Properties are: ${JSON.stringify(properties)}, from configuration values: ${JSON.stringify(blockDef.configurationValues)}`);
 
         // Create the BlockData object
-        const newBlock: BlockData = {
+        return {
             id: getNonce(),
             blockLibrary: library.name,
             blockType: blockDef.name,
             label: blockDef.name,
             ...position,
             rotation: 0,
-            inputPorts: blockDef.inputPortNumber,
-            outputPorts: blockDef.outputPortNumber,
-            inputPortTypes: blockDef.inputPortTypes,
-            outputPortTypes: blockDef.outputPortTypes,
+            // The ones of the definition can be expressions
+            inputPorts: blockRenderInformation.input_ports,
+            outputPorts: blockRenderInformation.output_ports,
+            inputPortTypes: blockRenderInformation.input_port_types,
+            outputPortTypes: blockRenderInformation.output_port_types,
             properties: properties,
             blockRenderInformation
         };
-
-        this.addBlock(newBlock);
-        return newBlock.id;
     }
 
     pasteJson(pastedJson: JsonData) {

@@ -31,3 +31,4 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - The messages about a block have its name, its type and its id: `'speed' (Integrator, id 5ogS...)`
 - The simulations run with the Python interpreter selected in VS Code, like the palette, and not with the `pysyslink` that the terminal finds
 - `goto` and `from` blocks, that connect blocks without drawing the link. They have a new block shape, `tag`
+- "Create subsystem from selection", in the menu of the right click or with `Ctrl+G`. The links that cross its border get their ports

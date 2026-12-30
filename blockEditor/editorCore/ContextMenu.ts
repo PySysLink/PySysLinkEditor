@@ -84,6 +84,9 @@ export class ContextMenu {
                 { label: "Rotate clockwise", shortcut: `${CTRL}R`, action: () => manager.rotateOnce("clockwise") },
                 { label: "Rotate counterclockwise", shortcut: `${CTRL}Shift+R`, action: () => manager.rotateOnce("counterClockwise") },
             ] : [],
+            manager.canCreateSubsystemFromSelected() ? [
+                { label: "Create subsystem from selection", shortcut: `${CTRL}G`, action: () => manager.createSubsystemFromSelected() },
+            ] : [],
             [
                 ...(single instanceof BlockVisual ? [
                     { label: "Rename", shortcut: "Double click on label", action: () => single.beginLabelEdit() },

@@ -1,5 +1,5 @@
 // Submodels are systems saved in their own file, that are used as a block. The toolkit describes the file in its README.
-import { BlockData, BlockProperty, IdType, JsonData } from "./JsonTypes";
+import { BlockData, BlockProperty, IdType, JsonData, SubsystemData } from "./JsonTypes";
 import { BlockConfigurationValue } from "./BlockPalette";
 
 export const SUBMODEL_EXTENSION = ".spslk";
@@ -18,6 +18,11 @@ export function isSubmodelFile(path: string): boolean {
 
 export function isSubmodelBlock(block: BlockData): boolean {
     return block.blockLibrary === "subsystems_library" && block.blockType === "submodel";
+}
+
+/** A port of the subsystem or the submodel where the block is */
+export function isPortBlock(element: BlockData | SubsystemData): boolean {
+    return "blockLibrary" in element && element.blockLibrary === "subsystems_library" && ["input_port", "output_port"].includes(element.blockType);
 }
 
 function getKind(type: string): string {
