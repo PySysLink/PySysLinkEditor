@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { spawn, ChildProcess } from 'child_process';
 import * as path from 'path';
 import * as readline from 'readline';
-import { PythonExtension } from '@vscode/python-extension';
+import { PythonExtension, ResolvedEnvironment } from '@vscode/python-extension';
 import { LogSettings, getLogger } from '../../shared/Log';
 import { appendProgramOutput, getLogSettings, onDidChangeLogSettings } from '../logging';
 
@@ -83,23 +83,30 @@ export class PythonServerManager {
     }
   }
 
+  /** The Python environment selected in VS Code. Without one, the user is told to select it. */
+  public async getSelectedEnvironment(): Promise<ResolvedEnvironment | undefined> {
+    const { environments } = this.pythonApi ?? await PythonExtension.api();
+    const environment = await environments.resolveEnvironment(environments.getActiveEnvironmentPath());
+    if (environment) {
+      log.debug(() => `Path to env: ${environment.path}`);
+    } else {
+      vscode.window.showErrorMessage(
+          'No environment selected, please run [Python: select interpreter] first.'
+      );
+    }
+    return environment;
+  }
+
   public async startServer() {
     const scriptPath = this.context.asAbsolutePath(
       path.join('out', 'pysyslink_server', 'pysyslink_server.py')
     );
 
     if (this.pythonApi) {
-      const environmentPath = this.pythonApi.environments.getActiveEnvironmentPath();
-      const environment = await this.pythonApi.environments.resolveEnvironment(environmentPath);
-      if (environment) {
-        log.debug(() => `Path to env: ${environment.path}`);
-      } else {
-        vscode.window.showErrorMessage(
-            'No environment selected, please run [Python: select interpreter] first.'
-        );
+      const environment = await this.getSelectedEnvironment();
+      if (!environment) {
         return;
       }
-    
 
         const proc = spawn(environment.path, [scriptPath], {
         cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,

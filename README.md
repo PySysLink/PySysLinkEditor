@@ -145,7 +145,7 @@ Changes apply immediately to the editor, and to the simulations that are started
 
 ## ⚙️ Configuration
 
-* **Python Interpreter**: The extension uses the active interpreter from the VS Code Python extension.
+* **Python Interpreter**: The extension uses the active interpreter from the VS Code Python extension, for the palette and to run the simulations.
 * **Toolkit Location**: Make sure `pysyslink-toolkit` is installed in that environment.
 * **Block Palette**: Blocks are organized in the categories of the default palette file of the toolkit. To use your own, set `block_palette_path` in the toolkit configuration file, and refresh the palette. The format is described in the toolkit documentation.
 

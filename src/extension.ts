@@ -5,7 +5,7 @@ import { PySysLinkBlockEditorProvider } from './PySysLinkBlockEditorProvider';
 import { EDITOR_VIEW_TYPE } from './PySysLinkBlockEditorSession';
 import { SimulationManager } from './SimulationManager';
 import { PythonServerManager } from './simulation/PythonServerManager';
-import { SimulationTerminalManager } from './SimulationTerminalManager';
+import { SimulationTerminalManager, getSimulationCommand } from './SimulationTerminalManager';
 import { isSubmodelFile } from '../shared/Submodels';
 import { getLogSettings, getToolkitLogArguments, startLogging } from './logging';
 
@@ -49,8 +49,10 @@ export function activate(context: vscode.ExtensionContext) {
                     return;
                 }
 
-                const command = ['pysyslink', 'run', ...getToolkitLogArguments(getLogSettings()), `"${pslkPath}"`].join(' ');
-                simulationTerminal.runCommand(command);
+                const environment = await pythonServer.getSelectedEnvironment();
+                if (environment) {
+                    simulationTerminal.runCommand(getSimulationCommand(environment, pslkPath, getToolkitLogArguments(getLogSettings())));
+                }
             }
         )
     );
