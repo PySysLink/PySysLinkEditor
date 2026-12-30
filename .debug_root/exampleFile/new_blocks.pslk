@@ -1,5 +1,5 @@
 {
-  "version": 429,
+  "version": 14,
   "simulation_configuration": "/home/pellousabiaga/pysyslink/editor/.debug_root/exampleFile/lowLevelOptions.yaml",
   "initialization_python_script_path": "initParam.py",
   "toolkit_configuration_path": "toolkit_config.yaml",
@@ -3046,7 +3046,7 @@
         }
       ],
       "jsonData": {
-        "version": 428,
+        "version": 13,
         "simulation_configuration": "",
         "initialization_python_script_path": "",
         "toolkit_configuration_path": "",
@@ -3752,8 +3752,8 @@
             "id": "PjUIgLBsFIHqfqZfZsxvABF0DXgoS4Wc",
             "blockLibrary": "subsystems_library",
             "blockType": "input_port",
-            "label": "SignalGenerator",
-            "x": 360,
+            "label": "Signal",
+            "x": 350,
             "y": 630,
             "rotation": 0,
             "inputPorts": 0,
@@ -3777,7 +3777,7 @@
             "blockRenderInformation": {
               "shape": "circle",
               "icon": "",
-              "text": "input_port",
+              "text": "In",
               "show_image_and_text": false,
               "figure": null,
               "default_width": 60,
@@ -3834,7 +3834,7 @@
             "blockRenderInformation": {
               "shape": "circle",
               "icon": "",
-              "text": "output_port",
+              "text": "Out",
               "show_image_and_text": false,
               "figure": null,
               "default_width": 60,
@@ -3891,7 +3891,7 @@
             "blockRenderInformation": {
               "shape": "circle",
               "icon": "",
-              "text": "output_port",
+              "text": "Out",
               "show_image_and_text": false,
               "figure": null,
               "default_width": 60,
@@ -3948,7 +3948,7 @@
             "blockRenderInformation": {
               "shape": "circle",
               "icon": "",
-              "text": "output_port",
+              "text": "Out",
               "show_image_and_text": false,
               "figure": null,
               "default_width": 60,
@@ -4005,7 +4005,7 @@
             "blockRenderInformation": {
               "shape": "circle",
               "icon": "",
-              "text": "output_port",
+              "text": "Out",
               "show_image_and_text": false,
               "figure": null,
               "default_width": 60,
@@ -4060,7 +4060,7 @@
             "id": "tkHnpRFbvynfFI58LysoWc7hvDiOqUyE",
             "sourceId": "PjUIgLBsFIHqfqZfZsxvABF0DXgoS4Wc",
             "sourcePort": 0,
-            "sourceX": 420,
+            "sourceX": 410,
             "sourceY": 660,
             "targetNodes": {
               "fQpqS7iK82F58Udnbak6PqwXOiNSKwIQ": {
@@ -4344,7 +4344,7 @@
           }
         ],
         "input_port_labels": [
-          "SignalGenerator"
+          "Signal"
         ],
         "output_port_labels": [
           "Derivative",

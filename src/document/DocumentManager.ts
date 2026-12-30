@@ -59,6 +59,14 @@ export class DocumentManager {
         return this.getSubsystemJson(root, subsystemIds);
     }
 
+    /** The names of the subsystems of a path, that are shown to the user in place of their ids */
+    public getSubsystemLabels(subsystemIds: IdType[]): Record<IdType, string> {
+        const root = this.getDocumentAsJson(this.document);
+        return Object.fromEntries(subsystemIds.map((id, index) =>
+            [id, this.getSubsystemJson(root, subsystemIds.slice(0, index)).subsystems?.find(subsystem => subsystem.id === id)?.label ?? '']
+        ));
+    }
+
     private getSubsystemJson(
         root: JsonData,
         subsystemIds: IdType[]

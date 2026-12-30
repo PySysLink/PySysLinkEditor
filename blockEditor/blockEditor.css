@@ -568,6 +568,13 @@ body {
     z-index: 10;
 }
 
+.subsystem-navigation-label {
+    display: block;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
 .links {
     position: absolute;

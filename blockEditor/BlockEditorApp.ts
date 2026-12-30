@@ -92,6 +92,7 @@ export class BlockEditorApp {
 
         window.addEventListener('message', (e: MessageEvent) => {
         if (e.data.type === 'update') {
+            this.renderer.setSubsystemLabels(e.data.subsystemLabels ?? {});
             this.systems.communicationManager.newJsonFromServer(e.data.json, e.data.subsystemIds);
         }else if (e.data.type === 'colorThemeKindChanged') {
             this.applyThemeClass(e.data.kind);

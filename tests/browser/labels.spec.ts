@@ -54,3 +54,22 @@ test('the name of a subsystem is changed with a double click on it', async ({ ed
     expect((await editor.saved()).subsystems!.map(({ label }) => label)).toEqual(['Contro', 'T']);
     expect(await editor.messages('doubleClickOnSubsystem')).toEqual([]);
 });
+
+test('the buttons of the open subsystems have their names', async ({ editor }) => {
+    const json = diagram([block('A', 100, 100)], []);
+    await editor.open(json);
+    const show = async (version: number, subsystemLabels: Record<string, string>) => {
+        await editor.page.evaluate(message => window.postMessage(message, '*'), { type: 'update', json: { ...json, version }, subsystemIds: ['id1', 'id2', 'id3'], subsystemLabels });
+        await editor.settle();
+    };
+    const buttons = editor.page.locator('.subsystem-navigation vscode-button');
+    await show(50, { id1: 'Motor', id2: 'Motor', id3: 'Controller of the electrical motor of the left wheel' });
+    await expect(buttons).toHaveText(['Go to root subsystem', 'Motor', 'Motor', 'Controller of the electrical motor of the left wheel']);
+    await expect(buttons.last()).toHaveAttribute('title', 'Controller of the electrical motor of the left wheel');
+    await editor.page.screenshot({ path: `${IMAGES}/subsystem-navigation.png` });
+    await buttons.nth(2).click();
+    expect(await editor.messages('goToSubsystem')).toEqual([{ type: 'goToSubsystem', subsystemId: 'id2' }]);
+    // Only a name has changed, and not the diagram
+    await show(50, { id1: 'Plant', id2: 'Motor', id3: 'Controller' });
+    await expect(buttons).toHaveText(['Go to root subsystem', 'Plant', 'Motor', 'Controller']);
+});

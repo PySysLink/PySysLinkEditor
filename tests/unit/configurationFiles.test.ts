@@ -115,3 +115,22 @@ describe('a file with a reserved name', () => {
         expect(server.requests).toEqual([]);
     });
 });
+
+describe('the names of the subsystems', () => {
+    const subsystem = (id: string, label: string, subsystems: object[] = []) => ({ ...block(id, 0, 0), id, label, jsonData: { ...diagram([], []), subsystems } });
+    const model = (outerLabel: string) => ({ ...diagram([], []), subsystems: [subsystem('outer', outerLabel, [subsystem('inner', 'Motor')])] });
+
+    it('are sent with the path, also if they are the same or they change while it is open', async () => {
+        const editor = open(model('Motor'));
+        const last = () => editor.posted('update').at(-1);
+        editor.send({ type: 'doubleClickOnSubsystem', subsystemId: 'outer' });
+        await vi.waitFor(() => expect(last()).toMatchObject({ subsystemIds: ['outer'], subsystemLabels: { outer: 'Motor' } }));
+        editor.send({ type: 'doubleClickOnSubsystem', subsystemId: 'inner' });
+        await vi.waitFor(() => expect(last()).toMatchObject({ subsystemIds: ['outer', 'inner'], subsystemLabels: { outer: 'Motor', inner: 'Motor' } }));
+        // For example undoing, that does not change the shown diagram
+        editor.send({ type: 'updateJson', json: model('Plant'), subsystemIds: [] });
+        await vi.waitFor(() => expect(last()).toMatchObject({ subsystemIds: ['outer', 'inner'], subsystemLabels: { outer: 'Plant', inner: 'Motor' } }));
+        editor.send({ type: 'goToSubsystem', subsystemId: 'outer' });
+        await vi.waitFor(() => expect(last()).toMatchObject({ subsystemIds: ['outer'], subsystemLabels: { outer: 'Plant' } }));
+    });
+});

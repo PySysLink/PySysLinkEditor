@@ -1,5 +1,5 @@
 {
-  "version": 128,
+  "version": 38,
   "blocks": [
     {
       "id": "FcVTpXHnDFlcwi3LJaIMzkItVFy1DNNw",
@@ -30,7 +30,7 @@
       "blockRenderInformation": {
         "shape": "circle",
         "icon": "",
-        "text": "input_port",
+        "text": "In",
         "show_image_and_text": false,
         "figure": null,
         "default_width": 60,
@@ -87,7 +87,7 @@
       "blockRenderInformation": {
         "shape": "circle",
         "icon": "",
-        "text": "output_port",
+        "text": "Out",
         "show_image_and_text": false,
         "figure": null,
         "default_width": 60,
@@ -144,7 +144,7 @@
       "blockRenderInformation": {
         "shape": "circle",
         "icon": "",
-        "text": "input_port",
+        "text": "In",
         "show_image_and_text": false,
         "figure": null,
         "default_width": 60,

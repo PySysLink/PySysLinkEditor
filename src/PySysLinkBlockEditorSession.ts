@@ -31,7 +31,7 @@ export class PySysLinkBlockEditorSession {
     private messageHandler: WebviewMessageHandler;
     private pythonServer: PythonServerManager;
     private pythonServerStartSubscription: vscode.Disposable;
-    private lastJson: JsonData | undefined;
+    private lastUpdate: string | undefined;
     private context: vscode.ExtensionContext;
 
     private currentSubsystemIds: IdType[] = [];
@@ -515,20 +515,23 @@ export class PySysLinkBlockEditorSession {
             ...this.documentManager.getJson(this.currentSubsystemIds),
             simulation_configuration, initialization_python_script_path, toolkit_configuration_path
         };
-        if (this.lastJson && JSON.stringify(this.lastJson) === JSON.stringify(json) && !force) {
+        const subsystemLabels = this.documentManager.getSubsystemLabels(this.currentSubsystemIds);
+        const update = JSON.stringify([json, subsystemLabels]);
+        if (this.lastUpdate === update && !force) {
             renderingLog.debug('No changes detected, skipping webview update.');
             return;
         }
 
-        if (this.lastJson) {
+        if (this.lastUpdate) {
             renderingLog.debug('Changes detected, updating webview.');
         }
 
-        this.lastJson = json;
+        this.lastUpdate = update;
         this.webviewPanel.webview.postMessage({
             type: 'update',
             json: json,
-            subsystemIds: this.currentSubsystemIds
+            subsystemIds: this.currentSubsystemIds,
+            subsystemLabels
         });
     };
 

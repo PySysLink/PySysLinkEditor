@@ -36,7 +36,10 @@ export class EditorRenderer {
     private readonly zoomController: ZoomController;
     private hasFittedInitialView = false;
     private hasRenderedTopControls = false;
-    private renderedSubsystemIds: string[] | undefined;
+    private subsystemLabels: Record<string, string> = {};
+    private renderedSubsystemIds: string[] = [];
+    /** With the ids and the names of the shown buttons */
+    private renderedNavigation = '';
     private hasRenderedBlockPalette = false;
     private hasConfiguredSidebarResizing = false;
     private submodelContext = '';
@@ -298,13 +301,18 @@ export class EditorRenderer {
     }
 
 
+    /** They can change without changing the diagram, that is the inside of the subsystem */
+    public setSubsystemLabels(labels: Record<string, string>): void {
+        this.subsystemLabels = labels;
+        this.renderSubsystemNavigation(this.renderedSubsystemIds);
+    }
+
     private renderSubsystemNavigation(subsystemIds: string[]): void {
-        if (
-            this.renderedSubsystemIds?.length === subsystemIds.length &&
-            this.renderedSubsystemIds.every((id, index) => id === subsystemIds[index])
-        ) {
+        const navigation = JSON.stringify(subsystemIds.map(id => [id, this.subsystemLabels[id]]));
+        if (navigation === this.renderedNavigation) {
             return;
         }
+        this.renderedNavigation = navigation;
         this.renderedSubsystemIds = [...subsystemIds];
         this.context.subsystemNavigation.replaceChildren();
 
@@ -337,10 +345,13 @@ export class EditorRenderer {
         subsystemIds.forEach(subsystemId => {
             const button = document.createElement('vscode-button');
 
-            button.textContent = subsystemId;
-            button.style.width = '140px';
+            // Several subsystems can have the same name, so the button goes to the id
+            const label = document.createElement('span');
+            label.classList.add('subsystem-navigation-label');
+            label.textContent = this.subsystemLabels[subsystemId] || subsystemId;
+            button.appendChild(label);
+            button.title = label.textContent;
             button.style.minWidth = '140px';
-            button.style.maxWidth = '140px';
 
             button.addEventListener('click', () => {
                 this.systems.communicationManager.goToSubsystem(subsystemId);
