@@ -5,19 +5,10 @@ beginning of each section. This file is in the editor for now, but it has the pr
 
 Ideas for new features are not here, but in the roadmap of the documentation.
 
-## Before the next release
-
-- [ ] **Wrong results without any message, with several solvers** (engine). Two connected continuous blocks with a different
-  `ContinuousSampleTimeGroup` are simulated as if they were not synchronized: a double integrator of a constant gives 0.1985 at 1 second
-  instead of 0.5. A block with inherited sample time that is connected to both groups does give an error, "Continuous sample times are
-  incompatible" (`SimulationModel.cpp:349`), but without the names of the blocks. `FindConnectedDiscreteSampleTimes`, in `PySysLinkBase/src/SimulationManager.cpp`, only looks for the links between a continuous
-  and a discrete block. The simplest solution is an error for the links between two groups. The documentation tells the users to give the same group to
-  all the connected blocks (*Blocks and time*).
-
 ## Simulation engine and its plugins
 
 - [ ] When an input is not connected, the simulation can fail with "Sample time propagation failed: unresolved sample times remain and no
-  progress can be made". This error does not name any block, only the previous warning does (`SimulationModel.cpp:582`).
+  progress can be made". This error does not name any block, only the previous warning does (`SimulationModel.cpp:618`).
 - [ ] The plugins of other people can not be built with the packages of the releases, unless they use the same version of fmt, 9.1.0.
   `libPySysLinkBase.a` needs its symbols and does not have them, so the plugin gives an `undefined symbol: fmt::v9::vformat` when it is loaded. The
   engine could include fmt, or not use it in its interface. The libraries of C++ blocks do not have this problem.
@@ -25,7 +16,7 @@ Ideas for new features are not here, but in the roadmap of the documentation.
   simulation ends with `free(): invalid pointer`. The documentation says to use a namespace for each library (*Creating blocks*).
 - [ ] `BasicCppSupport/libraryPluginPath` only accepts one folder, so the own C++ libraries have to be installed with the engine, with `sudo`.
 - [ ] `StopSimulation` with a constant input never stops the simulation. The constant blocks only compute their outputs, once at the start
-  (`SimulationManager.cpp:551`), and this block acts in `UpdateStates`.
+  (`SimulationManager.cpp:564`), and this block acts in `UpdateStates`.
 - [ ] Ngspice: the warnings "pause requested" and "run simulation interrupted" are shown at the end of simulations that are correct.
 - [ ] Ngspice and GHDL blocks do not work with the packages of Ubuntu. The documentation says it (*External code*).
 - [ ] The lists of `DataType` have types that some blocks do not support. The error appears when the model is simulated.
