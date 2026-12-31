@@ -1,162 +1,56 @@
-# PySysLink VS Code Extension
+# PySysLink Editor
 
-A Visual Studio Code extension for **PySysLink**, a block‑diagram simulation environment similar to Simulink.  
-This extension provides:
+Extension of Visual Studio Code to draw and simulate block diagrams. It is part of [PySysLink](https://github.com/PySysLink), an open source framework for the simulation of dynamic systems, inspired by tools like Simulink.
 
-- **Block Editor**: Draw, arrange and connect high‑level blocks in a graphical canvas.  
-- **Property Inspector**: Edit block parameters, including expressions and initialization scripts.  
-- **Live Simulation**: Launch a Python‑based simulation server (using your selected Python interpreter) and receive progress, display, and plot events in the editor.  
-- **Block Palette**: Browse installed block libraries and drag‑and‑drop blocks into your diagram.
+![Model of a DC motor with a PID controller](https://raw.githubusercontent.com/PySysLink/PySysLinkDocumentation/main/source/_static/media/dc_motor/diagram.png)
 
----
+**[Documentation](https://pysyslink.readthedocs.io/en/latest/)** · [First model](https://pysyslink.readthedocs.io/en/latest/getting_started.html) · [Examples](https://github.com/PySysLink/PySysLinkExamples) · [Block library](https://pysyslink.readthedocs.io/en/latest/block_library_reference.html)
 
-## 🔧 Prerequisites
+## Features
 
-1. **Python 3.10+** installed on your system.  
-2. **PySysLink Toolkit** installed in your Python environment:  
+- **Block diagrams**: more than 60 blocks for continuous and discrete systems, with subsystems, matrix signals and notes with equations.
+- **Python expressions**: the properties of the blocks can use the variables of a script, NumPy included.
+- **Simulation in the editor**: the results are shown in the scopes of the model, that are updated after each simulation.
+- **Reusable models**: a submodel is a block with its own parameters, saved in a file and used in any number of models.
+- **External code**: Python and C++ code, FMU files, SPICE circuits and VHDL designs can be blocks of the same model.
+- **Text files**: the models are JSON files, that can be saved in a version control system.
+
+![Editor with a model and the palette of blocks](https://raw.githubusercontent.com/PySysLink/PySysLinkDocumentation/main/source/_static/media/pid_submodel/submodel.png)
+
+## Installation
+
+It works in Linux, and in Windows with [WSL](https://learn.microsoft.com/windows/wsl/install). Besides this extension, it needs:
+
+1. The simulation engine: download the package for your distribution from the [releases of PySysLinkBaseBundle](https://github.com/PySysLink/PySysLinkBaseBundle/releases), and install it.
+2. Python 3.10 or newer, with the toolkit:
+
    ```bash
-   pip install pysyslink-toolkit
+   python -m pip install pysyslink-toolkit
    ```
 
-3. **VS Code Python Extension** by Microsoft (automatically prompted on first run).
+3. This Python environment, selected in VS Code with the command **Python: Select Interpreter**.
 
----
+All the steps are described in the [installation](https://pysyslink.readthedocs.io/en/latest/installation.html) page.
 
-## 🚀 Features & Quick Start
+## First Simulation
 
-1. **Open or Create** a `.pslk` model file (JSON).
-2. **Launch the Block Editor**:
+1. Create an empty file with the extension `.pslk`, and open it.
+2. Drag the blocks *Step*, *TransferFunction* and *scope* from the palette to the diagram.
+3. Drag from the output of each block to the input of the next one to connect them.
+4. Click on the run button, on the top right of the editor.
+5. Double click on the scope to see the result.
 
-   * Right‑click your file in Explorer ▶ **Open With** ▶ **PySysLink Block Editor**.
-3. **Draw your Diagram**:
+Double click on any other block to change its properties. The tutorial [First model](https://pysyslink.readthedocs.io/en/latest/getting_started.html) continues with the variables and the simulation options, and [The editor](https://pysyslink.readthedocs.io/en/latest/editor.html) describes all the actions and keyboard shortcuts.
 
-   * Drag blocks from the **Block Palette** sidebar onto the canvas.
-   * Or double‑click on an empty place of the canvas, write part of the name of a block, and press Enter to insert the best match, that is highlighted, or click on another one.
-   * Right‑click on the elements, or on the canvas, to cut, copy, paste, rotate and more.
-   * Move the selection with the arrow keys, one step of the grid each time, or one pixel if the grid is not active.
-   * Drag with Ctrl pressed to move a copy, and double‑click on a link with Shift pressed to select all of it.
-   * Connect ports by clicking and dragging between blocks.
-   * Double‑click on a link to give a name to its signal, that the scopes show in their legend. Drag the name to move it to other places next to the link.
-   * To tidy a large diagram, select some blocks and press Ctrl+G to move them to a new subsystem. The links that cross its border get their ports.
-   * Add a *note* to write a text on the diagram, that does not change the simulation. Double‑click on it to edit the text, where `$\dot{x} = -k x$` is a LaTeX equation (`$$` for a bigger one, in its own line). Escape cancels the edition, and Ctrl+Enter or a click outside saves it.
-4. **Edit Parameters**:
+## Problems
 
-   * Select a block ▶ edit its properties (literals or expressions) in the sidebar form.
-   * (Optional) Create an `init_script.py` next to the model, whose variables can be used in the expressions.
-5. **Run Simulation**:
+The page [Problems and log messages](https://pysyslink.readthedocs.io/en/latest/troubleshooting.html) has the most common ones. If yours is not there, write an [issue](https://github.com/PySysLink/PySysLinkEditor/issues).
 
-   * Click the ▶ “Play” button in the editor toolbar. The model is saved, and simulated in a terminal. No other file is needed.
-   * Double‑click on a scope to see its plot. If its window stays open, the plot is drawn again after each simulation.
+## Development
 
----
+To run the extension from its sources, see [Building and contributing](https://pysyslink.readthedocs.io/en/latest/contributing.html#editor).
 
-## Configuration Files
-
-A new model works without any other file. These ones are optional:
-
-| File | Name | Content |
-|---|---|---|
-| **Simulation Options** | `simulation_options.yaml` | Only the options to change. For example, `StopTime: 20` simulates 20 seconds instead of 10 |
-| **Initialization Script** | `init_script.py` | Python code, whose variables can be used in the properties of the blocks |
-| **Toolkit Config** | `toolkit_config.yaml` | Folders with more plugins (`plugin_paths`), and another organization of the block palette (`block_palette_path`) |
-
-The files with these names in the folder of the model are used automatically, by all the models of the folder. To use a file with another name or folder, select it in the toolbar: it has priority. The ✕ button stops using the selected file.
-
-All the options and their default values are in the [documentation of the toolkit](https://github.com/PySysLink/PySysLinkToolkit#configuration-files-of-a-model).
-
----
-
-## 🧩 Submodels
-
-A submodel is a system in its own `.spslk` file, that is used as a block in any number of models. It can not be simulated by itself: the simulation options, the toolkit configuration and the initialization script are the ones of the model that uses it.
-
-1. **Add** the block *submodel* of the palette, and double‑click on it to choose its file. To create a new one, write its name (for example `pid.spslk`) and click on **Open submodel**. The parameters of the submodel appear after **Apply**.
-2. **Draw** its content in the same editor. The blocks *input_port* and *output_port* are the ports of the submodel.
-3. **Edit mask** defines the parameters of the block, with the same YAML as the blocks of the plugins, and a Python script that can calculate more variables from them:
-
-   ```yaml
-   blockText: PI
-   configurationValues:
-     - {name: Kp, type: double, defaultValue: 1.0}
-     - {name: Ti, type: double, defaultValue: 0.5, unit: s}
-   ```
-
-   ```python
-   Ki = Kp / Ti
-   ```
-
-   The window shows the errors and the resulting variables while they are edited.
-4. **Save** it, and the blocks that use it get its ports and parameters. The parameters that they already had keep their values.
-
-The blocks of a submodel can use its parameters, the variables of its script, and the variables of the model. If they have the same name, the ones of the submodel are used.
-
-The **Context** of the toolbar is the block whose variables, toolkit configuration and scope results are used while the submodel is edited. It is the one that it was opened from, and it can be changed. It is not saved in the file. The diagram is always drawn with the default values of the parameters. **← Back** returns to the system where that block is.
-
----
-
-## 📄 Model JSON Format
-
-Your `.pslk` file is plain JSON:
-
-```jsonc
-{
-  "version": 1,
-  "simulation_configuration": "options.yaml",
-  "initialization_python_script_path": "",
-  "toolkit_configuration_path": "",
-  "blocks": [
-    {
-      "id": "block1",
-      "label": "Gain",
-      "x": 200,
-      "y": 150,
-      "properties": {
-        "Gain": { "type": "double", "value": "2 * k" }
-      }
-    }
-  ],
-  "links": [
-    /* … */
-  ]
-}
-```
-
-* **`simulation_configuration`**, **`initialization_python_script_path`** and **`toolkit_configuration_path`** (optional): the selected [configuration files](#configuration-files), relative to the folder of the model.
-* **`properties`**: the numeric ones can be expressions with the variables of the initialization script.
-
----
-
-## 📝 Log Messages
-
-The messages of the editor are in the output channel **PySysLink** (**View** ▶ **Output**), together with the ones of the toolkit when the editor uses it. The messages of a simulation are in its terminal. All of them have the time, the level and their origin:
-
-```
-19:45:07.792 WARN  [engine/parsing] ...
-```
-
-Two settings choose which ones are shown, in the editor and in the simulations:
-
-* **`pysyslink.log.level`**:
-  * `silent`: none.
-  * `error`: only the errors.
-  * `warning` (default): errors and warnings.
-  * `verbose`: also the debug messages of the topics in `pysyslink.log.topics`.
-  * `extra-verbose`: all of them.
-* **`pysyslink.log.topics`**: for example `["editor/links", "engine/solver", "toolkit"]`. The topics of the editor are `document`, `links`, `selection`, `rendering` and `server`, and `pysyslink --list-log-topics` shows the other ones.
-
-Changes apply immediately to the editor, and to the simulations that are started after them.
-
----
-
-## ⚙️ Configuration
-
-* **Python Interpreter**: The extension uses the active interpreter from the VS Code Python extension, for the palette and to run the simulations.
-* **Toolkit Location**: Make sure `pysyslink-toolkit` is installed in that environment.
-* **Block Palette**: Blocks are organized in the categories of the default palette file of the toolkit. To use your own, set `block_palette_path` in the toolkit configuration file, and refresh the palette. The format is described in the toolkit documentation.
-
----
-
-## 📦 Release a New Version
+## Release a New Version
 
 For the developers of the extension. If it needs changes of the toolkit or of the simulation engine, release them first: with a new version number and a tag like `v0.4.0`, GitHub publishes them.
 
@@ -208,11 +102,10 @@ For the developers of the extension. If it needs changes of the toolkit or of th
 
 The token of `vsce login` is created in [Azure DevOps](https://dev.azure.com), in **Personal access tokens**, for **All accessible organizations** and with the scope **Marketplace ▶ Manage**. These tokens stop working on January 27, 2027. After that, the extension has to be published from GitHub Actions with [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension). Without a token, the package can also be uploaded in the [page of the publisher](https://marketplace.visualstudio.com/manage/publishers/PySysLink).
 
----
-
-## 📝 License
+## License
 
 [GNU General Public License, version 3](LICENSE) © Pello Usabiaga
 
----
-
+The extension includes other libraries, with their licenses in the folder `out/licenses` of the package. The icons are the
+[Codicons](https://github.com/microsoft/vscode-codicons) of Microsoft, with the license
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

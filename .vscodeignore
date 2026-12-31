@@ -14,6 +14,7 @@ out/simulationManager/**
 simulationManager/**
 
 # Files to develop the extension
+TODO.md
 .gitignore
 .vscode-test.mjs
 eslint.config.mjs

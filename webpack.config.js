@@ -2,6 +2,22 @@ const path = require('path');
 const CopyPlugin = require('copy-webpack-plugin');
 const MonacoWebpackPlugin = require('monaco-editor-webpack-plugin');
 
+// The libraries whose code is in the compiled files. Their licenses have to be distributed with it. The ones of the icons and
+// the equations are packaged from node_modules, see .vscodeignore
+const bundledLicenses = [
+    '@vscode-elements/elements/LICENSE',
+    '@vscode/python-extension/LICENSE.md',
+    'css-loader/LICENSE',
+    'dompurify/LICENSE',
+    'katex/LICENSE',
+    'lit/LICENSE',
+    'monaco-editor/LICENSE',
+    'monaco-editor/ThirdPartyNotices.txt',
+    'style-loader/LICENSE',
+    'typescript/LICENSE.txt',
+    'webpack/LICENSE',
+];
+
 module.exports = [
     {
         entry: './blockEditor/blockEditor.ts', // Entry point for blockEditor
@@ -148,7 +164,12 @@ module.exports = [
                 {
                 from: path.resolve(__dirname, 'src', 'pysyslink_server'),
                 to: path.resolve(__dirname, 'out', 'pysyslink_server')
-                }
+                },
+                ...bundledLicenses.map(file => ({
+                    from: path.resolve(__dirname, 'node_modules', file),
+                    to: path.resolve(__dirname, 'out', 'licenses', file.replace(/^@/, '').replaceAll('/', '-')),
+                    toType: 'file',
+                })),
             ]
             })
         ]

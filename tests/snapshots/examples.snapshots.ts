@@ -100,3 +100,17 @@ test('submodel', async ({ editor }) => {
     await mask.snapshot('pid_submodel/mask');
     await mask.close();
 });
+
+// PeakHold is a C++ block, that has to be built and installed with the engine. Its images are kept if it is not
+const engine = (process.env.PATH ?? '').split(path.delimiter).find(folder => fs.existsSync(path.join(folder, 'PySysLinkBase')));
+const cppBlocks = engine !== undefined && fs.existsSync(path.join(engine, '..', 'lib', 'pysyslink_plugins', 'my_cpp_blocks'));
+
+for (const name of ['first_order', 'peak_hold']) {
+    test(`custom blocks, ${name}`, async ({ editor }) => {
+        test.skip(name === 'peak_hold' && !cppBlocks, 'The library my_cpp_blocks is not installed');
+        await editor.openCopy('custom_blocks', { model: `${name}.pslk` });
+        expect(linkProblems(await editor.json())).toEqual([]);
+        await editor.snapshotDiagram(`custom_blocks/${name}_diagram`);
+        await snapshotPlots(editor, { scope: `custom_blocks/${name}_plot` });
+    });
+}

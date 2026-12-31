@@ -6,6 +6,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+- The package has the licenses of the libraries that it includes, in the folder `out/licenses`
+
 ## [0.4.0]
 
 - The log messages are in the output channel "PySysLink". The settings `pysyslink.log.level` and `pysyslink.log.topics` choose which ones are shown, also in the simulations. They need a version of the toolkit with the option `--log-level`
