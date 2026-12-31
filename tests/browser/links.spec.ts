@@ -337,6 +337,20 @@ test.describe('a selected link', () => {
     });
 });
 
+test('only the branches have a visible dot, not the corners nor the links that cross', async ({ editor }) => {
+    await editor.open(diagram([block('A', 100, 100), block('B', 400, 100), block('C', 400, 250)], [
+        link('L', from('A'), h(130, h(130, to('B')), v(280, h(280, to('C'))))),
+        link('M', at(200, 200), h(200, at(350, 200))), // Crosses the branch of L
+    ]));
+    await editor.screenshot('branch-dot');
+    const color = await editor.page.locator('.link-line').first().evaluate(element => getComputedStyle(element).stroke);
+    const dots = await editor.page.locator('circle.link-node').evaluateAll(nodes => nodes.map(node =>
+        ({ x: Number(node.getAttribute('cx')), y: Number(node.getAttribute('cy')), fill: getComputedStyle(node).fill })));
+    const visible = dots.filter(dot => dot.fill === color);
+    expect(new Set(visible.map(dot => `${dot.x},${dot.y}`))).toEqual(new Set(['280,130']));
+    expect(dots.length).toBeGreaterThan(visible.length);
+});
+
 for (const theme of ['light', 'dark', 'highContrast']) {
     test(`the links are drawn with the ${theme} theme`, async ({ editor }) => {
         await editor.open(twoBlocks());

@@ -689,6 +689,11 @@ circle.link-node:hover {
     stroke-width: 1px;
 }
 
+/* Always visible, to distinguish a branch from two links that cross */
+.branch-node {
+    fill: var(--pysyslink-link);
+}
+
 .link-node.selected {
     fill: var(--pysyslink-link-selected);
 }

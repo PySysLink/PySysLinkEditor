@@ -34,9 +34,10 @@ export class LinkVisual {
                                     () => this.delete(communicationManager, segmentNode.id), communicationManager);
             this.segments.push(seg);
 
-            // if parent has >1 child, create a junction node
             const nodeId = `${parent.id}-${segmentNode.id}`;
             const node = new LinkNode(this.id, nodeId, this.getNeighboringSegmentsToNode, cm => this.delete(cm, parent.id));
+            // A branch has a dot, to distinguish it from two links that cross
+            node.getElement().classList.toggle('branch-node', parent.children.length > 1);
             this.junctionNodes.push(node);
         }
         else {

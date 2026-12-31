@@ -4,8 +4,9 @@ All notable changes to the "pysyslink-editor" extension will be documented in th
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
-## [Unreleased]
+## [0.4.1]
 
+- The branches of the links have a dot, to distinguish them from the links that cross
 - The package has the licenses of the libraries that it includes, in the folder `out/licenses`
 
 ## [0.4.0]
