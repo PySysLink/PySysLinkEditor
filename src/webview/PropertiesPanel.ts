@@ -5,6 +5,7 @@ import { BlockData } from '../../shared/JsonTypes';
 import { havePropertiesSameDefinition } from '../../shared/Submodels';
 import { LOG_MESSAGE_TYPE, getLogger } from '../../shared/Log';
 import { connectWebviewLogs } from '../logging';
+import { getPathFromFolder } from '../paths';
 import { ResultsWatcher } from '../simulation/ResultsWatcher';
 
 const log = getLogger('document');
@@ -266,7 +267,7 @@ async function handlePropertyPathSelection(
             defaultUri: vscode.Uri.file(defaultPath),
         });
         const selectedPath = selection?.[0]
-            ? path.relative(path.dirname(documentPath), selection[0].fsPath) || path.basename(selection[0].fsPath)
+            ? getPathFromFolder(path.dirname(documentPath), selection[0].fsPath) || path.basename(selection[0].fsPath)
             : undefined;
         await panel.webview.postMessage({
             type: 'pathSelected',

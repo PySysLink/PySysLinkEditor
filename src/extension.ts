@@ -51,7 +51,7 @@ export function activate(context: vscode.ExtensionContext) {
 
                 const environment = await pythonServer.getSelectedEnvironment();
                 if (environment) {
-                    simulationTerminal.runCommand(getSimulationCommand(environment, pslkPath, getToolkitLogArguments(getLogSettings())));
+                    simulationTerminal.runCommand(getSimulationCommand(environment, pslkPath, getToolkitLogArguments(getLogSettings()), vscode.env.shell));
                 }
             }
         )

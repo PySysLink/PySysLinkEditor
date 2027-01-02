@@ -30,7 +30,7 @@ def get_simulation_configuration(pslkPath: str):
     """
     Load the simulation configuration from the given PSLK path.
     """
-    with open(pslkPath, "r") as f:
+    with open(pslkPath, encoding="utf-8") as f:
         system_json = json.load(f)
 
     sim_config_path = system_json.get("simulation_configuration", [])
@@ -41,7 +41,7 @@ def get_simulation_configuration(pslkPath: str):
             os.path.join(pslk_dir, sim_config_path)
         )
 
-    with open(sim_config_path, "r") as f:
+    with open(sim_config_path, encoding="utf-8") as f:
         sim_config = yaml.safe_load(f)
     
     return sim_config, sim_config_path
@@ -55,7 +55,7 @@ def get_toolkit_config_path(pslkPath: str, context: dict | None = None) -> str |
     if pslkPath.lower().endswith(".spslk"):
         return None
 
-    with open(pslkPath, "r") as f:
+    with open(pslkPath, encoding="utf-8") as f:
         try:
             text = f.read()
             system_json = json.loads(text) if text.strip() else {}  # The files are empty when they are created

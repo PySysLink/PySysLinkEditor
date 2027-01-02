@@ -15,6 +15,9 @@ const subsystem = (id: string, jsonData: JsonData) => ({ ...block(id, 0, 0), id,
 const system = (blocks: any[], subsystems: any[] = []): JsonData => ({ ...diagram(blocks, []), subsystems });
 const parameter = (name: string, type: string, defaultValue: unknown, metadata?: object) => ({ [name]: { name, type, defaultValue, metadata } });
 
+/** An absolute path of this system. In Windows, VS Code has the letter of the drive in lower case. */
+const at = (path: string) => process.platform === 'win32' ? 'c:' + path.replaceAll('/', '\\') : path;
+
 describe('the properties of a submodel', () => {
     it('are the ones of its mask, and keep their values', () => {
         const { properties } = submodel('s', 'pid.spslk', {
@@ -46,32 +49,32 @@ describe('the properties of a submodel', () => {
 
 describe('the blocks that use a submodel', () => {
     const files: Record<string, JsonData> = {
-        '/project/model.pslk': system(
-            [submodel('a', 'lib/pid.spslk'), submodel('b', '/project/lib/pid.spslk'), submodel('empty', ''), submodel('computed', '${name}.spslk'), block('X', 0, 0)],
+        [at('/project/model.pslk')]: system(
+            [submodel('a', 'lib/pid.spslk'), submodel('b', at('/project/lib/pid.spslk')), submodel('empty', ''), submodel('computed', '${name}.spslk'), block('X', 0, 0)],
             [subsystem('sub', system([submodel('c', 'lib/outer.spslk')]))]
         ),
-        '/project/lib/outer.spslk': system([submodel('d', './pid.spslk'), submodel('missing', 'missing.spslk')]),
-        '/project/lib/pid.spslk': system([submodel('loop', 'outer.spslk')]),
+        [at('/project/lib/outer.spslk')]: system([submodel('d', './pid.spslk'), submodel('missing', 'missing.spslk')]),
+        [at('/project/lib/pid.spslk')]: system([submodel('loop', 'outer.spslk')]),
     };
     const read = (path: string) => files[path];
 
     it('are found in the subsystems and in other submodels', () => {
-        const uses = findSubmodelUses(['/project/model.pslk', '/project/broken.pslk'], '/project/lib/pid.spslk', read);
+        const uses = findSubmodelUses([at('/project/model.pslk'), at('/project/broken.pslk')], at('/project/lib/pid.spslk'), read);
         expect(uses.map(use => use.blockIds)).toEqual([['sub', 'c', 'd'], ['a'], ['a', 'loop', 'd'], ['b'], ['b', 'loop', 'd']]);
-        expect(uses[0]).toMatchObject({ pslkPath: '/project/model.pslk', labels: ['Name of sub', 'Name of c', 'Name of d'] });
+        expect(uses[0]).toMatchObject({ pslkPath: at('/project/model.pslk'), labels: ['Name of sub', 'Name of c', 'Name of d'] });
         expect(describeContext(uses[0], uses[0].labels)).toBe('model › Name of sub › Name of c › Name of d');
     });
 
     it('are not valid when the block does not exist, or has another submodel', () => {
-        const find = (blockIds: string[]) => findUseOfContext({ pslkPath: '/project/model.pslk', blockIds }, '/project/lib/pid.spslk', read);
+        const find = (blockIds: string[]) => findUseOfContext({ pslkPath: at('/project/model.pslk'), blockIds }, at('/project/lib/pid.spslk'), read);
         expect(find(['sub', 'c', 'd'])?.labels).toHaveLength(3);
         expect(find(['sub', 'c'])).toBeUndefined();
         expect(find(['other'])).toBeUndefined();
     });
 
     it('are sorted by how close they are', () => {
-        expect(sortByProximity(['/z/far/model.pslk', '/project/b.pslk', '/project/lib/c.pslk', '/project/a.pslk'], '/project/lib/pid.spslk'))
-            .toEqual(['/project/lib/c.pslk', '/project/a.pslk', '/project/b.pslk', '/z/far/model.pslk']);
+        expect(sortByProximity([at('/z/far/model.pslk'), at('/project/b.pslk'), at('/project/lib/c.pslk'), at('/project/a.pslk')], at('/project/lib/pid.spslk')))
+            .toEqual([at('/project/lib/c.pslk'), at('/project/a.pslk'), at('/project/b.pslk'), at('/z/far/model.pslk')]);
     });
 });
 

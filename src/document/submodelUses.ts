@@ -2,6 +2,7 @@
 import * as path from 'path';
 import { IdType, JsonData } from '../../shared/JsonTypes';
 import { SUBMODEL_PATH_PROPERTY, SubmodelContext, isSubmodelBlock } from '../../shared/Submodels';
+import { resolveFromFile } from '../paths';
 
 export interface SubmodelUse extends SubmodelContext {
     /** The names of the subsystems and submodels of blockIds */
@@ -24,7 +25,7 @@ export function* findSubmodelBlocks(pslkPath: string, read: ReadModel): Generato
             if (typeof relativePath !== 'string' || !relativePath || relativePath.includes('${')) {
                 continue;
             }
-            const submodelPath = path.resolve(path.dirname(files[files.length - 1]), relativePath);
+            const submodelPath = resolveFromFile(files[files.length - 1], relativePath);
             const use = { pslkPath, blockIds: [...blockIds, block.id], labels: [...labels, block.label], submodelPath };
             yield use;
             if (!files.includes(submodelPath)) {
@@ -63,7 +64,7 @@ export function findSystemOfContext(
         if (typeof relativePath !== 'string' || !relativePath) {
             return undefined;
         }
-        filePath = path.resolve(path.dirname(filePath), relativePath);
+        filePath = resolveFromFile(filePath, relativePath);
         system = read(filePath);
         start = index + 1;
     }

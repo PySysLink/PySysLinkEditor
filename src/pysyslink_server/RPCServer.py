@@ -29,8 +29,10 @@ def take_standard_streams():
     null_input = os.open(os.devnull, os.O_RDONLY)
     os.dup2(null_input, 0)
     os.close(null_input)
-    # Without this, what is printed would not be seen until there is a lot of it
-    sys.stdout.reconfigure(line_buffering=True)
+    # The editor reads UTF-8, that is not the default encoding in Windows. Without line_buffering, what is printed would not
+    # be seen until there is a lot of it
+    sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
+    sys.stderr.reconfigure(encoding="utf-8")
     return protocol_input, protocol_output
 
 class RPCServer:

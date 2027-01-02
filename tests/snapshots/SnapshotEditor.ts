@@ -142,7 +142,8 @@ export class SnapshotEditor extends Editor {
 
     async close(): Promise<void> {
         this.server?.stop();
-        if (this.file) { fs.rmSync(path.dirname(this.file), { recursive: true }); }
+        // In Windows, the folder can not be removed until the server ends
+        if (this.file) { fs.rmSync(path.dirname(this.file), { recursive: true, maxRetries: 20 }); }
     }
 
     /** Waits until the extension and the server have answered to everything */

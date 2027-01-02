@@ -33,7 +33,15 @@ test('is written with a double click, in the nearest place', async ({ editor }) 
     await editor.page.keyboard.type('speedd');
     await editor.press('Backspace');
     await editor.press('Delete');
-    expect((await box(editor, EDITOR)).width).toBeLessThan(120);
+    // It fits the text, whose width depends on the font. By default, an input has space for 20 characters
+    const defaultWidth = await editor.page.locator(EDITOR).evaluate((input: HTMLInputElement) => {
+        const { size } = input;
+        input.size = 20;
+        const { width } = input.getBoundingClientRect();
+        input.size = size;
+        return width;
+    });
+    expect((await box(editor, EDITOR)).width).toBeLessThan(0.75 * defaultWidth);
     await editor.page.screenshot({ path: `${IMAGES}/link-name-editing.png` });
     await editor.press('Enter');
     await expect(editor.page.locator(EDITOR)).toHaveCount(0);

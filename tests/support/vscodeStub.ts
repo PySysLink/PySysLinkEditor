@@ -2,7 +2,8 @@
 export class Uri {
     readonly scheme = 'file';
     private constructor(readonly fsPath: string) {}
-    static file = (path: string) => new Uri(path);
+    /** In Windows, the letter of the drive is in lower case */
+    static file = (path: string) => new Uri(path.replace(/^[A-Z]:/, drive => drive.toLowerCase()));
     /** The pages are created with the folder of the extension as a text */
     static joinPath = (base: string, ...parts: string[]) => [base, ...parts].join('/');
     toString = () => `file://${this.fsPath}`;

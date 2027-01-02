@@ -7,7 +7,7 @@ import { BlockProperty, JsonData } from '../../shared/JsonTypes';
 import { SubmodelContexts } from '../../src/document/SubmodelContexts';
 import { block, diagram } from '../support/diagram';
 import { FakeServer, Request, createState, openEditor, writeJson } from '../support/session';
-import { TextDocument, test as host, window as vscodeWindow, workspace } from '../support/vscodeStub';
+import { TextDocument, Uri, test as host, window as vscodeWindow, workspace } from '../support/vscodeStub';
 
 let directory: string;
 let contexts: SubmodelContexts;
@@ -55,7 +55,7 @@ const start = async (editor: ReturnType<typeof open>) => {
 const settle = () => new Promise(resolve => setTimeout(resolve, 30));
 
 beforeEach(() => {
-    directory = fs.mkdtempSync(path.join(os.tmpdir(), 'pysyslink-editor-'));
+    directory = Uri.file(fs.mkdtempSync(path.join(os.tmpdir(), 'pysyslink-editor-'))).fsPath;
     state = createState();
     contexts = new SubmodelContexts(state);
     server = new FakeServer(answer);

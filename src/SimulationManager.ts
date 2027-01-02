@@ -5,6 +5,7 @@ import * as fs from 'fs';
 import * as yaml from 'js-yaml';
 import { ConfigurationFile } from '../shared/ConfigurationFiles';
 import { getLogger } from '../shared/Log';
+import { getPathFromFolder } from './paths';
 
 const log = getLogger('document');
 
@@ -73,7 +74,7 @@ export class SimulationManager {
               log.debug(() => 'Selected file: ' + fileUri[0].fsPath);
               let selectedPath = fileUri[0].fsPath;
               const baseDir = path.dirname(this.currentPslkPath);
-              selectedPath = path.relative(baseDir, selectedPath);
+              selectedPath = getPathFromFolder(baseDir, selectedPath);
               this.currentSimulationOptionsPath = selectedPath;
               // Notify all registered handlers about the change
               this.currentSimulationOptionsFileChangedHandler.forEach(handler => {
@@ -97,7 +98,7 @@ export class SimulationManager {
               log.debug(() => 'Selected file: ' + fileUri[0].fsPath);
               let selectedPath = fileUri[0].fsPath;
               const baseDir = path.dirname(this.currentPslkPath);
-              selectedPath = path.relative(baseDir, selectedPath);
+              selectedPath = getPathFromFolder(baseDir, selectedPath);
               this.currentInitializationScriptPath = selectedPath;
               // Notify all registered handlers about the change
               this.currentInitializationScriptFileChangedHandler.forEach(handler => {
@@ -120,7 +121,7 @@ export class SimulationManager {
               log.debug(() => 'Selected file: ' + fileUri[0].fsPath);
               let selectedPath = fileUri[0].fsPath;
               const baseDir = path.dirname(this.currentPslkPath);
-              selectedPath = path.relative(baseDir, selectedPath);
+              selectedPath = getPathFromFolder(baseDir, selectedPath);
               this.currentToolkitConfigurationFilePath = selectedPath;
               // Notify all registered handlers about the change
               this.currentToolkitConfigurationFileChangedHandler.forEach(handler => {
